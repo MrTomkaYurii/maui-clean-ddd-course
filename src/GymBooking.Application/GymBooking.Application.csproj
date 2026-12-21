@@ -11,7 +11,8 @@
   <ItemGroup>
     <ProjectReference Include="..\GymBooking.Domain\GymBooking.Domain.csproj" />
   </ItemGroup>
-  <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
-  </ItemGroup>
+  <!--
+    Microsoft.Extensions.DependencyInjection.Abstractions окремо не підключаємо:
+    у .NET 11 SDK вважає його частиною платформи і на явне посилання дає NU1510.
+  -->
 </Project>
