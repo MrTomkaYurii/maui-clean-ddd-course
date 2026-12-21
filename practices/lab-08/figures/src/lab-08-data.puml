@@ -1,0 +1,34 @@
+@startuml
+!include ../../../theme.puml
+skinparam nodesep 45
+skinparam ranksep 55
+skinparam node {
+ BorderColor #1F2937
+ BackgroundColor white
+}
+skinparam artifact {
+ BorderColor #1F2937
+ BackgroundColor white
+}
+actor "Користувач\nзастосунку" as U
+actor "Інший\nзастосунок" as O
+node "Пристрій Android" as T {
+ node "Закрита тека застосунку" as F #F9FAFB {
+  artifact "база SQLite\nперсональні дані" as DB $focus
+  artifact "журнали\nбез персональних даних" as L
+ }
+ node "Тека кешу" as CA {
+  artifact "файл експорту журналу" as X
+ }
+}
+node "Хмарна копія облікового\nзапису пристрою\n<i>вимкнено: allowBackup=false</i>" as C #line.dashed
+node "Перенесення на новий\nпристрій\n<i>вимкнено: dataExtractionRules</i>" as N #line.dashed
+node "Пошта або месенджер\nрозробника" as M
+U --> DB : <U+00A0>через екрани,\n<U+00A0>після розблокування
+O ..> F : <U+00A0>заборонено\n<U+00A0>системою<U+00A0><U+00A0><U+00A0>
+DB .right.> C
+DB .right.> N
+L --> X : <U+00A0>«Поділитися»
+X --> M : <U+00A0>людина обирає\n<U+00A0>отримувача
+C -[hidden]down- N
+@enduml

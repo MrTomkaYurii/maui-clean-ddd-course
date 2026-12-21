@@ -1,0 +1,26 @@
+@startuml
+!include ../../../theme.puml
+skinparam nodesep 35
+abstract class "<Агрегат>RepositoryContract" as C $focus {
+  # {abstract} Create() : I<Агрегат>Repository
+  + Added_is_found_by_id()
+  + Unknown_id_gives_null()
+  + Filter_respects_its_bounds()
+  + Saved_changes_are_visible_after_reload()
+}
+class "InMemory<Агрегат>RepositoryTests" as M {
+  # Create() => new InMemory…()
+}
+class "Sqlite<Агрегат>RepositoryTests" as S #line.dashed {
+  # Create() => new Ef…(контекст SQLite)
+}
+interface "I<Агрегат>Repository" as I
+M --|> C
+S -[dashed]-|> C
+C ..> I : перевіряє обіцянку
+note right of S
+  з'явиться в ЛР6;
+  ті самі тести,
+  інше сховище
+end note
+@enduml

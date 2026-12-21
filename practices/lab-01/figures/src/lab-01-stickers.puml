@@ -1,0 +1,31 @@
+@startuml
+!include ../../../theme.puml
+left to right direction
+skinparam nodesep 10
+skinparam ranksep 70
+skinparam rectangle {
+  BorderColor #1F2937
+  BorderThickness 0.8
+  FontSize 11
+}
+skinparam ArrowFontSize 10
+rectangle "**Подія**\n<size:10>минулий час: «що вже сталося»</size>" as E #F8DCB8
+rectangle "**Гаряча точка**\n<size:10>питання або суперечність</size>" as H #F2C4BE
+rectangle "**Актор**\n<size:10>роль, яка вирішує</size>" as A #F8EFB8
+rectangle "**Команда**\n<size:10>наказовий спосіб: намір</size>" as C #D2E2F2
+rectangle "**Політика**\n<size:10>«щоразу, коли X, зроби Y»</size>" as P #E5D9F0
+rectangle "**Модель читання**\n<size:10>що видно, коли вирішують</size>" as R #DAEBD4
+rectangle "**Чужа система**\n<size:10>не наша модель</size>" as X #F4D6DE
+rectangle "**02-event-storming.md**\n<size:10>лінія часу, етапи,</size>\n<size:10>процеси, гарячі точки</size>" as D02
+rectangle "**09-rules.md**\n<size:10>BR, I, P</size>" as D09
+rectangle "**01-vision.md**\n<size:10>ролі, межа версії 1</size>" as D01
+rectangle "**06-glossary.md**\n<size:10>терміни єдиної мови</size>" as D06
+E --> D02 : ≥20, у версії 1 ≥12
+H --> D02 : ≥3 з рішенням
+C --> D02 : ≥8
+P --> D09 : ≥4
+A --> D01 : ≥2 ролі
+R --> D02 : для кожної команди
+X --> D02 : позначити межу
+E --> D06 : назви подій
+@enduml

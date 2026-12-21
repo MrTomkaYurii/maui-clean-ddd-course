@@ -1,0 +1,30 @@
+@startuml
+!include ../../../theme.puml
+skinparam ActivityBorderColor #1F2937
+skinparam ActivityBackgroundColor white
+skinparam ActivityDiamondBackgroundColor white
+skinparam ActivityDiamondBorderColor #1F2937
+skinparam ActivityFontSize 12
+start
+:екран запуску версії 1.1\nвідкриває базу версії 1.0;
+if (є незастосовані міграції?) then (так)
+ :міграція схеми: новий стовпець\nабо таблиця, зміст порожнечі\nдля старих рядків визначено;
+else (ні)
+endif
+if (є рядки, які треба\nдообчислити?) then (так)
+ #DCE6F2:міграція даних у C#,\nідемпотентна;
+else (ні)
+endif
+if (є недоставлені події\nз outbox?) then (так)
+ #DCE6F2:прочитати подію v1\nновим типом v2\n(нове поле = null);
+ :обробник діє за правилом\nдля «невідомого» значення;
+else (ні)
+endif
+if (усе вдалося?) then (так)
+ :головний екран, старі дані на місці;
+ stop
+else (ні)
+ :екран помилки запуску,\nзапис у журнал,\nбаза не видаляється;
+ end
+endif
+@enduml

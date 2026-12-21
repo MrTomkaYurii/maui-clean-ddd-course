@@ -1,0 +1,43 @@
+@startuml
+!include ../../../theme.puml
+left to right direction
+package "Сутність: вирішує Id" as S {
+object "a : Сутність" as a {
+Id = 51d0…
+Назва = "Перша"
+}
+object "b : Сутність" as b #DCE6F2 {
+Id = 51d0…
+Назва = "Нова назва"
+}
+note bottom of b
+a == b — **true**
+той самий Id, поля різні
+end note
+object "c : Сутність" as c {
+Id = 7a1f…
+Назва = "Перша"
+}
+note bottom of c
+a == c — **false**
+поля однакові, Id різні
+end note
+a -[hidden]- b
+b -[hidden]- c
+}
+package "Value object: вирішують усі частини" as V {
+object "x : Період" as x {
+Від = 2027-01-18
+До = 2027-02-16
+}
+object "y : Період" as y #DCE6F2 {
+Від = 2027-01-18
+До = 2027-02-16
+}
+note bottom of y
+x == y — **true**
+два об'єкти, одне значення
+end note
+x -[hidden]- y
+}
+@enduml

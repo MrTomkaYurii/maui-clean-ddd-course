@@ -1,0 +1,46 @@
+@startuml
+!include ../../../theme.puml
+hide footbox
+skinparam sequence {
+  ParticipantFontSize 11
+}
+participant "ViewModel\n(Presentation)" as VM
+participant "IDispatcher" as D
+participant "Validating…Handler\n(декоратор)" as V
+participant "<Дія>Handler" as H
+participant "I<Агрегат>Repository" as R
+participant "TimeProvider" as T
+participant "агрегат" as A
+participant "IUnitOfWork" as U
+VM -> D : SendAsync(команда)
+activate D
+D -> V : HandleAsync(команда)
+activate V
+V -> V : Validate(команда)
+V -> H : HandleAsync(команда)
+activate H
+group завантажити
+H -> R : GetByIdAsync(id)
+R --> H : агрегат або null
+H -> T : GetUtcNow()
+T --> H : now
+end
+group змінити
+H -> A : <Дія>(…, now)
+A --> H : Result
+end
+alt успіх
+group зберегти
+H -> U : SaveChangesAsync()
+end
+H --> V : Result.Success
+else відмова моделі
+H --> V : Result.Failure(помилка моделі)
+note right of H : збереження немає
+end
+deactivate H
+V --> D : Result
+deactivate V
+D --> VM : Result
+deactivate D
+@enduml

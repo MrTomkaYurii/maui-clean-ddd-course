@@ -1,0 +1,34 @@
+@startuml
+!include ../../../theme.puml
+hide footbox
+participant "<Дія>Handler" as H
+participant "агрегат А" as A
+participant "IUnitOfWork" as U
+participant "IDomainEventPublisher" as P
+participant "<Політика>Handler\n(слухач)" as L
+participant "I<АгрегатБ>Repository" as R
+participant "агрегат Б" as B
+group транзакція 1 (команда)
+H -> A : <Дія>(…, now)
+A -> A : додати подію <Факт>
+H -> U : SaveChangesAsync()
+U -> U : зафіксувати зміни
+end
+U -> P : PublishAsync(події)
+note over U, P #DCE6F2 : розсилка лише ПІСЛЯ фіксації
+group транзакція 2 (слухач)
+P -> L : HandleAsync(<Факт>)
+L -> R : GetByIdAsync / List…
+R --> L : агрегат Б
+L -> L : уже оброблено?\n(ідемпотентність)
+L -> B : <Реакція>(…)
+L -> U : SaveChangesAsync()
+end
+L --> P : Result
+P --> U : помилки слухачів (не скасовують факту)
+note right of A
+  між рамками агрегати А і Б
+  недовго не узгоджені:
+  узгодженість у кінцевому підсумку
+end note
+@enduml

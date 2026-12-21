@@ -1,0 +1,23 @@
+@startuml
+!include ../../../theme.puml
+left to right direction
+skinparam nodesep 18
+skinparam ranksep 28
+skinparam rectangle {
+  BorderColor #1F2937
+  BorderThickness 0.8
+  BackgroundColor white
+  FontSize 11
+}
+rectangle "**Гаряча точка H2**\n<size:10>«яке скасування</size>\n<size:10>вважати пізнім?»</size>" as H
+rectangle "**Рішення експерта**\n<size:10>хто вирішив і коли</size>\n<size:10>(02-event-storming.md)</size>" as D
+rectangle "**Правило BR-xx**\n<size:10>речення без слів</size>\n<size:10>«екран», «кнопка»</size>\n<size:10>(09-rules.md)</size>" as B
+rectangle "**Інваріант Ix**\n<size:10>якщо правило</size>\n<size:10>не може чекати</size>" as I $focus
+rectangle "**Метод моделі**\n<size:10><Product>.Domain.</size>\n<size:10><Основний контекст></size>" as M
+rectangle "**Модульний тест**\n<size:10>звичайний випадок</size>\n<size:10>і межові значення</size>" as T
+H --> D
+D --> B
+B --> I
+I --> M
+M --> T
+@enduml

@@ -1,0 +1,50 @@
+@startuml
+!include ../../../theme.puml
+left to right direction
+skinparam nodesep 20
+skinparam ranksep 70
+package "Домен (без змін)" as DM {
+  class "<Root> : AggregateRoot‹RootId›" as Root {
+    + Id : RootId
+    + Name : <SingleValueVO>
+    + Period : <MultiFieldVO>
+    + Status : <Enum>
+    - _children : List‹Child›
+    + Children : IReadOnlyList‹Child›
+    + DomainEvents
+  }
+  class "<Child> : Entity‹ChildId›" as Child {
+    + Id : ChildId
+    + Amount : <SingleValueVO>
+  }
+  Root *-- "0..*" Child
+}
+package "База SQLite" as DB {
+  entity "Roots" as T1 $focus {
+    * Id : TEXT <<PK>>
+    --
+    * Name : TEXT
+    * PeriodStart : INTEGER
+    * PeriodEnd : INTEGER
+    * Status : TEXT
+    * Version : INTEGER  (тінь)
+  }
+  entity "Children" as T2 $focus {
+    * Id : TEXT <<PK>>
+    --
+    * RootId : TEXT <<FK>>  (тінь)
+    * Amount : INTEGER
+    Position : INTEGER  (тінь, якщо порядок важливий)
+  }
+  entity "OutboxMessages" as T3 {
+    * Id : TEXT <<PK>>
+    --
+    * Type : TEXT
+    * Payload : TEXT
+  }
+}
+Root ..> T1 : Id, Name — перетворювачі\nPeriod — складний тип\nStatus — слово
+Child ..> T2 : резервне поле _children,\nзовнішній ключ у дочірньому рядку
+Root ..> T3 : DomainEvents не зберігають\nяк властивість: Ignore,\nподії йдуть в outbox
+T1 ||--o{ T2
+@enduml

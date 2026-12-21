@@ -1,0 +1,23 @@
+@startuml
+!include ../../../theme.puml
+skinparam nodesep 60
+skinparam ranksep 60
+skinparam rectangle {
+  BorderColor #1F2937
+  BorderThickness 0.8
+  BackgroundColor white
+  FontSize 11
+}
+skinparam ArrowFontSize 10
+rectangle "**<Основний контекст>**\n<size:10>основний піддомен</size>\n<size:10>правила, заради яких пишуть застосунок</size>" as Core $focus
+rectangle "**<Допоміжний контекст>**\n<size:10>допоміжний піддомен</size>\n<size:10>облік, власна простіша модель</size>" as Sup
+rectangle "**<Загальний контекст>**\n<size:10>загальний піддомен</size>\n<size:10>спроєктовано, не у версії 1</size>" as Gen #line.dashed
+rectangle "**Перекладач (ACL)**\n<size:10>простір Integration</size>" as Acl
+rectangle "**Спільне ядро**\n<size:10>лише строгий ідентифікатор</size>" as SK
+Core --> Acl : запитання мовою\nосновного контексту [D]
+Acl --> Sup : читає модель\nдопоміжного [U]
+Core ..> Sup : подія, опублікована мова\n(реалізація в ЛР3)
+Gen ..> Core : приймає чужу модель\n(conformist)
+Core -down- SK
+Sup -down- SK
+@enduml

@@ -1,0 +1,30 @@
+@startuml
+!include ../../../theme.puml
+set separator none
+skinparam nodesep 30
+skinparam ranksep 50
+package "<Product>.Application.<КонтекстА>" as PA {
+  class "<Дія>Handler" as H
+  interface "I<Питання>Gateway" as G $focus {
+    Check…Async(id, дата, ct) : <ВідповідьА>
+  }
+}
+package "<Product>.Infrastructure.<КонтекстА>" as PI {
+  class "<Питання>Gateway" as T <<перекладач, ACL>> {
+    <ВідповідьБ> → <ВідповідьА>
+    невідома відповідь → «ні»
+  }
+}
+package "<Product>.Application.Abstractions" as PD {
+  interface "IDispatcher" as D
+}
+package "<Product>.Application.<КонтекстБ>" as PB {
+  class "Check…" as Q <<опублікований запит>>
+  class "Check…Handler" as QH
+}
+H .down.> G : питає мовою А
+G <|.down. T
+T .right.> D : QueryAsync(Check…)
+D .up.> QH : знаходить
+QH .up.> Q : обробляє
+@enduml

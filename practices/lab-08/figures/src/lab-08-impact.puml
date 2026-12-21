@@ -1,0 +1,41 @@
+@startuml
+!include ../../../theme.puml
+skinparam nodesep 25
+skinparam ranksep 40
+package "<Product>.Maui" {
+ component "сторінка форми\n(розмітка без змін)" as Pg
+ component "корінь композиції" as Cr
+}
+package "<Product>.Presentation" {
+ component "ViewModel форми,\nде задають нову умову" as Vm $focus
+ component "інші ViewModels" as Vx
+}
+package "<Product>.Application" {
+ component "команда, яка\nстворює агрегат" as Cmd $focus
+ component "порт між контекстами\n(ACL)" as Gw $focus
+ component "обробник події-реакції" as Ph $focus
+ component "інші сценарії\nі запити" as Qs
+}
+package "<Product>.Domain" {
+ component "value object умови\n+ метод перевірки" as Vo $focus
+ component "агрегат з правилом,\nщо змінилось" as Ag $focus
+ component "подія про факт\n(+ необов'язкове поле)" as Ev $focus
+ component "інші агрегати,\nїхні інваріанти" as Ox
+}
+package "<Product>.Infrastructure" {
+ component "відображення,\nміграція, тест оновлення" as In $focus
+ component "інші репозиторії,\nмоделі читання" as Rx
+}
+Pg ..> Vm
+Vm ..> Cmd
+Vx ..> Qs
+Cmd ..> Ag
+Ag ..> Vo
+Gw ..> Ag
+Ph ..> Ev
+Qs ..> Ox
+In ..> Cmd
+In ..> Gw
+Rx ..> Qs
+Cr ..> In
+@enduml

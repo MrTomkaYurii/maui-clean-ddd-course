@@ -1,0 +1,40 @@
+@startuml
+!include ../../../theme.puml
+skinparam activity {
+ BorderColor #1F2937
+ BackgroundColor white
+ DiamondBorderColor #1F2937
+ DiamondBackgroundColor white
+ StartColor #1F2937
+ EndColor #1F2937
+}
+skinparam partition {
+ BorderColor #6B7280
+ FontStyle bold
+}
+skinparam roundCorner 14
+start
+:push у main або pull request;
+partition "build-and-test" {
+:checkout, setup-dotnet\nз версією з global.json;
+:dotnet test для кожного\nтестового проєкту;
+if (компілюється і зелене?) then (так)
+  #DCE6F2:архітектурні тести;
+  :CourseChecks: Lab=1, Lab=2,\nLab=3, Lab=4 по черзі;
+  if (усе зелене?) then (так)
+  else (ні)
+    :червоний запуск: звіт\nіз назвами порушників;
+    stop
+  endif
+else (ні)
+  :червоний запуск: помилка\nкомпілятора або тесту;
+  stop
+endif
+}
+partition "android" {
+:встановити JDK і workload maui-android;
+:dotnet build src/<Product>.Maui\n-f net11.0-android;
+}
+:зелена позначка біля коміту;
+stop
+@enduml

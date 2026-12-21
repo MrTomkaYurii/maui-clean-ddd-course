@@ -1,0 +1,59 @@
+@startuml
+!include ../../../theme.puml
+skinparam nodesep 25
+skinparam ranksep 35
+package "<Product>.Domain.SharedKernel" as SK {
+abstract class "Entity<TId>" as Entity #DCE6F2 {
++Id : TId «get»
+--
+#Entity(id : TId)
++Equals(other) : bool
++GetHashCode() : int
++{static} operator ==, !=
+}
+class "Result" as Result #DCE6F2 {
++IsSuccess : bool
++IsFailure : bool
++Error : Error
+--
++{static} Success() : Result
++{static} Failure(error) : Result
+}
+class "Result<T>" as ResultT #DCE6F2 {
++Value : T
+}
+class "Error" as Error <<record>> #DCE6F2 {
++Code : string
++Message : string
++{static} None : Error
+}
+ResultT -up-|> Result
+Result o-right- Error
+}
+package "<Product>.Domain.<Контекст>" as C {
+class "Сутність" as Ent {
++Id : СутністьId «get»
+--
++{static} Створити(...) : Result<Сутність>
++Дія(...) : Result
+}
+class "СутністьId" as Id <<readonly record struct>> {
++Value : Guid
++{static} New() : СутністьId
+}
+class "Значення" as Vo <<sealed record>> {
++Частина : тип «get»
+--
+-Значення(...)
++{static} Create(...) : Result<Значення>
+}
+class "<Контекст>Errors" as Errs <<static>> {
++{static} ПравилоПорушено : Error
+}
+}
+Ent -up-|> Entity
+Ent *-- "1" Id
+Ent *-- "1..*" Vo
+Errs ..> Error : містить
+Vo ..> Errs : повертає\nпомилку з каталогу
+@enduml

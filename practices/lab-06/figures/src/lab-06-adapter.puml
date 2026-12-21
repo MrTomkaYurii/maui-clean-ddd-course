@@ -1,0 +1,41 @@
+@startuml
+!include ../../../theme.puml
+skinparam nodesep 30
+skinparam ranksep 45
+allowmixing
+package "<Product>.Domain" as D {
+  class "Агрегати, value objects,\nстрогі Id, події" as Agg
+}
+package "<Product>.Application" as A {
+  interface "I‹Aggregate›Repository" as R
+  interface "IUnitOfWork" as U
+  interface "IQueryHandler‹TQuery, TResult›" as IQ
+}
+package "tests/<Product>.Application.Tests" as T {
+  class "InMemory‹Aggregate›Repository\n(з ЛР5)" as M
+}
+package "<Product>.Infrastructure" as I $focus {
+  class "Ef‹Aggregate›Repository" as ER
+  class "EfUnitOfWork" as EU
+  class "Ef‹Query›Handler" as Q
+  class "<Product>DbContext" as C
+  class "IEntityTypeConfiguration‹T›\n(по одній на агрегат)" as CFG
+}
+package "Пакети NuGet" as L {
+  class "EF Core 11\n+ провайдер SQLite" as EF
+}
+database "<product>.db3" as F
+
+Agg <.. R
+R <|.. M
+R <|.. ER
+U <|.. EU
+IQ <|.. Q
+ER --> C
+EU --> C
+Q --> C
+C --> CFG
+C --> EF
+EF --> F
+Agg <.. CFG : описує відповідність\n(Fluent API)
+@enduml

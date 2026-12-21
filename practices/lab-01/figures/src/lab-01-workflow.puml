@@ -1,0 +1,49 @@
+@startuml
+!include ../../../theme.puml
+skinparam activity {
+  BorderColor #1F2937
+  BorderThickness 0.8
+  BackgroundColor white
+  FontSize 11
+  DiamondBorderColor #1F2937
+  DiamondBackgroundColor white
+  DiamondFontSize 11
+}
+skinparam swimlane {
+  BorderColor #6B7280
+  BorderThickness 0.8
+  TitleFontSize 12
+}
+|Частина 1. Мова і події|
+start
+repeat
+  :1.1 Опис теми і пробний підрахунок;
+backward :розширити тему разом\nіз викладачем;
+repeat while (пороги перевірки\nтеми виконано?) is (ні) not (так)
+:1.2 Лист замовника і бачення
+<size:10>01-vision.md</size>;
+:1.3 Розмова з експертом
+<size:10>слова, що розходяться</size>;
+:1.4 Великий огляд Event Storming
+<size:10>02-event-storming.md</size>;
+:1.5 Рівень процесу: команди, політики
+<size:10>02-event-storming.md</size>;
+:1.6 Каталог правил
+<size:10>09-rules.md</size>;
+:1.7 Глосарій: перший прохід
+<size:10>06-glossary.md</size>;
+|Частина 2. Межі й перша модель|
+:2.1 Піддомени
+<size:10>03-subdomains.md</size>;
+:2.2 Обмежені контексти:
+три варіанти поділу;
+:2.3 Карта контекстів
+<size:10>04-context-map.md</size>;
+:2.4 Полотна контекстів
+<size:10>05-bounded-context-canvases.md</size>;
+:2.5 ADR-0001;
+#DCE6F2:2.6–2.9 Каркас рішення, модель,
+перекладач, тести, демо;
+:2.10 Звіт lab-01.md і тег lab-01;
+stop
+@enduml

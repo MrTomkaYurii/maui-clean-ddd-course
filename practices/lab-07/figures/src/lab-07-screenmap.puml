@@ -1,0 +1,25 @@
+@startuml
+!include ../../../theme.puml
+skinparam rectangle {
+  BorderColor #1F2937
+  BorderThickness 0.8
+  BackgroundColor white
+  FontSize 11
+}
+skinparam nodesep 30
+skinparam ranksep 45
+rectangle "<b>Запуск</b>\n<size:10><i>startup</i></size>\nміграції, стан помилки" as ST
+rectangle "Вкладки Shell (TabBar)" as TB #line.dashed {
+  rectangle "<b>Список</b>\n<size:10><i>//main/items</i></size>\nUC: перегляд, пошук" as L $focus
+  rectangle "<b>Налаштування / Про застосунок</b>\n<size:10><i>//main/settings</i></size>\nтема, версія, дані" as S $focus
+}
+rectangle "<b>Деталі</b>\n<size:10><i>item</i> + itemId</size>\nUC: перегляд,\nдії над об'єктом" as D
+rectangle "<b>Форма створення</b>\n<size:10><i>new-item</i></size>\nUC: створити" as N
+rectangle "<b>Форма дії / зміни</b>\n<size:10><i>item-action</i> + itemId</size>\nUC: змінити стан" as F
+ST ..> L : після успіху\n(абсолютний маршрут)
+L --> D : дотик до рядка
+L --> N : кнопка «+»
+N ..> D : після збереження\n(заміна: ../item)
+D --> F : кнопка дії
+F --> D : «Назад» або\nпісля успіху (..)
+@enduml

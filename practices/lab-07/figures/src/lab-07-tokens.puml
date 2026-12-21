@@ -1,0 +1,19 @@
+@startuml
+!include ../../../theme.puml
+skinparam rectangle {
+  BorderColor #1F2937
+  BorderThickness 0.8
+  BackgroundColor white
+  FontSize 11
+}
+skinparam nodesep 25
+skinparam ranksep 40
+left to right direction
+rectangle "<b>Colors.xaml</b>\n<size:10>значення для кожної теми</size>\n\nPrimaryLight = #1F6F5C\nPrimaryDark  = #7BD8BE\nOnPrimaryLight = #FFFFFF\n..." as C
+rectangle "<b>Styles.xaml</b>\n<size:10>роль елемента</size>\n\nStyle Button:\nBackground = AppThemeBinding\n  (PrimaryLight, PrimaryDark)\nMinimumHeightRequest = TouchTarget" as S $focus
+rectangle "<b>Сторінка .xaml</b>\n<size:10>називає лише стиль</size>\n\n<Button Text='Зберегти' />\n<Border Style='{StaticResource Card}'>" as P
+rectangle "<b>tools/contrast-check</b>\n<size:10>перевіряє пари токенів</size>\nв обох темах" as K
+C --> S : ключ токена
+S --> P : ключ стилю
+K .up.> C : читає
+@enduml

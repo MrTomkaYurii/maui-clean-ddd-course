@@ -1,0 +1,32 @@
+@startsalt
+skinparam dpi 220
+skinparam defaultFontName "Liberation Sans"
+skinparam defaultFontSize 12
+{
+{T
++ <repo>/
+++ docs/
++++ design/10-screens.md          | <b>нове</b>: карта екранів
++++ labs/lab-07.md                | <b>нове</b>: звіт з KPI
++++ labs/lab-07/                  | <b>нове</b>: знімки екранів (≥ 6)
++++ figures/screen-map.png        | <b>нове</b>
+++ tools/contrast-check.*         | <b>нове</b>: перевірка контрасту
+++ src/
++++ <Product>.Presentation/       | <b>розширено</b>
+++++ Services/                    | ISender, INavigator, IDialogService, Routes
+++++ Forms/                       | таблиця «код → поле»
+++++ ViewModels/                  | ViewModelBase, PageState, екрани
++++ <Product>.Maui/               | <b>розширено</b>
+++++ AppShell.xaml(.cs)           | вкладки й маршрути
+++++ Services/                    | адаптери портів
+++++ Controls/                    | панель станів, поле форми
+++++ Resources/Styles/            | Colors.xaml, Styles.xaml
+++++ Views/                       | сторінки ≥ 5
+++ tests/
++++ <Product>.Presentation.Tests/ | <b>нове або розширено</b>: ≥ 20 тестів
++++ <Product>.Infrastructure.Tests/ | + тест кореня композиції
++++ <Product>.ArchitectureTests/  | + «ViewModel бачить лише DTO»
+++ checks/CourseChecks/           | без змін
+}
+}
+@endsalt

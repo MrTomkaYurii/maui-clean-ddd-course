@@ -1,0 +1,18 @@
+@startuml
+!include ../../../theme.puml
+hide empty description
+state "Detached" as Det : контекст не знає об'єкта
+state "Added" as Add : INSERT
+state "Unchanged" as Unc : нічого
+state "Modified" as Mod $focus : UPDATE змінених колонок
+state "Deleted" as Del : DELETE
+[*] --> Det
+Det --> Add : Add(…) або новий об'єкт\nу списку відстежуваного агрегата
+Det --> Unc : прочитано запитом\n(без AsNoTracking)
+Unc --> Mod : метод агрегата змінив\nвластивість (DetectChanges)
+Unc --> Del : Remove(…) або об'єкт\nвипав зі списку агрегата
+Mod --> Unc : SaveChanges успішний
+Add --> Unc : SaveChanges успішний
+Del --> Det : SaveChanges успішний
+Add --> Det : Remove(…) до збереження
+@enduml

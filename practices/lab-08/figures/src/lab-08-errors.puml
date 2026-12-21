@@ -1,0 +1,33 @@
+@startuml
+!include ../../../theme.puml
+skinparam ActivityBorderColor #1F2937
+skinparam ActivityBackgroundColor white
+skinparam ActivityDiamondBackgroundColor white
+skinparam ActivityDiamondBorderColor #1F2937
+skinparam ActivityFontSize 12
+start
+:щось пішло не так;
+if (Result з помилкою\n(правило або введення)?) then (так)
+ :ViewModel показує текст\nпід полем або в діалозі;
+ :у журнал нічого;
+ stop
+elseif (конфлікт версій?) then (так)
+ :діалог «дані щойно змінилися»,\nекран перечитується;
+ :у журнал нічого;
+ stop
+elseif (виняток у команді\nабо під час завантаження?) then (так)
+ :базова ViewModel ловить,\nпорт звіту про помилку;
+ :стан помилки з кнопкою повтору\nабо діалог «щось пішло не так»;
+ #DCE6F2:подія журналу з винятком;
+ stop
+elseif (відмова обробника\nдоменної події?) then (так)
+ :outbox записує причину;
+ :список «потребує рішення людини»;
+ #DCE6F2:попередження в журнал\n(без вмісту події);
+ stop
+else (інше)
+ :виняток поза ViewModel:\nсторінка або обробник\nнеобробленого винятку;
+ #DCE6F2:подія журналу Critical\nдо зупинки процесу;
+ stop
+endif
+@enduml

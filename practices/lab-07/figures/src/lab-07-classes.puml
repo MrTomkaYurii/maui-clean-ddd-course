@@ -1,0 +1,61 @@
+@startuml
+!include ../../../theme.puml
+skinparam nodesep 30
+skinparam ranksep 38
+package "<Product>.Maui — сторінки" as MP {
+  class "ItemsPage" as P <<View, XAML>> {
+    x:DataType = ItemsViewModel
+    #OnAppearing()
+  }
+}
+package "<Product>.Presentation" as PR {
+  abstract class "ViewModelBase" as B <<: ObservableObject>> {
+    +State: PageState
+    +IsBusy: bool
+    #LoadPageAsync(...)
+    #ExecuteAsync(...)
+  }
+  class "ItemsViewModel" as V $focus {
+    +Items: список рядків
+    +Filter: string
+    +LoadCommand
+    +OpenItemCommand
+  }
+  interface "ISender" as S {
+    +QueryAsync(запит)
+    +SendAsync(команда)
+  }
+  interface "INavigator" as N {
+    +GoToAsync(маршрут, параметри)
+    +GoBackAsync()
+  }
+  interface "IDialogService" as D {
+    +ConfirmAsync(...)
+    +ToastAsync(...)
+  }
+  class "ScopedSender" as SS <<область на операцію>>
+}
+package "<Product>.Maui — адаптери" as MA {
+  class "ShellNavigator" as SN
+  class "MauiDialogService" as DS
+}
+package "<Product>.Application" as A {
+  class "GetItems" as Q <<запит>>
+  class "ItemSummaryDto" as DTO <<DTO>>
+}
+P ..> V : прив'язки
+B <|-right- V
+V --> S
+V --> N
+V --> D
+S <|.. SS
+N <|.. SN
+D <|.. DS
+SS ..> Q : виконує сценарій
+Q .right.> DTO : повертає
+note right of V
+Не знає ні сторінки, ні Shell,
+ні агрегата: лише DTO, команди,
+запити, Id і Result
+end note
+@enduml

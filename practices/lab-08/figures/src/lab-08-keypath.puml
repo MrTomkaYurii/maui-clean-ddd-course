@@ -1,0 +1,50 @@
+@startuml
+!include ../../../theme.puml
+skinparam nodesep 35
+skinparam ranksep 45
+skinparam node {
+ BorderColor #1F2937
+ BackgroundColor white
+}
+skinparam artifact {
+ BorderColor #1F2937
+ BackgroundColor white
+}
+skinparam database {
+ BorderColor #1F2937
+ BackgroundColor white
+}
+node "Комп'ютер студента" as PC {
+ artifact "<product>.keystore\n(створено один раз)" as K $focus
+ artifact "копія 1: менеджер\nпаролів" as C1
+ artifact "копія 2: зашифрований\nносій" as C2
+}
+node "Репозиторій GitHub" as GH {
+ artifact "секрети:\nключ у Base64,\nпсевдонім, 2 паролі" as S
+ artifact "ci.yml\n(без ключа і паролів)" as Y
+}
+node "Віртуальна машина\nконвеєра (хвилини)" as VM {
+ artifact "$RUNNER_TEMP:\nключ, key.pass,\nstore.pass" as T
+ artifact "AAB і APK,\nпідписані" as A $focus
+}
+node "Артефакт запуску N" as AR {
+ artifact "<product>-android-N" as P
+}
+node "Пристрій тестувальника" as D {
+ artifact "застосунок 1.0" as I
+}
+node "Google Play\n(необов'язково)" as GP #line.dashed {
+ artifact "ключ підпису\nзастосунку" as K2
+ artifact "пакет для\nпристрою" as GPP
+ K2 .right. GPP
+}
+K -down-> C1
+K -down-> C2
+GH <-right- K : секрети
+S -down-> T : лише на час\nроботи 2
+Y .down.> VM : описує кроки
+T -right-> A : підпис
+A -down-> AR
+P -right-> D : APK\nвручну
+P .down.> GP : <U+00A0>AAB завантажує людина;\n<U+00A0>магазин перепідписує
+@enduml

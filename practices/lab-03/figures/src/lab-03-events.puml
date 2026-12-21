@@ -1,0 +1,34 @@
+@startuml
+!include ../../../theme.puml
+skinparam sequenceMessageAlign center
+participant "Демо\n(день предметної області)" as D
+participant "Агрегат X\n(контекст А)" as A
+participant "Реакція\n(перекладач)" as R
+participant "Агрегат Y\n(контекст Б)" as B
+D -> A : Дія(…, now)
+activate A
+A -> A : перевірки → зміни →\nRaise(ПодіяСталася)
+A --> D : Result.Success
+deactivate A
+D -> A : DomainEvents
+A --> D : [ПодіяСталася]
+D -> A : ClearDomainEvents()
+D -> R : Обробити(ПодіяСталася)
+activate R
+R -> B : Застосувати(ключ ідемпотентності, дані)
+activate B
+B -> B : ключ новий → змінити,\nзапам'ятати ключ
+B --> R : Result<bool> = true
+deactivate B
+deactivate R
+group повторна доставка тієї самої події
+D -> R : Обробити(ПодіяСталася)
+activate R
+R -> B : Застосувати(той самий ключ, дані)
+activate B
+B -> B : ключ уже бачено →\nнічого не змінювати
+B --> R : Result<bool> = false
+deactivate B
+deactivate R
+end
+@enduml

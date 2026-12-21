@@ -1,0 +1,22 @@
+@startuml
+!include ../../../theme.puml
+skinparam nodesep 60
+skinparam ranksep 55
+skinparam rectangle {
+  BorderColor #1F2937
+  BorderThickness 0.8
+  BackgroundColor white
+  FontSize 11
+}
+package "<Product>.Domain" {
+rectangle "**Integration**\nперекладач між контекстами з ЛР1" as I
+rectangle "**<Основний контекст>**\nсутності на Entity<TId>\nvalue objects\nXxxId для кожної сутності\n<Контекст>Errors" as A
+rectangle "**<Другий контекст>**\nсутності на Entity<TId>\nvalue objects\nXxxId для кожної сутності\n<Контекст>Errors" as B
+rectangle "**SharedKernel**\nEntity<TId>\nResult, Result<T>, Error\nId, спільний для обох контекстів\n(лише якщо він справді спільний)" as SK $focus
+}
+I ..> A
+I ..> B
+A ..> SK
+B ..> SK
+A .right.> B : заборонено:\nтест ізоляції\nмає впасти
+@enduml

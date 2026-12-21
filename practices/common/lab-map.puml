@@ -1,0 +1,36 @@
+@startuml
+' Спільна схема «де ми в історії». Скопіюйте у figures/src/lab-NN-map.puml і змініть $current на номер своєї лаби.
+!include ../../../theme.puml
+!$current = 1
+skinparam rectangle {
+  BorderColor #1F2937
+  BorderThickness 0.8
+  BackgroundColor white
+  FontSize 11
+}
+skinparam nodesep 12
+skinparam ranksep 22
+left to right direction
+!procedure $lab($n, $title, $out)
+!if ($n == $current)
+rectangle "<b>ЛР$n</b>\n$title\n<size:10><i>$out</i></size>" as L$n $focus
+!else
+rectangle "<b>ЛР$n</b>\n$title\n<size:10><i>$out</i></size>" as L$n
+!endif
+!endprocedure
+$lab(1, "Дослідження\nпредметної області", "модель v0")
+$lab(2, "Сутності\nй значення", "VO, Id, Result")
+$lab(3, "Агрегати, події,\nсервіси", "повна модель")
+$lab(4, "Каркас\nзастосунку", "перший екран")
+$lab(5, "Сценарії\nвикористання", "усі дії в пам'яті")
+$lab(6, "Збереження\nв SQLite", "база й міграції")
+$lab(7, "Мобільний\nзастосунок", "повний UI")
+$lab(8, "Випуск і зміна\nвимог", "версії 1.0 і 1.1")
+L1 --> L2
+L2 --> L3
+L3 --> L4
+L4 --> L5
+L5 --> L6
+L6 --> L7
+L7 --> L8
+@enduml

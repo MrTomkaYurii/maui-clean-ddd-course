@@ -1,0 +1,29 @@
+@startuml
+!include ../../../theme.puml
+skinparam nodesep 70
+skinparam ranksep 40
+class "<Fact>Happened" as A <<подія, 1.0>> {
+ AggregateId
+ OccurredAt : DateTimeOffset
+ Date : DateOnly
+}
+class "<Fact>Happened" as B <<подія, 1.1>> $focus {
+ AggregateId
+ OccurredAt : DateTimeOffset
+ Date : DateOnly
+ **+ NewDetail : T? = null**
+}
+class "<Fact>Happened" as C <<хибна 1.1>> #line.dashed {
+ AggregateId
+ OccurredAt : DateTimeOffset
+ <s>Date</s> **VisitDate : DateOnly**
+ **NewDetail : T**
+}
+A -right-> B : додано в кінець,\nнеобов'язкове
+A -down-> C : перейменовано\nі обов'язкове
+note right of C
+ старий JSON дає Date = 01.01.0001
+ або JsonException: подія,
+ що чекала в outbox, губиться
+end note
+@enduml

@@ -1,0 +1,31 @@
+@startuml
+!include ../../../theme.puml
+skinparam ActivityBackgroundColor white
+skinparam ActivityDiamondBackgroundColor white
+skinparam ActivityBorderColor #1F2937
+skinparam roundCorner 16
+start
+:користувач натискає основну кнопку форми;
+:ViewModel очищає старі помилки
+і надсилає команду сценарію;
+if (що повернув сценарій?) then (успіх)
+  :коротке повідомлення,
+  перехід за маршрутом;
+  stop
+else (Result з Error)
+endif
+:таблиця «код → поле»
+шукає Error.Code;
+if (код відомий формі?) then (так)
+  #DCE6F2:властивість помилки поля =
+  Error.Message;
+  :компонент поля: рамка, текст
+  під полем, опис для читача екрана;
+else (ні, новий код)
+  :банер над кнопкою
+  з Error.Message;
+endif
+:користувач змінює поле,
+помилку цього поля прибрано;
+stop
+@enduml

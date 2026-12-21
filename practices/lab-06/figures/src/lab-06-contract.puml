@@ -1,0 +1,28 @@
+@startuml
+!include ../../../theme.puml
+skinparam nodesep 30
+skinparam ranksep 40
+abstract class "<Aggregate>RepositoryContract" as K $focus {
+  # {abstract} CreateAsync() : IRepositoryHarness
+  + Added_aggregate_is_found_by_id()
+  + Children_come_back_in_order()
+  + Unknown_id_returns_null()
+  + {method} …інші обіцянки порту()
+}
+class "InMemory<Aggregate>RepositoryTests" as M {
+  # CreateAsync() : словник у пам'яті
+}
+class "Sqlite<Aggregate>RepositoryTests" as S $focus {
+  # CreateAsync() : SQLite «:memory:»,\nміграції, нова область на дію
+}
+K <|-- M
+K <|-- S
+note bottom of M
+  tests/<Product>.Application.Tests
+  (з ЛР5, без змін)
+end note
+note bottom of S
+  tests/<Product>.Infrastructure.Tests
+  (новий спадкоємець у ЛР6)
+end note
+@enduml

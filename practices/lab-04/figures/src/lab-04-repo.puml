@@ -1,0 +1,11 @@
+@startuml
+!include ../../../theme.puml
+skinparam defaultTextAlignment left
+skinparam rectangle {
+  BorderColor #6B7280
+  BorderThickness 0.8
+  BackgroundColor white
+  FontSize 12
+}
+rectangle "<b><repo>/</b>\n├─ global.json, Directory.Build.props, Directory.Packages.props\n├─ <b><Product>.slnx</b>   <i>(без prototype/)</i>\n├─ .github/workflows/<b>ci.yml</b>   <i>(нове або доповнене)</i>\n├─ docs/\n│   ├─ design/ 01–09   <i>(з ЛР1–ЛР3)</i>\n│   ├─ <b>quality.md</b>   <i>(нове)</i>\n│   ├─ adr/ 0001… + <b>≥2 нові</b>\n│   └─ labs/<b>lab-04.md</b>   <i>(звіт і таблиця ціни змін)</i>\n├─ src/\n│   ├─ <Product>.Domain   <i>(файли .cs без змін)</i>\n│   ├─ <b><Product>.Application</b>   <i>(нове)</i>\n│   ├─ <b><Product>.Infrastructure</b>   <i>(нове)</i>\n│   ├─ <b><Product>.Presentation</b>   <i>(нове)</i>\n│   └─ <b><Product>.Maui</b>   <i>(нове)</i>\n├─ tests/\n│   ├─ <Product>.Domain.Tests   <i>(≥50 тестів)</i>\n│   ├─ <b><Product>.Application.Tests</b>   <i>(нове)</i>\n│   ├─ <b><Product>.Presentation.Tests</b>   <i>(нове)</i>\n│   └─ <b><Product>.ArchitectureTests</b>   <i>(нове, ≥6 тестів)</i>\n├─ checks/CourseChecks   <i>(оновлена копія, не змінювати)</i>\n├─ <b>prototype/<Product>.Prototype</b>   <i>(нове, поза рішенням)</i>\n└─ demo/<Product>.Demo   <i>(з ЛР1–ЛР3)</i>" as R
+@enduml

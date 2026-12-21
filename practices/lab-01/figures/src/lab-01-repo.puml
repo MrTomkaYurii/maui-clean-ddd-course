@@ -1,0 +1,41 @@
+@startuml
+!include ../../../theme.puml
+skinparam nodesep 30
+skinparam ranksep 40
+skinparam packageFontSize 11
+skinparam rectangle {
+  BorderColor #1F2937
+  BorderThickness 0.8
+  BackgroundColor white
+  FontSize 11
+}
+package "docs" {
+  rectangle "**design**\n<size:10>01-vision, 02-event-storming,</size>\n<size:10>03-subdomains, 04-context-map,</size>\n<size:10>05-...-canvases, 06-glossary,</size>\n<size:10>09-rules</size>" as Design
+  rectangle "**adr**\n<size:10>0001-*.md</size>" as Adr
+  rectangle "**labs**\n<size:10>lab-01.md</size>" as Labs
+}
+package "src/<Product>.Domain" {
+  rectangle "**<Основний контекст>**\n<size:10>перше правило, порт-запитання</size>" as Core $focus
+  rectangle "**<Допоміжний контекст>**\n<size:10>дані, які потрібні основному</size>" as Sup
+  rectangle "**Integration**\n<size:10>перекладач</size>" as Int
+  rectangle "**SharedKernel**\n<size:10><Name>Id</size>" as SK
+}
+rectangle "**tests/<Product>.Domain.Tests**\n<size:10>≥8 тестів, ізоляція в обидва боки</size>" as Tests
+rectangle "**demo/<Product>.Demo**\n<size:10>консольний показ одного дня</size>" as Demo
+rectangle "**checks/CourseChecks**\n<size:10>копія, не змінюється</size>" as Checks #line.dashed
+Int ..> Core
+Int ..> Sup
+Core ..> SK
+Sup ..> SK
+Tests ..> Core
+Tests ..> Int
+Demo ..> Int
+Demo ..> Core
+note bottom of SK
+<size:10>Між основним і допоміжним контекстами</size>
+<size:10>посилань немає в жодному напрямку:</size>
+<size:10>це перевіряє тест ізоляції</size>
+end note
+Checks ..> Labs : читає\nтаблицю KPI
+SK -[hidden]down-> Adr
+@enduml

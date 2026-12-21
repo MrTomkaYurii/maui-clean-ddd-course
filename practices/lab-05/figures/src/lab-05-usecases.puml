@@ -1,0 +1,43 @@
+@startuml
+!include ../../../theme.puml
+left to right direction
+skinparam usecase {
+  BorderColor #1F2937
+  BorderThickness 0.8
+  BackgroundColor white
+  FontSize 11
+  StereotypeFontSize 10
+}
+skinparam actor {
+  BorderColor #1F2937
+  BackgroundColor white
+}
+actor "Основна роль" as A1
+actor "Друга роль" as A2
+actor "Час" as T
+actor "Сусідній\nконтекст" as N
+rectangle "Ваш застосунок, версія 1" {
+  usecase "Створити основний об'єкт\n<size:10>RegisterX : команда</size>" as C1
+  usecase "Змінити стан основного об'єкта\n<size:10>DoX : команда</size>" as C2 $focus
+  usecase "Скасувати\n<size:10>CancelX : команда</size>" as C3
+  usecase "Дія над дочірньою сутністю\n<size:10>AddYToX : команда</size>" as C4
+  usecase "Переглянути список\n<size:10>GetXList : запит</size>" as Q1
+  usecase "Переглянути деталі\n<size:10>GetXDetails : запит</size>" as Q2
+  usecase "Застосувати правило,\nщо залежить від часу\n<size:10>ProcessOverdueX : команда</size>" as C5
+  usecase "Відповісти сусідові\n<size:10>CheckY : опублікований запит</size>" as Q3
+}
+A1 --> C1
+A1 --> C2
+A1 --> C4
+A1 --> Q1
+A1 --> Q2
+A2 --> C3
+A2 --> Q1
+T --> C5
+N --> Q3
+note right of C2
+  одне дієслово,
+  один завершений результат
+  або зрозуміла відмова
+end note
+@enduml

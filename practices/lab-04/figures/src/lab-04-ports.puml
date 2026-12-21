@@ -1,0 +1,34 @@
+@startuml
+!include ../../../theme.puml
+skinparam nodesep 45
+skinparam ranksep 45
+class CorePage <<Maui>> {
+  +CorePage(vm : CoreViewModel)
+}
+class CoreViewModel <<Presentation>> {
+  +Items : ObservableCollection<Row>
+  +Message : string
+  +LoadCommand
+  +ActCommand
+}
+class DoCoreAction <<Application: сценарій>> {
+  +ExecuteAsync(id, ...) : Task<Result<...>>
+}
+interface ICoreAggregateSource <<Application: порт>> $focus {
+  +FindAsync(id) : Task<CoreAggregate?>
+  +ListAsync(...) : Task<IReadOnlyList<CoreAggregate>>
+  +SaveAsync(aggregate) : Task
+}
+class InMemoryCoreAggregateSource <<Infrastructure: адаптер>> {
+  -items : Dictionary<Id, CoreAggregate>
+}
+class CoreAggregate <<Domain: корінь агрегата>> {
+  +Act(..., now) : Result<...>
+}
+CorePage ..> CoreViewModel : <U+00A0>прив'язки
+CoreViewModel ..> DoCoreAction : <U+00A0>викликає
+DoCoreAction .right.> ICoreAggregateSource : <U+00A0>потребує
+DoCoreAction ..> CoreAggregate : <U+00A0>просить виконати дію
+InMemoryCoreAggregateSource .up.|> ICoreAggregateSource
+ICoreAggregateSource ..> CoreAggregate
+@enduml

@@ -1,0 +1,23 @@
+@startuml
+!include ../../../theme.puml
+skinparam ParticipantPadding 12
+skinparam BoxPadding 8
+participant "Тест\nоновлення" as T
+participant "IMigrator" as M
+database "SQLite\nу пам'яті" as DB
+participant "Ініціалізатор\nбази 1.1" as I
+participant "Обробник\nподії" as H
+T -> M : MigrateAsync("<остання міграція 1.0>")
+M -> DB : схема версії 1.0
+T -> DB : INSERT рядків сирим SQL\n(формат 1.0, Id великими літерами)
+T -> DB : INSERT у outbox: JSON події v1
+T -> I : InitializeAsync()
+activate I
+I -> DB : решта міграцій (схема)
+I -> DB : дообчислення рядків (дані)
+I -> H : доставка старої події
+H --> I : Result.Success
+deactivate I
+T -> DB : прочитати агрегати\nі стан outbox
+T -> T : перевірити: дані цілі,\nнові поля мають\nочікуваний зміст,\nподію оброблено
+@enduml

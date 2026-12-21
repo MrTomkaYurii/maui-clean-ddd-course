@@ -1,0 +1,32 @@
+@startuml
+!include ../../../theme.puml
+skinparam rectangle {
+  BorderColor #1F2937
+  BorderThickness 0.8
+  BackgroundColor white
+  FontSize 11
+}
+skinparam nodesep 10
+skinparam ranksep 10
+rectangle "<b>1. Назва й опис</b>\nнавіщо існує, одним реченням\nмовою експерта" as N $focus
+rectangle "<b>2. Стани</b>\nперелік і діаграма станів;\nщо зберігається, що обчислюється" as S
+rectangle "<b>3. Інваріанти</b>\nI-x, які береже\n(лише справжні)" as I $focus
+rectangle "<b>4. Склад</b>\nкорінь, дочірні сутності,\nvalue objects, посилання за Id" as C
+rectangle "<b>5. Команди</b>\nметоди кореня\nз параметром now" as K
+rectangle "<b>6. Події</b>\nщо повідомляє\nі хто слухає" as E
+rectangle "<b>7. Коригувальні політики</b>\nщо агрегат робить сам\nабо за командою часу" as P
+rectangle "<b>8. Розмір і навантаження</b>\nскільки дочірніх, як часто\nзмінюється, хто конфліктує" as T
+rectangle "<b>9. Що свідомо не входить</b>\nі де живе натомість\n(сервіс, подія, сценарій)" as X
+N -[hidden]right- S
+S -[hidden]right- I
+N -[hidden]down- C
+S -[hidden]down- K
+I -[hidden]down- E
+C -[hidden]right- K
+K -[hidden]right- E
+C -[hidden]down- P
+K -[hidden]down- T
+E -[hidden]down- X
+P -[hidden]right- T
+T -[hidden]right- X
+@enduml

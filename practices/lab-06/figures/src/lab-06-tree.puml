@@ -1,0 +1,30 @@
+@startsalt
+skinparam defaultFontName "Liberation Sans"
+skinparam dpi 200
+{
+{T
++ <repo>
+++ .config/dotnet-tools.json            | dotnet-ef як локальний інструмент
+++ docs/adr/                            | + ADR про зберігання (один DbContext, час, outbox)
+++ docs/labs/lab-06.md                  | звіт із KPI і SQL двох запитів
+++ docs/figures/                        | + ER-діаграма вашої бази
+++ src/<Product>.Domain                 | без атрибутів і пакетів EF Core
+++ src/<Product>.Application            | порти; ConcurrencyConflictException
+++ src/<Product>.Infrastructure
++++ Persistence/<Product>DbContext.cs
++++ Persistence/Configurations/         | по класу на агрегат
++++ Persistence/Conversions/            | перетворювачі Id і VO, час
++++ Persistence/Migrations/             | створено dotnet ef
++++ Persistence/Repositories/
++++ Persistence/Outbox/                 | рядок, серіалізатор, диспетчер, процесор
++++ Persistence/Queries/                | моделі читання
++++ Persistence/EfUnitOfWork.cs
++++ Persistence/DatabaseInitializer.cs
++++ Persistence/DesignTimeDbContextFactory.cs
++++ DependencyInjection.cs
+++ src/<Product>.Maui/MauiProgram.cs    | шлях до бази, ініціалізація під час запуску
+++ tests/<Product>.Application.Tests    | без змін: пам'ять і контракти
+++ tests/<Product>.Infrastructure.Tests | новий: SQLite «:memory:», ≥ 20 тестів
+}
+}
+@endsalt

@@ -1,0 +1,28 @@
+@startuml
+!include ../../../theme.puml
+skinparam componentStyle uml2
+skinparam nodesep 50
+skinparam ranksep 45
+skinparam legendBackgroundColor white
+skinparam legendBorderColor #6B7280
+skinparam legendFontSize 11
+component "<Product>.Maui\n<size:11><plain>сторінки, MauiProgram</plain></size>\n<size:11><plain>(корінь композиції)</plain></size>" as M
+component "<Product>.Presentation\n<size:11><plain>ViewModel екрана</plain></size>\n<size:11><plain>(CommunityToolkit.Mvvm)</plain></size>" as P
+component "<Product>.Infrastructure\n<size:11><plain>адаптери в пам'яті,</plain></size>\n<size:11><plain>TimeProvider.System</plain></size>" as I
+component "<Product>.Application\n<size:11><plain>сценарій основної дії,</plain></size>\n<size:11><plain>порти</plain></size>" as A
+component "<Product>.Domain\n<size:11><plain>модель ЛР1–ЛР3,</plain></size>\n<size:11><plain>без змін у файлах .cs</plain></size>" as D $focus
+M ..> P
+M ..> I : <U+00A0>лише реєстрація\n<U+00A0>у контейнері
+P ..> A
+I ..> A : <U+00A0>реалізує порти
+A ..> D
+note right of D
+Жодного ProjectReference
+і жодного PackageReference
+end note
+legend bottom
+<b>Заборонені посилання</b> (їх ловлять архітектурні тести):
+Domain → будь-який проєкт або пакет;  Application → Infrastructure, Presentation, Maui;
+Presentation → Infrastructure, Maui, Microsoft.Maui;  Infrastructure → Presentation, Maui.
+endlegend
+@enduml

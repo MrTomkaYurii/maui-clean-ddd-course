@@ -1,0 +1,40 @@
+@startuml
+!include ../../../theme.puml
+skinparam nodesep 30
+package "До: день лікаря, два прийоми" {
+object "Іваненко, 03.02 : DoctorDay" as a {
+WorkingHours = 09:00–13:00
+}
+object "прийом 1 : Appointment" as a1 {
+Slot = 10:00–10:30
+Status = Scheduled
+}
+object "прийом 2 : Appointment" as a2 {
+Slot = 11:00–11:30
+Status = Scheduled
+}
+a *-- a1
+a *-- a2
+}
+package "Після Book(10:15–10:45, now)" {
+object "Іваненко, 03.02 : DoctorDay " as b {
+WorkingHours = 09:00–13:00
+}
+object "прийом 1 : Appointment " as b1 {
+Slot = 10:00–10:30
+Status = Scheduled
+}
+object "прийом 2 : Appointment " as b2 {
+Slot = 11:00–11:30
+Status = Scheduled
+}
+object "Result" as r $focus {
+IsFailure = true
+Error = I-2 «прийоми лікаря
+не перетинаються»
+}
+b *-- b1
+b *-- b2
+b ..> r : повертає
+}
+@enduml

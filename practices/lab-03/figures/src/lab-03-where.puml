@@ -1,0 +1,41 @@
+@startuml
+!include ../../../theme.puml
+skinparam activity {
+  BorderColor #1F2937
+  BackgroundColor white
+  BorderThickness 0.8
+  FontSize 11
+  DiamondBorderColor #1F2937
+  DiamondBackgroundColor white
+  DiamondFontSize 11
+}
+start
+:Правило з 09-rules;
+if (Стосується одного значення?) then (так)
+  :value object,\nперевірка у фабриці (ЛР2);
+  stop
+else (ні)
+endif
+if (Усі його об'єкти мусять бути\nузгоджені після кожної дії?) then (так)
+  if (Усі ці об'єкти в одному агрегаті?) then (так)
+    #DCE6F2:метод кореня агрегата,\nінваріант I-x;
+    stop
+  else (ні)
+    :перегляньте межу агрегата\nабо запишіть щілину в ADR;
+    stop
+  endif
+else (ні)
+endif
+if (Це реакція на факт\nв іншому агрегаті чи контексті?) then (так)
+  :подія + ідемпотентна\nреакція, політика P-x;
+  stop
+else (ні)
+endif
+if (Досить кількох переданих агрегатів,\nбез пошуку в сховищі?) then (так)
+  :доменний сервіс,\nлише читає;
+  stop
+else (ні)
+  :сценарій застосунку (ЛР5),\nнапр. унікальність серед усіх;
+  stop
+endif
+@enduml

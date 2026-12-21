@@ -1,0 +1,27 @@
+@startuml
+skinparam defaultFontName "Liberation Sans"
+scale 2.6
+salt
+{
+{T
++ <b><repo>/</b>
+++ docs/design/
++++ <b>07-aggregate-canvases.md</b>   ≥2 полотна (нове)
++++ <b>09-rules.md</b>   колонки «Де живе», «Тест» (оновлено)
++++ 01…06, 08   без змін або уточнено
+++ docs/adr/   0002-межі-агрегатів.md (рекомендовано)
+++ docs/labs/<b>lab-03.md</b>   звіт і таблиця простежуваності
+++ docs/figures/   межі, стани, послідовність подій
+++ src/<Product>.Domain/
++++ SharedKernel/   Entity, <b>AggregateRoot</b>, <b>IDomainEvent</b>, Result, Error
++++ <КонтекстА>/   агрегати, дочірні сутності, VO, сервіс
+++++ Events/   події контексту А
++++ <КонтекстБ>/   агрегати, VO, ідемпотентний метод
+++++ Events/   події контексту Б
++++ Integration/   перекладач між контекстами
+++ tests/<Product>.Domain.Tests/   ≥50 тестів, будівники
+++ demo/<Product>.Demo/   «один день» предметної області
+++ checks/CourseChecks/   без змін
+}
+}
+@enduml

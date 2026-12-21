@@ -1,0 +1,32 @@
+@startuml
+!include ../../../theme.puml
+hide footbox
+participant "Android" as O
+participant "MauiProgram" as M $focus
+participant "Контейнер" as C
+participant "CorePage" as P
+participant "CoreViewModel" as V
+participant "сценарій" as U
+participant "адаптер\nв пам'яті" as R
+O -> M : CreateMauiApp()
+activate M
+M -> C : AddApplication()\nAddInfrastructure()\nAddPresentation()\nAddTransient<CorePage>()
+M -> C : Build()
+M --> O : MauiApp
+deactivate M
+O -> C : Shell просить CorePage
+C -> R ** : singleton (перший раз)
+C -> U ** : new(порт, TimeProvider)
+C -> V ** : new(сценарії)
+C -> P ** : new(ViewModel)
+O -> P : OnAppearing()
+P -> V : LoadCommand
+activate V
+V -> U : виконати запит
+U -> R : ListAsync()
+R --> U : агрегати
+U --> V : дані для показу
+V -> V : заповнити Items
+deactivate V
+V --> P : PropertyChanged\n(прив'язки оновлюють екран)
+@enduml

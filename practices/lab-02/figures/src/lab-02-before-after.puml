@@ -1,0 +1,34 @@
+@startuml
+!include ../../../theme.puml
+skinparam nodesep 30
+skinparam ranksep 30
+package "Після ЛР1: модель v0" as P1 {
+class "будь-який код" as X1
+class "ОсновнаСутність" as A {
++Id : int «get; set»
++Назва : string «get; set»
++Кількість : int «get; set»
++Учасники : List<Guid> «get; set»
+--
++Додати(учасник : Guid) : bool
+}
+X1 -right-> A : змінює властивості;\nкладе в список повз правило
+}
+package "Після ЛР2: модель, яку неможливо зіпсувати" as P2 {
+class "будь-який код" as X2
+class "ОсновнаСутність" as B #DCE6F2 {
++Id : ОсновнаСутністьId «get»
++Назва : Назва «get»
++Кількість : Кількість «get»
++Учасники : IReadOnlyList<УчасникId> «get»
+-_учасники : List<УчасникId>
+--
++{static} Створити(...) : Result<ОсновнаСутність>
++Дія(учасник : УчасникId) : Result
+}
+class "Entity<TId>" as E
+X2 -right-> B : просить Дія(...)
+B -right-|> E
+}
+A -[hidden]down- B
+@enduml

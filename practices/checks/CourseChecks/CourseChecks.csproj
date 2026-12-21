@@ -1,0 +1,74 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Курсова автоперевірка CourseChecks (FRAME §4). Студент копіює теку checks/CourseChecks
+    у свій репозиторій і НЕ змінює її. Команду запуску для лаби N див. у README.md поруч
+    (у коментарі XML не можна писати два дефіси поспіль).
+    Проєкти студента знаходимо за конвенцією імен (src/<Product>.Domain тощо), тож назви
+    проєктів у цьому файлі не записані: їх додає ціль нижче за шаблоном шляху.
+  -->
+  <PropertyGroup>
+    <NetVersion Condition="'$(NetVersion)' == ''">net11.0</NetVersion>
+    <TargetFramework>$(NetVersion)</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <!-- Запуск через dotnet run іде на Microsoft Testing Platform, тож працює параметр filter-trait (FRAME §2, §4). -->
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+    <RootNamespace>CourseChecks</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <!--
+      Налаштування якості коду студента (TreatWarningsAsErrors, аналізатори) не повинні ламати
+      збирання самої перевірки, тому тут вони вимкнені явно.
+    -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CA1707;CS1591;xUnit1051;NU1608;NU1903;MSB3277</NoWarn>
+  </PropertyGroup>
+
+  <!--
+    Корінь репозиторію студента: властивість або змінна середовища CHECK_ROOT,
+    інакше найближча тека вгору з global.json, інакше дві теки вгору (checks/CourseChecks → корінь).
+  -->
+  <PropertyGroup>
+    <CheckRoot Condition="'$(CheckRoot)' == '' and '$(CHECK_ROOT)' != ''">$(CHECK_ROOT)</CheckRoot>
+    <CheckRoot Condition="'$(CheckRoot)' == ''">$([MSBuild]::GetDirectoryNameOfFileAbove('$(MSBuildProjectDirectory)', 'global.json'))</CheckRoot>
+    <CheckRoot Condition="'$(CheckRoot)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../..'))</CheckRoot>
+  </PropertyGroup>
+
+  <!--
+    Усі проєкти src/*/*.csproj, крім MAUI (він збирається лише під мобільні платформи),
+    стають посиланнями: так вони збираються перед перевіркою і їхні збірки копіюються поруч.
+    Якщо якогось шару ще немає (ранні лаби), посилання на нього просто не з'являється.
+  -->
+  <ItemGroup>
+    <_StudentProject Include="$(CheckRoot)/src/*/*.csproj" Exclude="$(CheckRoot)/src/*/*.Maui.csproj" />
+    <ProjectReference Include="@(_StudentProject)" ReferenceOutputAssembly="true" Private="true" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>CheckRoot</_Parameter1>
+      <_Parameter2>$(CheckRoot)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <!-- Версії пакетів задає Directory.Packages.props студента (центральне керування пакетами). -->
+  <ItemGroup Condition="'$(ManagePackageVersionsCentrally)' == 'true'">
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="NetArchTest.Rules" />
+  </ItemGroup>
+  <!-- Запасний варіант для репозиторію без центрального керування пакетами. -->
+  <ItemGroup Condition="'$(ManagePackageVersionsCentrally)' != 'true'">
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+    <PackageReference Include="NetArchTest.Rules" Version="1.3.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="CourseChecks.Support" />
+  </ItemGroup>
+</Project>

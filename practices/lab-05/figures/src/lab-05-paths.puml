@@ -1,0 +1,41 @@
+@startuml
+!include ../../../theme.puml
+skinparam activity {
+  BorderColor #1F2937
+  BorderThickness 0.8
+  BackgroundColor white
+  FontSize 11
+  DiamondBorderColor #1F2937
+  DiamondBackgroundColor white
+}
+start
+:диспетчер знаходить обробник\nза типом повідомлення;
+:декоратор перевіряє форму;
+if (форма коректна?) then (ні)
+  :Result.Failure\nз кодом Validation;
+  stop
+else (так)
+endif
+if (вид повідомлення?) then (команда)
+  :перетворити примітиви\nна value objects;
+  :завантажити агрегат\nцілком через репозиторій;
+  #DCE6F2:доручити зміну\nметоду агрегата;
+  if (Result успішний?) then (так)
+    :SaveChangesAsync;
+    :розіслати події\nпісля фіксації;
+    :Result або Result<Id>;
+  else (ні)
+    :помилка моделі\nбез змін, без збереження;
+  endif
+else (запит)
+  :прочитати лише потрібне\nчерез репозиторій;
+  #DCE6F2:скласти DTO вручну;
+  :Result<DTO>;
+  note right
+    без IUnitOfWork,
+    без подій,
+    повтор безпечний
+  end note
+endif
+stop
+@enduml
