@@ -1,0 +1,8 @@
+Рядки трьох таблиць:
+  ClassSessions   95D0D04213E8  Capacity=1  Version=3
+  Bookings        78ABB8D18BC2  Олена Шевчук, Active, заняття 95D0D04213E8
+  WaitlistEntries 438516ABD1D6  Ігор Мельник, Position=0, заняття 95D0D04213E8
+  WaitlistEntries 6E482FEB25F0  Марта Бойко, Position=1, заняття 95D0D04213E8
+
+Без Include:       агрегат бачить записів 0, у черзі 0, відповідь Booked
+З Include:         агрегат бачить записів 1, у черзі 2, відповідь Waitlisted

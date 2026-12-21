@@ -1,0 +1,38 @@
+@startuml
+!include ../../../diagrams/theme.puml
+package "Агрегат «Заняття»" {
+  class ClassSession <<корінь агрегата>> $focus {
+    +Id : ClassSessionId
+    +Title : SessionTitle
+    +TrainerId : TrainerId
+    +HallId : HallId
+    +Slot : TimeSlot
+    +Capacity : Capacity
+    -_bookings : List<Booking>
+    -_waitlist : List<WaitlistEntry>
+    +Bookings : IReadOnlyList<Booking>
+    +Book(memberId, now)
+    +CancelBooking(memberId, now)
+  }
+  class Booking <<сутність>> {
+    +Id : BookingId
+    +MemberId : MemberId
+    +BookedAt
+    +Status : BookingStatus
+    +ClosedAt
+  }
+  class WaitlistEntry <<сутність>> {
+    +Id : WaitlistEntryId
+    +MemberId : MemberId
+    +JoinedAt
+  }
+  class TimeSlot <<value object>> {
+    +Start
+    +Duration
+    +End
+  }
+}
+ClassSession *-- "0..*" Booking : _bookings
+ClassSession *-- "0..*" WaitlistEntry : _waitlist {ordered}
+ClassSession *-right- "1" TimeSlot
+@enduml

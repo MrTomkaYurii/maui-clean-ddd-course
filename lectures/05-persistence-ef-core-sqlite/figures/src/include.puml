@@ -1,0 +1,30 @@
+@startuml
+!include ../../../diagrams/theme.puml
+left to right direction
+package "Без Include" {
+  object "session1 : ClassSession" as A {
+    Capacity = 1
+    _bookings = (порожньо)
+    FreePlaces = 1
+  }
+  object "результат Book" as R1 #F3F4F6 {
+    Booked: двоє на одне місце
+  }
+}
+package "З Include" {
+  object "session2 : ClassSession" as B $focus {
+    Capacity = 1
+    _bookings = 1 запис
+    FreePlaces = 0
+  }
+  object "олена : Booking" as O {
+    Status = Active
+  }
+  object "результат Book " as R2 {
+    Waitlisted: лист очікування
+  }
+}
+A --> R1
+B --> O
+B --> R2
+@enduml

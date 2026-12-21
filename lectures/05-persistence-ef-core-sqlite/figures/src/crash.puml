@@ -1,0 +1,18 @@
+@startuml
+!include ../../../diagrams/theme.puml
+participant "MarkAttendance" as H
+database "SQLite" as F
+participant "ConsumeVisitPolicy" as P
+group без outbox
+  H -> F : відмітка збережена
+  H ->x P : подія лише в пам'яті
+  note over H, P #F3F4F6 : планшет вимкнувся: події більше немає ніде, візитів лишилося 10
+end
+group з outbox
+  H -> F : відмітка + рядок події, одна транзакція
+  H ->x P : доставка не встигла
+  note over H, P #F3F4F6 : планшет вимкнувся: рядок події чекає в базі
+  F -> P : наступний запуск: OutboxProcessor читає рядок
+  P -> F : візит списано, лишилося 9
+end
+@enduml

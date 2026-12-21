@@ -1,0 +1,23 @@
+@startuml
+!include ../../../diagrams/theme.puml
+left to right direction
+package "Розклад і запис" {
+ rectangle "Trainers" as T
+ rectangle "Halls" as H
+ package "агрегат «Заняття»" as AG {
+  rectangle "ClassSessions" as S $focus
+  rectangle "Bookings" as B
+  rectangle "WaitlistEntries" as W
+ }
+}
+package "Абонементи" {
+ rectangle "Members" as M
+ rectangle "Memberships" as P
+}
+S --> T : Restrict
+S --> H : Restrict
+B --> S : Cascade
+W --> S : Cascade
+P --> M : Restrict
+B ..> M : ключа немає,\nлише MemberId
+@enduml

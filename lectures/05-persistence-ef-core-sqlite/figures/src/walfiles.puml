@@ -1,0 +1,12 @@
+@startuml
+!include ../../../diagrams/theme.puml
+node "Планшет" {
+ folder "Закрита тека застосунку (AppDataDirectory)" {
+  file "gymbooking.db3\n<size:11>основний файл" as A
+  file "gymbooking.db3-wal\n<size:11>останні зміни" as B $focus
+  file "gymbooking.db3-shm\n<size:11>покажчик журналу" as C
+ }
+}
+B -left-> A : час від часу\nпереливаються
+C -left-> B
+@enduml

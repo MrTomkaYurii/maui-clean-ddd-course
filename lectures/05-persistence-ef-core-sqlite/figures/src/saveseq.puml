@@ -1,0 +1,27 @@
+@startuml
+!include ../../../diagrams/theme.puml
+participant "CancelBookingHandler" as H
+participant "EfUnitOfWork" as U
+participant "DbContext" as D
+database "SQLite" as F
+participant "OutboxDispatcher" as O
+H -> U : SaveChangesAsync()
+U -> D : 1. DetectChanges()
+U -> D : 2. зібрати події агрегатів
+U -> D : 3. додати рядки OutboxMessages
+U -> D : 4. записати Position у черзі
+U -> D : 5. підвищити Version заняття
+U -> D : 6. SaveChangesAsync()
+group одна транзакція
+  D -> F : UPDATE Bookings, INSERT Bookings
+  D -> F : UPDATE ClassSessions … WHERE Version = 3
+  D -> F : INSERT OutboxMessages (двічі)
+  D -> F : DELETE, UPDATE WaitlistEntries
+end
+F --> D : зафіксовано
+U -> U : 7. ClearDomainEvents()
+U -> O : 8. DispatchAsync(події)
+O -> F : UPDATE OutboxMessages\nSET ProcessedAt
+O --> U
+U --> H
+@enduml

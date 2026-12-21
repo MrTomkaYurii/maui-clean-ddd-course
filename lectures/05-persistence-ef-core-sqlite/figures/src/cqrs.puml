@@ -1,0 +1,24 @@
+@startuml
+!include ../../../diagrams/theme.puml
+left to right direction
+package "Шлях зміни" {
+ component "BookSession" as C
+ component "IClassSessionRepository" as R
+ component "Агрегат ClassSession" as A $focus
+ component "IUnitOfWork" as U
+}
+package "Шлях читання" {
+ component "GetSchedule" as Q
+ component "EfGetScheduleHandler" as H $focus
+ component "SessionSummaryDto" as D
+}
+database "Та сама база" as B
+C --> R
+R --> A
+C --> U
+R --> B
+U --> B
+Q --> H
+H --> B
+H --> D
+@enduml

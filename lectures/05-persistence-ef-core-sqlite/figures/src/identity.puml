@@ -1,0 +1,18 @@
+@startuml
+!include ../../../diagrams/theme.puml
+allowmixing
+left to right direction
+package "Контекст, відкритий зранку" {
+ object "йога : ClassSession" as A {
+  Title = Йога
+ }
+}
+package "Новий контекст" {
+ object "йога : ClassSession " as B $focus {
+  Title = Йога для початківців
+ }
+}
+database "Рядок ClassSessions\nTitle = 'Йога для початківців'" as R
+R ..> A : запит виконано,\nоб'єкт лишився старим
+R --> B : новий об'єкт\nз рядка
+@enduml

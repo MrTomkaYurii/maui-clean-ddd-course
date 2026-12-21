@@ -1,0 +1,30 @@
+@startuml
+!include ../../../diagrams/theme.puml
+entity "Members" as M {
+  * Id : TEXT <<PK>>
+  --
+  * Name : TEXT
+  * Phone : TEXT <<UQ>>
+  * RegisteredAt : INTEGER
+  * Version : INTEGER
+}
+entity "Memberships" as A {
+  * Id : TEXT <<PK>>
+  --
+  * MemberId : TEXT <<FK>>
+  ..Plan : MembershipPlan..
+  * PlanName : TEXT
+  PlanVisits : INTEGER
+  * PlanDurationDays : INTEGER
+  ..Validity : DateRange..
+  * ValidFrom : TEXT
+  * ValidTo : TEXT
+  ..FreezePeriod : DateRange?..
+  FrozenFrom : TEXT
+  FrozenTo : TEXT
+  ..
+  * ConsumedBookings : TEXT
+  * Version : INTEGER
+}
+M ||-right-o{ A
+@enduml

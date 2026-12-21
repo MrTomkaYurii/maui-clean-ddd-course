@@ -1,0 +1,15 @@
+@startuml
+!include ../../../diagrams/theme.puml
+left to right direction
+rectangle "Модель EF Core сьогодні\n<size:11>класи й конфігурації" as M $focus
+rectangle "Знімок моделі\n<size:11>ModelSnapshot.cs" as S
+rectangle "dotnet ef порівнює" as C
+rectangle "Нова міграція\n<size:11>методи Up і Down" as N $focus
+rectangle "Файл бази" as D #line.dashed
+M --> C
+S --> C
+C --> N : різниця
+N ..> S : і оновлює знімок
+D -[hidden]-> C
+note bottom of D : не потрібен
+@enduml

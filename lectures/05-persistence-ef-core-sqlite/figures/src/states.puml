@@ -1,0 +1,18 @@
+@startuml
+!include ../../../diagrams/theme.puml
+hide empty description
+skinparam roundCorner 16
+state "Detached\n<size:11>трекер не знає об'єкта" as D
+state "Added\n<size:11>INSERT" as A $focus
+state "Unchanged\n<size:11>нічого" as U
+state "Modified\n<size:11>UPDATE змінених колонок" as M $focus
+state "Deleted\n<size:11>DELETE" as X $focus
+[*] --> D : new
+D --> A : Add або новий об'єкт\nу списку агрегата
+[*] --> U : завантажено запитом
+U --> M : значення відрізняється\nвід знімка
+U --> X : Remove або об'єкт\nзник зі списку агрегата
+A --> U : SaveChanges
+M --> U : SaveChanges
+X --> D : SaveChanges
+@enduml

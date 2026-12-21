@@ -1,0 +1,35 @@
+@startuml
+!include ../../../diagrams/theme.puml
+entity "ClassSessions" as S {
+  * Id : TEXT <<PK>>
+  --
+  * Title : TEXT
+  * TrainerId : TEXT <<FK>>
+  * HallId : TEXT <<FK>>
+  * Capacity : INTEGER
+  * Start : INTEGER
+  * Duration : TEXT
+  * IsCancelled : INTEGER
+  CancellationReason : TEXT
+  * Version : INTEGER
+}
+entity "Bookings" as B {
+  * Id : TEXT <<PK>>
+  --
+  * ClassSessionId : TEXT <<FK>>
+  * MemberId : TEXT
+  * BookedAt : INTEGER
+  * Status : TEXT
+  ClosedAt : INTEGER
+}
+entity "WaitlistEntries" as W {
+  * Id : TEXT <<PK>>
+  --
+  * ClassSessionId : TEXT <<FK>>
+  * MemberId : TEXT
+  * JoinedAt : INTEGER
+  * Position : INTEGER
+}
+S ||--o{ B
+S ||--o{ W
+@enduml

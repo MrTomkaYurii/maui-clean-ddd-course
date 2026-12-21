@@ -1,0 +1,17 @@
+@startuml
+!include ../../../diagrams/theme.puml
+component "Тест" as T
+component "SqliteApp" as A $focus
+component "Сценарії Application" as S
+component "Infrastructure" as I
+database "SQLite\n:memory:" as M
+component "LogSink" as L
+component "FixedTimeProvider" as C
+T --> A : SendAsync, QueryAsync\nнова область щоразу
+A --> S
+S --> I
+I --> M
+A --> M : тримає підключення\nвідкритим
+A --> L : журнал
+A --> C : час
+@enduml

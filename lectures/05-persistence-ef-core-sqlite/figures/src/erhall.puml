@@ -1,0 +1,14 @@
+@startuml
+!include ../../../diagrams/theme.puml
+entity "Halls" as H {
+  * Id : TEXT <<PK>>
+  --
+  * Name : TEXT <<UQ>>
+  * MaxCapacity : INTEGER
+}
+note right of H
+  кружальце або зірочка: значення обов'язкове
+  над рискою: первинний ключ
+  <<UQ>>: унікальний індекс
+end note
+@enduml

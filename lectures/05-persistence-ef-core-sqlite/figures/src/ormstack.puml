@@ -1,0 +1,19 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam rectangle { 
+ BorderColor #1F2937 
+ BorderThickness 0.8 
+ BackgroundColor white 
+}
+rectangle "Репозиторій: db.Halls.Add(hall), db.Halls.Single(…)" as A
+rectangle "EF Core: модель відображення, трекер змін, переклад LINQ у SQL" as B $focus
+rectangle "Провайдер EF Core для SQLite: діалект SQL, типи колонок" as C $focus
+rectangle "Microsoft.Data.Sqlite: підключення, команда, читач рядків" as D
+rectangle "SQLite: рушій бази, бібліотека мовою C усередині застосунку" as E
+file "gymbooking.db3" as F
+A -down-> B : об'єкти C#
+B -down-> C : дерево запиту
+C -down-> D : текст SQL і параметри
+D -down-> E : виклик функцій C
+E -down-> F : сторінки по 4 КБ
+@enduml

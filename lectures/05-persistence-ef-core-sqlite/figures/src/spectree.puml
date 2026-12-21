@@ -1,0 +1,22 @@
+@startuml
+!include ../../../diagrams/theme.puml
+rectangle "SessionOpenForBooking\nsession => !session.IsCancelled && session.Slot.Start > now" as S $focus
+rectangle "&&" as AND
+rectangle "!" as N
+rectangle ">" as G
+rectangle "IsCancelled" as I
+rectangle "Slot.Start" as T
+rectangle "now" as W
+S --> AND : дерево виразу
+AND --> N
+AND --> G
+N --> I
+G --> T
+G --> W
+rectangle "Compile(): делегат\nперевірка об'єкта в пам'яті" as M
+rectangle "EF Core: WHERE NOT (IsCancelled)\nAND Start > @now" as Q
+I -[hidden]-> M
+W -[hidden]-> Q
+M .up.> AND
+Q .up.> AND
+@enduml

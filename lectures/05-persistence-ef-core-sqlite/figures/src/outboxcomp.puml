@@ -1,0 +1,18 @@
+@startuml
+!include ../../../diagrams/theme.puml
+component "EfUnitOfWork" as U
+component "OutboxDispatcher" as D $focus
+component "OutboxProcessor" as R
+component "DatabaseInitializer" as I
+database "OutboxMessages" as T $focus
+component "DomainEventPublisher" as P
+component "ConsumeVisitPolicy" as C
+U --> T : пише події\nу транзакції
+U --> D : одразу після\nфіксації
+I --> R : під час запуску
+R --> T : читає\nнедоставлені
+R --> D
+D --> P : подія
+P --> C
+D --> T : результат\nдоставки
+@enduml

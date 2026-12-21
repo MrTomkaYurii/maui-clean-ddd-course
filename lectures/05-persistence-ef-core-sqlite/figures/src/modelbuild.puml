@@ -1,0 +1,21 @@
+@startuml
+!include ../../../diagrams/theme.puml
+start
+:ConfigureConventions
+<size:11>правила для типів: HallId, HallName, Capacity;
+:Угоди EF Core
+<size:11>властивість Id є ключем, DbSet дає назву таблиці;
+:Анотації даних
+<size:11>у нашому домені їх немає;
+:OnModelCreating, Fluent API
+<size:11>HallConfiguration та інші, останнє слово; <<#DCE6F2>>
+if (Чи можна створити і зберегти\nкожен тип?) then (так)
+  :Модель закешовано
+  <size:11>одна на тип контексту, доки живе процес;
+  stop
+else (ні)
+  :InvalidOperationException
+  <size:11>під час першого звернення до контексту;
+  end
+endif
+@enduml

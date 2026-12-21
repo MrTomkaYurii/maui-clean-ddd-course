@@ -1,0 +1,14 @@
+@startuml
+!include ../../../diagrams/theme.puml
+allowmixing
+left to right direction
+rectangle "Екран, сценарій" as X
+rectangle "EF Core" as E $focus
+class "ClassSession" as S {
+  -_bookings : List<Booking>
+  +Bookings : IReadOnlyList<Booking>
+  +Book(…)
+}
+X --> S : читає Bookings,\nзмінює через Book
+E --> S : пише й читає\nпросто _bookings
+@enduml

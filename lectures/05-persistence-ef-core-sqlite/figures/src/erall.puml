@@ -1,0 +1,61 @@
+@startuml
+!include ../../../diagrams/theme.puml
+left to right direction
+skinparam nodesep 40
+skinparam ranksep 60
+package "Розклад і запис" as P1 {
+entity "Trainers" as T {
+  * Id : TEXT <<PK>>
+  --
+}
+entity "Halls" as H {
+  * Id : TEXT <<PK>>
+  --
+  * Name : TEXT <<UQ>>
+}
+entity "ClassSessions" as S {
+  * Id : TEXT <<PK>>
+  --
+  * TrainerId : TEXT <<FK>>
+  * HallId : TEXT <<FK>>
+  * Start : INTEGER <<IX>>
+}
+entity "Bookings" as B {
+  * Id : TEXT <<PK>>
+  --
+  * ClassSessionId : TEXT <<FK>>
+  * MemberId : TEXT <<IX>>
+}
+entity "WaitlistEntries" as W {
+  * Id : TEXT <<PK>>
+  --
+  * ClassSessionId : TEXT <<FK>>
+}
+}
+package "Абонементи" as P2 {
+entity "Members" as M {
+  * Id : TEXT <<PK>>
+  --
+  * Phone : TEXT <<UQ>>
+}
+entity "Memberships" as A {
+  * Id : TEXT <<PK>>
+  --
+  * MemberId : TEXT <<FK>>
+}
+}
+package "Технічна таблиця" as P3 {
+entity "OutboxMessages" as O {
+  * Id : TEXT <<PK>>
+  --
+  ProcessedAt : INTEGER <<IX>>
+}
+}
+T ||--o{ S
+H ||--o{ S
+S ||--o{ B
+S ||--o{ W
+M ||--o{ A
+B .. M : ключа немає
+
+@enduml

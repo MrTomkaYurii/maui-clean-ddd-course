@@ -1,0 +1,17 @@
+@startuml
+!include ../../../diagrams/theme.puml
+actor "Адміністратор 1" as A
+participant "Копія заняття 1" as C1
+database "SQLite" as F
+participant "Копія заняття 2" as C2
+actor "Адміністратор 2" as B
+F --> C1 : завантажено, Version = 0, місць 1
+F --> C2 : завантажено, Version = 0, місць 1
+A -> C1 : Book(Олена): Booked
+B -> C2 : Book(Ігор): Booked
+C1 -> F : UPDATE … SET Version = 1 WHERE Version = 0
+F --> C1 : 1 рядок, зафіксовано
+C2 -> F : UPDATE … SET Version = 1 WHERE Version = 0
+F --> C2 #1F2937 : 0 рядків: конфлікт, усе відкочено
+C2 --> B : «Дані щойно змінив інший користувач»
+@enduml

@@ -1,0 +1,14 @@
+@startuml
+!include ../../../diagrams/theme.puml
+hide empty description
+skinparam roundCorner 16
+state "Чекає\n<size:11>ProcessedAt порожнє, Attempts < 5" as W $focus
+state "Оброблено\n<size:11>ProcessedAt заповнено, Error порожнє" as D
+state "Оброблено з бізнес-помилкою\n<size:11>ProcessedAt і Error заповнені" as E
+state "Отруйне повідомлення\n<size:11>Attempts = 5, розбирає людина" as P
+[*] --> W : записано разом\nзі зміною агрегата
+W --> D : обробник успішний
+W --> E : обробник повернув Error
+W --> W : обробник кинув виняток,\nAttempts + 1
+W --> P : п'ята невдала спроба
+@enduml

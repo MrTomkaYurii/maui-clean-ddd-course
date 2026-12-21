@@ -1,0 +1,30 @@
+@startuml
+!include ../../../diagrams/theme.puml
+left to right direction
+package "GymBooking.Domain" as D {
+  interface "IHallRepository" as IH $focus
+  interface "IClassSessionRepository" as IS $focus
+}
+package "GymBooking.Application" as A {
+  interface "IUnitOfWork" as IU $focus
+  class "BookSession" as B
+}
+package "GymBooking.Infrastructure" as I {
+  class "EfHallRepository" as EH
+  class "EfClassSessionRepository" as ES
+  class "EfUnitOfWork" as EU
+  class "GymBookingDbContext" as C
+}
+package "Бібліотека EF Core" as L {
+  class "DbContext" as DC $muted
+}
+B ..> IS
+B ..> IU
+IH <|.. EH
+IS <|.. ES
+IU <|.. EU
+EH --> C
+ES --> C
+EU --> C
+DC <|-- C
+@enduml

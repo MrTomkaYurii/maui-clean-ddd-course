@@ -1,0 +1,21 @@
+@startuml
+!include ../../../diagrams/theme.puml
+participant "App" as A
+participant "DatabaseInitializer" as I
+participant "EF Core" as E
+database "gymbooking.db3" as F
+A -> I : InitializeAsync()
+I -> E : GetPendingMigrationsAsync()
+E -> F : SELECT … FROM __EFMigrationsHistory
+F --> E : [InitialCreate]
+E --> I : чекає AddMemberSearchKeys
+I -> E : MigrateAsync()
+E -> F : INSERT INTO __EFMigrationsLock
+group для кожної міграції, у транзакції
+  E -> F : ALTER TABLE …, CREATE INDEX …
+  E -> F : INSERT INTO __EFMigrationsHistory
+end
+E -> F : DELETE FROM __EFMigrationsLock
+I -> I : недоставлені події outbox
+I --> A : база готова
+@enduml

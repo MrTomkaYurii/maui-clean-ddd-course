@@ -1,0 +1,26 @@
+Спроба 1: InvalidOperationException
+No suitable constructor was found for the type 'Capacity'. The following constructors had parameters that could not be bound to properties of the type: 
+    Cannot bind 'value' in 'Capacity(int value)'
+    Cannot bind 'original' in 'Capacity(Capacity original)'
+Note that only mapped properties can be bound to constructor parameters. Navigations to related entities, including references to owned types, cannot be bound.
+
+Спроба 2:
+PRAGMA journal_mode = 'wal';
+
+CREATE TABLE "Halls" (
+    "Id" TEXT NOT NULL CONSTRAINT "PK_Halls" PRIMARY KEY,
+    "Name" TEXT NOT NULL,
+    "MaxCapacity" INTEGER NOT NULL
+);
+
+CREATE UNIQUE INDEX "IX_Halls_Name" ON "Halls" ("Name");
+
+INSERT INTO "Halls" ("Id", "MaxCapacity", "Name")
+VALUES (@p0, @p1, @p2);
+
+SELECT "h"."Id", "h"."MaxCapacity", "h"."Name"
+FROM "Halls" AS "h"
+WHERE "h"."Name" = @name
+LIMIT 2
+
+Прочитано: Мала зала, місткість 12, подій 0

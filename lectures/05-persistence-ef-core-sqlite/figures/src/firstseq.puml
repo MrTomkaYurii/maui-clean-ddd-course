@@ -1,0 +1,20 @@
+@startuml
+!include ../../../diagrams/theme.puml
+participant "FirstContext" as C
+participant "Трекер змін" as T
+participant "Провайдер SQLite" as P
+database "Файл бази" as F
+actor "Код" as U
+U -> C : Rooms.Add(room)
+C -> T : запам'ятати, стан Added
+note right of T : до бази\nще нічого не пішло
+U -> C : SaveChanges()
+C -> T : що змінилося?
+T --> C : room: Added
+C -> P : INSERT INTO "Rooms" …
+P -> F : BEGIN, INSERT, COMMIT
+F --> P : 1 рядок
+P --> C : успіх
+C -> T : стан Unchanged
+C --> U : 1
+@enduml

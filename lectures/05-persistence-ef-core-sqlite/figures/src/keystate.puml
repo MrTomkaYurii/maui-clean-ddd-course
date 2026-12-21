@@ -1,0 +1,22 @@
+@startuml
+!include ../../../diagrams/theme.puml
+start
+:DetectChanges знайшов у списку
+новий об'єкт із ключем;
+if (Хто створює ключ\nза моделлю EF Core?) then (база: ValueGeneratedOnAdd)
+  if (ключ порожній?) then (так)
+    :Added;
+    :INSERT;
+    stop
+  else (ні, його дав домен)
+    :Modified; <<#F3F4F6>>
+    :UPDATE нуля рядків,
+    DbUpdateConcurrencyException; <<#F3F4F6>>
+    end
+  endif
+else (домен: ValueGeneratedNever)
+  :Added; <<#DCE6F2>>
+  :INSERT; <<#DCE6F2>>
+  stop
+endif
+@enduml

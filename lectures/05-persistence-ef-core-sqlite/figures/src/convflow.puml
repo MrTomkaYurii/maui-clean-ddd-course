@@ -1,0 +1,23 @@
+@startuml
+!include ../../../diagrams/theme.puml
+|Домен|
+start
+:hall.Name = HallName("Мала зала");
+|EF Core|
+:перетворювач, запис
+name => name.Value; <<#DCE6F2>>
+|SQLite|
+:колонка Name = 'Мала зала';
+|EF Core|
+:перетворювач, читання
+text => HallName.Create(text).Value; <<#DCE6F2>>
+if (правило назви виконано?) then (так)
+  |Домен|
+  :новий об'єкт HallName;
+  stop
+else (ні)
+  |EF Core|
+  :виняток під час завантаження;
+  end
+endif
+@enduml
