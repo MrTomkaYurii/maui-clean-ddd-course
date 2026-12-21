@@ -4,6 +4,7 @@ using GymBooking.Application.Common;
 using GymBooking.Application.Membership.PurchaseMembership;
 using GymBooking.Domain.Membership;
 using GymBooking.Domain.SharedKernel;
+using GymBooking.Presentation.Formatting;
 using GymBooking.Presentation.Services;
 
 namespace GymBooking.Presentation.ViewModels.Members;
@@ -11,9 +12,12 @@ namespace GymBooking.Presentation.ViewModels.Members;
 /// <summary>Готовий план абонемента. Студія продає кілька стандартних, тож форма пропонує вибір, а не порожні поля.</summary>
 public sealed record PlanOption(string Name, int? Visits, int DurationDays)
 {
+    /// <summary>«8 візитів за 30 днів», «1 візит за 7 днів»: числівник узгоджено зі словом.</summary>
     public string Description => Visits is int v
-        ? $"{v} візитів за {DurationDays} днів"
-        : $"Без обмеження візитів, {DurationDays} днів";
+        ? $"{StudioFormat.Plural(v, "візит", "візити", "візитів")} за {Days}"
+        : $"Без обмеження візитів, {Days}";
+
+    private string Days => StudioFormat.Plural(DurationDays, "день", "дні", "днів");
 }
 
 /// <summary>Оформлення абонемента (UC-07). Перетин з чинним абонементом (BR-10) показується над кнопкою.</summary>

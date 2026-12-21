@@ -123,6 +123,13 @@ public sealed class NewSessionViewModelTests
 
 public sealed class MemberFormsTests
 {
+    [Theory]
+    [InlineData(1, 7, "1 візит за 7 днів")]
+    [InlineData(8, 30, "8 візитів за 30 днів")]
+    [InlineData(null, 31, "Без обмеження візитів, 31 день")]
+    public void Plan_description_agrees_numbers_with_words(int? visits, int days, string expected) =>
+        new PlanOption("План", visits, days).Description.ShouldBe(expected);
+
     [Fact]
     public async Task Taken_phone_is_shown_next_to_the_phone_field_and_cleared_when_edited()
     {
