@@ -45,6 +45,12 @@ public sealed class SqliteApp : IAsyncDisposable
 
     public LogSink Log { get; } = new();
 
+    /// <summary>
+    /// Застосунок без підготовленої бази: тест оновлення сам доводить її до старої версії
+    /// і лише потім запускає ініціалізацію (лекція 7, розділ 2.7).
+    /// </summary>
+    public static SqliteApp CreateEmpty() => new(configure: null);
+
     /// <summary>Створює застосунок і застосовує міграції, як це робить MAUI під час запуску.</summary>
     public static async Task<SqliteApp> StartAsync(Action<IServiceCollection>? configure = null)
     {

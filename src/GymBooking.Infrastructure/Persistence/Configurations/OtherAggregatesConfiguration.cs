@@ -47,6 +47,15 @@ internal sealed class MemberConfiguration : IEntityTypeConfiguration<Member>
         // BR-13 «один телефон — один клієнт». Сценарій RegisterMember перевіряє правило заздалегідь,
         // унікальний індекс закриває вікно між перевіркою і збереженням.
         builder.HasIndex(m => m.Phone).IsUnique();
+
+        // Версія 1.1: ключ пошуку. Індекс не допоміг би: пошук «містить» (instr) переглядає всі рядки,
+        // а для студії з тисячею клієнтів це частки мілісекунди.
+        builder.Property<string>(MemberSearchKey.PropertyName).HasMaxLength(MemberSearchKey.MaxLength).IsRequired();
+
+        // Сортування за абеткою в SQL: BINARY-порядок цього ключа збігається з українською абеткою.
+        // Індекс тут корисний: перша сторінка списку (порожній пошук) читається з нього вже впорядкованою.
+        builder.Property<string>(MemberSearchKey.SortPropertyName).HasMaxLength(MemberSearchKey.MaxLength).IsRequired();
+        builder.HasIndex(MemberSearchKey.SortPropertyName);
     }
 }
 

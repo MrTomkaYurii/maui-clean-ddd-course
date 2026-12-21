@@ -11,6 +11,9 @@ internal static partial class PersistenceLog
     [LoggerMessage(EventId = 5001, Level = LogLevel.Information, Message = "Застосовую міграції: {Count}, остання {Latest}")]
     public static partial void ApplyingMigrations(this ILogger logger, int count, string latest);
 
+    [LoggerMessage(EventId = 5005, Level = LogLevel.Information, Message = "Заповнено ключі пошуку для клієнтів: {Count}")]
+    public static partial void SearchKeysFilled(this ILogger logger, int count);
+
     [LoggerMessage(EventId = 5002, Level = LogLevel.Information, Message = "Дозавантажено подій з outbox: {Count}")]
     public static partial void OutboxRedelivered(this ILogger logger, int count);
 

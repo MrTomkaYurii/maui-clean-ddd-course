@@ -23,7 +23,7 @@
     -->
     <ApplicationTitle>Запис до спортзалу</ApplicationTitle>
     <ApplicationId>ua.chnu.gymbooking</ApplicationId>
-    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationDisplayVersion>1.1</ApplicationDisplayVersion>
     <ApplicationVersion Condition="'$(ApplicationVersion)' == ''">1</ApplicationVersion>
 
     <WindowsPackageType>None</WindowsPackageType>

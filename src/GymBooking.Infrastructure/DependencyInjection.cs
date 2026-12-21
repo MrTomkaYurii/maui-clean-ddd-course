@@ -1,5 +1,6 @@
 using GymBooking.Application;
 using GymBooking.Application.Abstractions.Persistence;
+using GymBooking.Application.Membership.SearchMembers;
 using GymBooking.Application.Scheduling.GetSchedule;
 using GymBooking.Application.Scheduling.Ports;
 using GymBooking.Domain.Membership;
@@ -18,8 +19,8 @@ namespace GymBooking.Infrastructure;
 
 /// <summary>
 /// Реєстрація адаптерів інфраструктури: база SQLite через EF Core і шари захисту між контекстами.
-/// Викликати після <c>AddApplication()</c>: обробник розкладу з проєкцією в SQL
-/// заміняє обробник шару застосунку, а заміна працює, лише якщо реєстрація йде пізніше.
+/// Викликати після <c>AddApplication()</c>: обробники розкладу і пошуку клієнтів з SQL
+/// заміняють обробники шару застосунку, а заміна працює, лише якщо реєстрація йде пізніше.
 /// </summary>
 public static class DependencyInjection
 {
@@ -63,6 +64,9 @@ public static class DependencyInjection
 
         // CQRS рівня 1: запит розкладу читає проєкцію просто з бази (лекція 5, розділ 2.5).
         services.AddQueryHandler<GetSchedule, IReadOnlyList<SessionSummaryDto>, EfGetScheduleHandler>();
+
+        // Версія 1.1: пошук клієнтів теж читає базу напряму (лекція 7, розділ 2.7).
+        services.AddQueryHandler<SearchMembers, IReadOnlyList<MemberSummaryDto>, EfSearchMembersHandler>();
         return services;
     }
 

@@ -1,3 +1,4 @@
+using GymBooking.Application.Membership.SearchMembers;
 using GymBooking.Domain.Membership;
 using GymBooking.Domain.Scheduling;
 using GymBooking.Domain.SharedKernel;
@@ -34,6 +35,34 @@ public sealed class GymBookingDbContext(DbContextOptions<GymBookingDbContext> op
     public DbSet<MembershipAggregate> Memberships => Set<MembershipAggregate>();
 
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
+
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        StampSearchKeys();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        StampSearchKeys();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    /// <summary>
+    /// Версія 1.1: ключі пошуку й сортування обчислюються з імені й телефону перед кожним збереженням клієнта.
+    /// Так колонка не може розійтися з даними, хоч би який сценарій змінив клієнта.
+    /// </summary>
+    private void StampSearchKeys()
+    {
+        foreach (var entry in ChangeTracker.Entries<Member>())
+        {
+            if (entry.State is EntityState.Added or EntityState.Modified)
+            {
+                entry.Property<string>(MemberSearchKey.PropertyName).CurrentValue = MemberSearchKey.For(entry.Entity);
+                entry.Property<string>(MemberSearchKey.SortPropertyName).CurrentValue = MemberSearch.SortKey(entry.Entity.Name.Value);
+            }
+        }
+    }
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
