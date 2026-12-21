@@ -116,7 +116,7 @@ public sealed partial class SessionDetailsViewModel(
         ArgumentNullException.ThrowIfNull(attendee);
         if (!await Dialogs.ConfirmAsync(
                 "Відмітити неявку?",
-                $"З абонемента клієнта {attendee.Name} спишеться візит (BR-08).",
+                $"З абонемента клієнта {attendee.Name} спишеться візит.",
                 "Відмітити неявку"))
         {
             return;
