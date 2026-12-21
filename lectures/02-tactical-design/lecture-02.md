@@ -42,7 +42,7 @@
 
 ### Робимо: чотири способи зламати модель
 
-Створіть біля моделі тестовий проєкт і запишіть чотири запитання до неї. Це незвичні тести: ми не перевіряємо, що модель працює, а записуємо, яку нісенітницю вона приймає. Команди в лекції виконуйте з теки `code`.
+Створіть біля моделі тестовий проєкт і запишіть чотири запитання до неї. Це незвичні тести: ми не перевіряємо, що модель працює, а записуємо, яку нісенітницю вона приймає.
 
 **Лістинг 2.1** — Що приймає перша модель (`start/tests/WhatTheFirstModelAccepts/Tests.cs`)
 
@@ -103,6 +103,8 @@ public class WhatTheFirstModelAccepts
     }
 }
 ```
+
+Запустіть тести з теки `code`:
 
 ```bash
 dotnet run --project start/tests/WhatTheFirstModelAccepts
@@ -3127,6 +3129,8 @@ using GymBooking.Demo;
 Console.OutputEncoding = Encoding.UTF8;
 new StudioDay(Console.WriteLine).Run();
 ```
+
+Тепер запустіть показ:
 
 ```bash
 dotnet run --project model/src/GymBooking.Demo
