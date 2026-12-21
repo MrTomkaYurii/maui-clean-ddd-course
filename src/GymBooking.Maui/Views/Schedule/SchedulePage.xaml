@@ -15,66 +15,63 @@
     <Grid RowDefinitions="Auto,Auto,Auto,*">
         <Label Text="{Binding DayHeading}" Style="{StaticResource TitleLarge}" Margin="16,8,16,4" />
 
-        <CollectionView Grid.Row="1"
-                        ItemsSource="{Binding Days}"
-                        SelectionMode="None"
-                        HeightRequest="80"
-                        HorizontalScrollBarVisibility="Never"
-                        SemanticProperties.Description="Дні тижня">
-            <CollectionView.ItemsLayout>
-                <LinearItemsLayout Orientation="Horizontal" ItemSpacing="8" />
-            </CollectionView.ItemsLayout>
-            <CollectionView.Header>
-                <BoxView WidthRequest="8" Color="Transparent" />
-            </CollectionView.Header>
-            <CollectionView.Footer>
-                <BoxView WidthRequest="8" Color="Transparent" />
-            </CollectionView.Footer>
-            <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="vm:DayChipViewModel">
-                    <Border Style="{StaticResource DayChip}"
-                            SemanticProperties.Description="{Binding AccessibleName}"
-                            SemanticProperties.Hint="Показати розклад на цей день">
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Command="{Binding SelectDayCommand, Source={RelativeSource AncestorType={x:Type vm:ScheduleViewModel}}, x:DataType=vm:ScheduleViewModel}"
-                                                  CommandParameter="{Binding .}" />
-                        </Border.GestureRecognizers>
-                        <Border.Triggers>
-                            <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
-                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
-                                <Setter Property="StrokeThickness" Value="0" />
-                            </DataTrigger>
-                        </Border.Triggers>
-                        <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
-                            <Label Text="{Binding DayName}" Style="{StaticResource Caption}" HorizontalTextAlignment="Center">
-                                <Label.Triggers>
-                                    <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
-                                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnPrimaryLight}, Dark={StaticResource OnPrimaryDark}}" />
-                                    </DataTrigger>
-                                </Label.Triggers>
-                            </Label>
-                            <Label Text="{Binding DayNumber}" Style="{StaticResource TitleMedium}" HorizontalTextAlignment="Center">
-                                <Label.Triggers>
-                                    <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
-                                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnPrimaryLight}, Dark={StaticResource OnPrimaryDark}}" />
-                                    </DataTrigger>
-                                </Label.Triggers>
-                            </Label>
-                            <!-- Крапка «сьогодні»: орієнтир у стрічці на два тижні. -->
-                            <Ellipse WidthRequest="6" HeightRequest="6" HorizontalOptions="Center"
-                                     IsVisible="{Binding IsToday}"
-                                     Fill="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}">
-                                <Ellipse.Triggers>
-                                    <DataTrigger TargetType="Ellipse" Binding="{Binding IsSelected}" Value="True">
-                                        <Setter Property="Fill" Value="{AppThemeBinding Light={StaticResource OnPrimaryLight}, Dark={StaticResource OnPrimaryDark}}" />
-                                    </DataTrigger>
-                                </Ellipse.Triggers>
-                            </Ellipse>
-                        </VerticalStackLayout>
-                    </Border>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
+        <!--
+          Стрічка днів: ScrollView з BindableLayout, а не CollectionView. Горизонтальному CollectionView
+          потрібна фіксована висота, і при збільшеному системному шрифті цифри дня обрізалися б.
+          Чотирнадцять елементів не потребують віртуалізації, тож стрічка просто росте разом із текстом.
+        -->
+        <ScrollView Grid.Row="1"
+                    Orientation="Horizontal"
+                    HorizontalScrollBarVisibility="Never"
+                    SemanticProperties.Description="Дні тижня">
+            <HorizontalStackLayout Spacing="8" Padding="16,4"
+                                   BindableLayout.ItemsSource="{Binding Days}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:DayChipViewModel">
+                        <Border Style="{StaticResource DayChip}"
+                                SemanticProperties.Description="{Binding AccessibleName}"
+                                SemanticProperties.Hint="Показати розклад на цей день">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding SelectDayCommand, Source={RelativeSource AncestorType={x:Type vm:ScheduleViewModel}}, x:DataType=vm:ScheduleViewModel}"
+                                                      CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+                                    <Setter Property="StrokeThickness" Value="0" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
+                                <Label Text="{Binding DayName}" Style="{StaticResource Caption}" HorizontalTextAlignment="Center">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnPrimaryLight}, Dark={StaticResource OnPrimaryDark}}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                                <Label Text="{Binding DayNumber}" Style="{StaticResource TitleMedium}" HorizontalTextAlignment="Center">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnPrimaryLight}, Dark={StaticResource OnPrimaryDark}}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                                <!-- Крапка «сьогодні»: орієнтир у стрічці на два тижні. -->
+                                <Ellipse WidthRequest="6" HeightRequest="6" HorizontalOptions="Center"
+                                         IsVisible="{Binding IsToday}"
+                                         Fill="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}">
+                                    <Ellipse.Triggers>
+                                        <DataTrigger TargetType="Ellipse" Binding="{Binding IsSelected}" Value="True">
+                                            <Setter Property="Fill" Value="{AppThemeBinding Light={StaticResource OnPrimaryLight}, Dark={StaticResource OnPrimaryDark}}" />
+                                        </DataTrigger>
+                                    </Ellipse.Triggers>
+                                </Ellipse>
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </HorizontalStackLayout>
+        </ScrollView>
 
         <Button Grid.Row="2"
                 Style="{StaticResource FilterChip}"

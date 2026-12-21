@@ -344,9 +344,10 @@
         <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}" />
         <Setter Property="StrokeThickness" Value="1" />
         <Setter Property="StrokeShape" Value="RoundRectangle 16" />
-        <Setter Property="WidthRequest" Value="56" />
-        <Setter Property="HeightRequest" Value="68" />
-        <Setter Property="Padding" Value="0,8" />
+        <!-- Мінімальні, а не фіксовані розміри: при збільшеному шрифті чип росте, а не обрізає текст. -->
+        <Setter Property="MinimumWidthRequest" Value="56" />
+        <Setter Property="MinimumHeightRequest" Value="68" />
+        <Setter Property="Padding" Value="8" />
     </Style>
 
     <!-- Перемикач-фільтр у вигляді чипа. -->
