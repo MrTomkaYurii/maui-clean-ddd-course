@@ -53,7 +53,7 @@ public sealed class ClassSessionCancellationTests
     }
 
     [Fact]
-    public void Cancelling_booking_promotes_first_waitlisted()   // I4, BR-05 (таблиця 2.47)
+    public void Cancelling_booking_promotes_first_waitlisted()   // I4, BR-05
     {
         var session = new SessionBuilder().WithCapacity(1).Build();
         var booked = MemberId.New();

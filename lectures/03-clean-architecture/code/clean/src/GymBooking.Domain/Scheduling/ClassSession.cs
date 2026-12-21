@@ -5,7 +5,7 @@ namespace GymBooking.Domain.Scheduling;
 
 /// <summary>
 /// Заняття — корінь основного агрегата контексту Розклад.
-/// Межа агрегата обрана так, щоб інваріанти I1–I6 перевірялися в одній транзакції:
+/// Межа агрегата обрана так, щоб інваріанти I1–I6 перевірялися в одній операції:
 /// записи і лист очікування належать заняттю, а тренер, зал і клієнт — лише за ідентифікатором.
 /// Кожна команда або змінює стан і породжує подію, або повертає помилку і нічого не змінює.
 /// </summary>
@@ -30,17 +30,6 @@ public sealed class ClassSession : AggregateRoot<ClassSessionId>
         Slot = slot;
         Capacity = capacity;
     }
-
-    /// <summary>
-    /// Конструктор для EF Core. Він лише відновлює (reconstitution) заняття, яке колись створила фабрика
-    /// <see cref="Schedule"/>, тому інваріанти тут не перевіряються (лекція 5).
-    /// Закритий модифікатор не дає викликати його ні з якого іншого коду.
-    /// </summary>
-#pragma warning disable CS8618 // Властивості заповнить EF Core одразу після створення об'єкта.
-    private ClassSession() : base(default)
-    {
-    }
-#pragma warning restore CS8618
 
     public SessionTitle Title { get; private set; }
 
@@ -104,24 +93,15 @@ public sealed class ClassSession : AggregateRoot<ClassSessionId>
     }
 
     /// <summary>Фаза заняття на момент <paramref name="now"/>.</summary>
-    public SessionPhase PhaseAt(DateTimeOffset now) => PhaseOf(IsCancelled, Slot, now);
-
-    /// <summary>
-    /// Те саме правило без екземпляра агрегата. Ним користуються моделі читання, які отримують
-    /// з бази лише кілька колонок заняття (лекція 5): правило лишається в домені в одному місці.
-    /// </summary>
-    public static SessionPhase PhaseOf(bool isCancelled, TimeSlot slot, DateTimeOffset now)
-    {
-        ArgumentNullException.ThrowIfNull(slot);
-        return isCancelled ? SessionPhase.Cancelled
-            : now < slot.Start ? SessionPhase.Scheduled
-            : now < slot.End ? SessionPhase.InProgress
-            : SessionPhase.Completed;
-    }
+    public SessionPhase PhaseAt(DateTimeOffset now) =>
+        IsCancelled ? SessionPhase.Cancelled
+        : now < Slot.Start ? SessionPhase.Scheduled
+        : now < Slot.End ? SessionPhase.InProgress
+        : SessionPhase.Completed;
 
     /// <summary>
     /// Записати клієнта. Якщо є місце — запис (I1), якщо ні — лист очікування.
-    /// Право на відвідування (BR-07) перевіряє сценарій через шар захисту до виклику цього методу.
+    /// Право на відвідування (BR-07) перевіряють до виклику через <see cref="IMembershipGateway"/>.
     /// </summary>
     public Result<BookingOutcome> Book(MemberId memberId, DateTimeOffset now)
     {
@@ -178,7 +158,7 @@ public sealed class ClassSession : AggregateRoot<ClassSessionId>
 
     /// <summary>
     /// Чи буде скасування в момент <paramref name="now"/> пізнім (BR-04). Правило живе тут,
-    /// а екран лише показує попередження за результатом запиту, не рахуючи години сам.
+    /// тому екран зможе попередити адміністратора, не рахуючи години сам.
     /// </summary>
     public bool IsLateCancellationAt(DateTimeOffset now) => Slot.Start - now < LateCancellationWindow;
 
@@ -235,7 +215,7 @@ public sealed class ClassSession : AggregateRoot<ClassSessionId>
 
     /// <summary>
     /// Політика P8: коли вікно відмітки минуло, усі невідмічені записи стають неявками.
-    /// Команду подає не людина, а час (фонова перевірка, лекція 6).
+    /// Команду подає не людина, а час.
     /// </summary>
     /// <returns>Кількість зафіксованих неявок.</returns>
     public int RecordNoShowsAfterMarkingWindow(DateTimeOffset now)
@@ -286,7 +266,7 @@ public sealed class ClassSession : AggregateRoot<ClassSessionId>
 
     /// <summary>
     /// Перенести заняття на інший час. Накладки з іншими заняттями (BR-06) перевіряє
-    /// <see cref="ScheduleConflictChecker"/> у сценарії до виклику цього методу.
+    /// <see cref="ScheduleConflictChecker"/> до виклику цього методу.
     /// </summary>
     public Result Reschedule(TimeSlot newSlot, DateTimeOffset now)
     {

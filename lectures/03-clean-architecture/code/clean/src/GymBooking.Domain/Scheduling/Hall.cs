@@ -3,7 +3,7 @@ using GymBooking.Domain.SharedKernel;
 
 namespace GymBooking.Domain.Scheduling;
 
-/// <summary>Зал студії з найбільшою місткістю. Унікальність назви перевіряє сценарій.</summary>
+/// <summary>Зал студії з найбільшою місткістю.</summary>
 public sealed class Hall : AggregateRoot<HallId>
 {
     private Hall(HallId id, HallName name, Capacity maxCapacity) : base(id)

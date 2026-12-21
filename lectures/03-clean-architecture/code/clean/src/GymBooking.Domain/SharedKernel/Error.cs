@@ -8,7 +8,7 @@ namespace GymBooking.Domain.SharedKernel;
 /// або стабільна назва (Scheduling.TrainerInactive). За кодом від повідомлення на екрані
 /// можна перейти до правила, сценарію і тесту.
 /// </summary>
-/// <param name="Code">Стабільний машинний код; на нього спираються тести і шар Application.</param>
+/// <param name="Code">Стабільний машинний код; на нього спираються тести.</param>
 /// <param name="Message">Повідомлення мовою адміністратора.</param>
 [SuppressMessage(
     "Naming",

@@ -2,11 +2,13 @@
   <PropertyGroup>
     <TargetFramework>$(NetVersion)</TargetFramework>
     <OutputType>Exe</OutputType>
+    <NoWarn>$(NoWarn);CA1707;xUnit1051</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\GymBooking.Domain\GymBooking.Domain.csproj" />
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Shouldly" />
+    <PackageReference Include="NetArchTest.Rules" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

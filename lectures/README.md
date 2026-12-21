@@ -1,31 +1,26 @@
 # Лекції курсу
 
-Сім лекцій-глав курсу «.NET MAUI + EF Core + MVVM + DDD + Clean Architecture» на прикладі
-застосунку «Запис до спортзалу» (GymBooking). Кожна лекція складається з двох частин і
-спирається на код цього репозиторію.
+Сім лекцій-воркшопів курсу «.NET MAUI + EF Core + MVVM + DDD + Clean Architecture» на прикладі
+застосунку «Запис до спортзалу» (GymBooking). Лекції розповідають одну історію: від листа власниці
+студії через модель і архітектуру до випуску застосунку й першої зміни вимог. Кожна має дві частини:
+перша для розповіді на парі, друга для роботи з кодом на консультації.
 
-| № | Лекція | Word | Текст | Рисунки |
-| --- | --- | --- | --- | --- |
-| 1 | Від листа студії до каркаса застосунку (перероблена) | [lecture-01.docx](01-clean-architecture/lecture-01.docx) | [lecture-01.md](01-clean-architecture/lecture-01.md) | [figures](01-clean-architecture/figures) |
-| 2 | Стратегічний DDD: від розмов з бізнесом до обмежених контекстів | [lecture-02.docx](02-strategic-ddd/lecture-02.docx) | [lecture-02.md](02-strategic-ddd/lecture-02.md) | [figures](02-strategic-ddd/figures) |
-| 3 | Тактичний DDD: будівельні блоки моделі | [lecture-03.docx](03-tactical-ddd/lecture-03.docx) | [lecture-03.md](03-tactical-ddd/lecture-03.md) | [figures](03-tactical-ddd/figures) |
-| 4 | Шар застосунку: сценарії, CQRS і порти | [lecture-04.docx](04-application-layer/lecture-04.docx) | [lecture-04.md](04-application-layer/lecture-04.md) | [figures](04-application-layer/figures) |
-| 5 | Збереження даних: EF Core і SQLite як адаптер | [lecture-05.docx](05-persistence-ef-core-sqlite/lecture-05.docx) | [lecture-05.md](05-persistence-ef-core-sqlite/lecture-05.md) | [figures](05-persistence-ef-core-sqlite/figures) |
-| 6 | Шар представлення: MVVM, .NET MAUI і дизайн інтерфейсу | [lecture-06.docx](06-presentation-mvvm-maui/lecture-06.docx) | [lecture-06.md](06-presentation-mvvm-maui/lecture-06.md) | [figures](06-presentation-mvvm-maui/figures) |
-| 7 | Застосунок цілком: наскрізні сценарії, якість і випуск | [lecture-07.docx](07-app-end-to-end/lecture-07.docx) | [lecture-07.md](07-app-end-to-end/lecture-07.md) | [figures](07-app-end-to-end/figures) |
+| № | Лекція | Про що | Word | Текст | Рисунки | Код |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Мова студії та межі моделі | стратегічне проєктування, DDD | [docx](01-strategic-design/lecture-01.docx) | [md](01-strategic-design/lecture-01.md) | [figures](01-strategic-design/figures) | [code](01-strategic-design/code) |
+| 2 | Правила, які неможливо порушити | тактичне проєктування: сутності, value objects, агрегати | [docx](02-tactical-design/lecture-02.docx) | [md](02-tactical-design/lecture-02.md) | [figures](02-tactical-design/figures) | [code](02-tactical-design/code) |
+| 3 | Від моделі до застосунку: чиста архітектура | швидка версія, правило залежностей, п'ять проєктів | [docx](03-clean-architecture/lecture-03.docx) | [md](03-clean-architecture/lecture-03.md) | [figures](03-clean-architecture/figures) | [code](03-clean-architecture/code) |
+| 4 | Дії адміністратора: сценарії застосунку | шар застосунку, порти, CQRS | [docx](04-application-layer/lecture-04.docx) | [md](04-application-layer/lecture-04.md) | [figures](04-application-layer/figures) | [code](04-application-layer/code) |
+| 5 | Дані переживають перезапуск | EF Core і SQLite | [docx](05-persistence-ef-core-sqlite/lecture-05.docx) | [md](05-persistence-ef-core-sqlite/lecture-05.md) | [figures](05-persistence-ef-core-sqlite/figures) | [code](05-persistence-ef-core-sqlite/code) |
+| 6 | Планшет на рецепції | MVVM і .NET MAUI | [docx](06-presentation-mvvm-maui/lecture-06.docx) | [md](06-presentation-mvvm-maui/lecture-06.md) | [figures](06-presentation-mvvm-maui/figures) | [code](06-presentation-mvvm-maui/code) |
+| 7 | Випуск і перша зміна після нього | якість, випуск, нова вимога | [docx](07-app-end-to-end/lecture-07.docx) | [md](07-app-end-to-end/lecture-07.md) | [figures](07-app-end-to-end/figures) | [code](07-app-end-to-end/code) |
 
-Лекції по черзі переробляються за єдиним планом: одна наскрізна історія розробки, пояснення
-кожного поняття з повним кодом, діаграми UML і типові помилки. Формат — воркшоп: студент будує застосунок разом із текстом. Готова лекція 1, лекції 2–7 поки що
-в попередній редакції. Попередня редакція лекції 1 лишилася в історії репозиторію.
-
-- [Код до лекції 1](01-clean-architecture/code): три стани швидкої версії, лабораторія понять, каркас із п'яти проєктів.
 - [Додаток Б. Середовище і збирання](appendices/appendix-b.md) ([Word](appendices/appendix-b.docx)).
 - [Стиль рисунків і вихідні файли діаграм](diagrams/README.md).
 
-Файл Word — основний формат для друку і читання. Markdown-версія зручна для перегляду на
-GitHub і для порівняння змін між версіями; для лекцій 2–7 її згенеровано з файлу Word,
-тож таблиці й рисунки в ній можуть виглядати простіше. Рисунки пронумеровано в порядку появи в тексті:
-`fig-07-03.png` — третій рисунок лекції 7.
+Файл Word є основним форматом для друку і читання, Markdown зручний для перегляду на GitHub.
+Рисунки пронумеровано в порядку появи в тексті: `fig-07-03.png` це третій рисунок лекції 7.
+Попередні версії лекцій, з іншим порядком тем, лишилися в історії репозиторію.
 
 Лекції оновлюються разом із кодом: коли змінюється лекція або рисунок, у тому самому коміті
-оновлюються файли в цій теці.
+оновлюються файли в цій теці. Приклади збирає і перевіряє робочий процес «Lecture samples».

@@ -11,8 +11,7 @@ namespace GymBooking.Domain.Membership;
 /// </summary>
 /// <remarks>
 /// Тип має ту саму назву, що й простір імен контексту. Усередині GymBooking.Domain.Membership
-/// це не заважає, але в просторах імен на кшталт GymBooking.Application.Membership.* компілятор
-/// знайде спершу простір імен (помилка CS0118). Лекція 3 пояснює причину і два способи обійти її.
+/// це не заважає, а в сусідніх просторах імен типу дають псевдонім (помилка CS0118, крок 2.8).
 /// </remarks>
 public sealed class Membership : AggregateRoot<MembershipId>
 {
@@ -28,13 +27,6 @@ public sealed class Membership : AggregateRoot<MembershipId>
         Validity = validity;
         RemainingVisits = plan.Visits;
     }
-
-    /// <summary>Конструктор для EF Core: відновлення абонемента з бази, без перевірок (лекція 5).</summary>
-#pragma warning disable CS8618 // Властивості заповнить EF Core одразу після створення об'єкта.
-    private Membership() : base(default)
-    {
-    }
-#pragma warning restore CS8618
 
     public MemberId MemberId { get; }
 
@@ -61,7 +53,7 @@ public sealed class Membership : AggregateRoot<MembershipId>
 
     /// <summary>
     /// Оформити абонемент. Правило BR-10 «абонементи клієнта не перетинаються» охоплює
-    /// кілька агрегатів, тому його перевіряє сценарій перед викликом.
+    /// кілька агрегатів, тому його перевіряють перед викликом.
     /// </summary>
     public static Membership Purchase(MemberId memberId, MembershipPlan plan, DateOnly startDate)
     {

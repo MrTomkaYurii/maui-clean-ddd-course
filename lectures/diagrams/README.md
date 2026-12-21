@@ -15,7 +15,7 @@
 Потрібні Java, Graphviz, шрифт Liberation Sans і [PlantUML](https://plantuml.com/).
 
 ```bash
-java -jar plantuml.jar -tpng -charset UTF-8 -o .. lectures/01-clean-architecture/figures/src/*.puml
+java -jar plantuml.jar -tpng -charset UTF-8 -o .. lectures/03-clean-architecture/figures/src/*.puml
 ```
 
 Графіки та схеми, для яких в UML немає нотації, намальовані у форматі SVG.

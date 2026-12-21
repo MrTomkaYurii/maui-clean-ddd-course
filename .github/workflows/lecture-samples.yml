@@ -1,24 +1,96 @@
-# Приклади коду з лекцій: щоб лістинги в тексті завжди збиралися.
+# Приклади коду з лекцій: щоб лістинги в тексті завжди збиралися і тести в них проходили.
 name: Lecture samples
 
 on:
   push:
     branches: [ main ]
-    paths: [ 'lectures/**/code/**', '.github/workflows/lecture-samples.yml' ]
+    paths: [ 'lectures/**/code/**', 'src/**', '.github/workflows/lecture-samples.yml' ]
   pull_request:
-    paths: [ 'lectures/**/code/**', '.github/workflows/lecture-samples.yml' ]
+    paths: [ 'lectures/**/code/**', 'src/**', '.github/workflows/lecture-samples.yml' ]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  lecture-01:
-    name: Lecture 1 samples
+  # Приклади без MAUI. Тести xUnit v3 є звичайними програмами, тож їх запускає dotnet run.
+  core:
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: lectures/01-clean-architecture/code
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Lecture 1 samples
+            dir: lectures/01-strategic-design/code
+            projects: basics model/src/GymBooking.Demo model/tests/GymBooking.Domain.Tests
+          - name: Lecture 2 samples
+            dir: lectures/02-tactical-design/code
+            projects: start/tests/WhatTheFirstModelAccepts steps model/tests/GymBooking.Domain.Tests model/src/GymBooking.Demo
+          - name: Lecture 3 samples
+            dir: lectures/03-clean-architecture/code
+            projects: lab clean/tests/GymBooking.Domain.Tests clean/tests/GymBooking.Application.Tests clean/tests/GymBooking.Presentation.Tests clean/tests/GymBooking.ArchitectureTests
+          - name: Lecture 4 samples
+            dir: lectures/04-application-layer/code
+            projects: Workshop.Tests Reception
+          - name: Lecture 5 samples
+            dir: lectures/05-persistence-ef-core-sqlite/code
+            projects: lab.Tests lab
+          - name: Lecture 6 samples
+            dir: lectures/06-presentation-mvvm-maui/code
+            projects: lab responsive
+          - name: Lecture 7 samples
+            dir: lectures/07-app-end-to-end/code
+            projects: basics/journal basics/events
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Run samples and tests
+        working-directory: ${{ matrix.dir }}
+        run: |
+          for project in ${{ matrix.projects }}; do
+            echo "::group::$project"
+            dotnet run --project "$project"
+            echo "::endgroup::"
+          done
+
+  # Лекція 7: основне рішення після зміни вимог (накладка morning).
+  morning:
+    name: Lecture 7, morning membership
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Apply the change over the solution
+        run: cp -r lectures/07-app-end-to-end/code/morning/. .
+      - name: Tests of all layers
+        run: |
+          for layer in Domain.Tests Application.Tests Infrastructure.Tests Presentation.Tests ArchitectureTests; do
+            dotnet run --project "tests/GymBooking.$layer"
+          done
+
+  # Приклади, яким потрібен MAUI.
+  android:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Lecture 3, quick versions
+            dir: lectures/03-clean-architecture/code
+            projects: quick-1-first-evening quick-2-week-later quick-3-two-changes
+          - name: Lecture 3, clean version
+            dir: lectures/03-clean-architecture/code
+            projects: clean/src/GymBooking.Maui
+          - name: Lecture 7, quick version with the morning plan
+            dir: lectures/03-clean-architecture/code
+            overlay: lectures/07-app-end-to-end/code/quick-morning
+            projects: quick-3-two-changes
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-dotnet@v5
@@ -28,23 +100,28 @@ jobs:
         with:
           distribution: microsoft
           java-version: '17'
-      - name: Lab tests
-        run: dotnet test --project lab
-      - name: Domain tests
-        run: dotnet test --project clean/tests/GymBooking.Domain.Tests
-      - name: Application tests
-        run: dotnet test --project clean/tests/GymBooking.Application.Tests
-      - name: Presentation tests
-        run: dotnet test --project clean/tests/GymBooking.Presentation.Tests
-      - name: Architecture tests
-        run: dotnet test --project clean/tests/GymBooking.ArchitectureTests
       - name: Install MAUI Android workload
         run: dotnet workload install maui-android
-      - name: Build quick version, first evening
-        run: dotnet build quick-1-first-evening -f net11.0-android
-      - name: Build quick version, a week later
-        run: dotnet build quick-2-week-later -f net11.0-android
-      - name: Build quick version, after two changes
-        run: dotnet build quick-3-two-changes -f net11.0-android
-      - name: Build clean version
-        run: dotnet build clean/src/GymBooking.Maui -f net11.0-android
+      - name: Apply overlay
+        if: matrix.overlay
+        run: cp ${{ matrix.overlay }}/*.cs ${{ matrix.dir }}/quick-3-two-changes/
+      - name: Build for Android
+        working-directory: ${{ matrix.dir }}
+        run: |
+          for project in ${{ matrix.projects }}; do
+            dotnet build "$project" -f net11.0-android
+          done
+
+  # Лекція 6: картка заняття; розмітку перевіряє компілятор XAML.
+  cards:
+    name: Lecture 6, session card
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Install MAUI Android workload
+        run: dotnet workload install maui-android
+      - name: Build with compiled bindings
+        run: dotnet build lectures/06-presentation-mvvm-maui/code/cards -c Release
