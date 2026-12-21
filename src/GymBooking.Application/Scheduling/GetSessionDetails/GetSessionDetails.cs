@@ -11,7 +11,21 @@ namespace GymBooking.Application.Scheduling.GetSessionDetails;
 /// <summary>Деталі заняття: записи і лист очікування з іменами клієнтів.</summary>
 public sealed record GetSessionDetails(Guid SessionId) : IQuery<SessionDetailsDto>;
 
-public sealed record AttendeeDto(Guid MemberId, string MemberName, string Status);
+/// <summary>
+/// Стан запису для екрана. Як і SessionStatus, це власний тип шару застосунку: якби DTO
+/// віддавав BookingStatus.ToString(), екран залежав би від імен членів доменного перерахування.
+/// </summary>
+public enum AttendeeStatus
+{
+    Booked,
+    Cancelled,
+    CancelledLate,
+    CancelledByStudio,
+    Attended,
+    NoShow,
+}
+
+public sealed record AttendeeDto(Guid MemberId, string MemberName, AttendeeStatus Status);
 
 public sealed record WaitlistItemDto(int Position, Guid MemberId, string MemberName);
 
@@ -71,7 +85,7 @@ public sealed class GetSessionDetailsHandler(
 
         var bookings = session.Bookings
             .OrderBy(b => b.BookedAt)
-            .Select(b => new AttendeeDto(b.MemberId.Value, NameOf(b.MemberId), b.Status.ToString()))
+            .Select(b => new AttendeeDto(b.MemberId.Value, NameOf(b.MemberId), b.Status.ToAttendeeStatus()))
             .ToList();
         var waitlist = session.Waitlist
             .Select((w, i) => new WaitlistItemDto(i + 1, w.MemberId.Value, NameOf(w.MemberId)))
@@ -82,4 +96,18 @@ public sealed class GetSessionDetailsHandler(
 
         string NameOf(MemberId id) => names.GetValueOrDefault(id, "?");
     }
+}
+
+public static class BookingStatusMapping
+{
+    public static AttendeeStatus ToAttendeeStatus(this BookingStatus status) => status switch
+    {
+        BookingStatus.Active => AttendeeStatus.Booked,
+        BookingStatus.Cancelled => AttendeeStatus.Cancelled,
+        BookingStatus.CancelledLate => AttendeeStatus.CancelledLate,
+        BookingStatus.CancelledBySession => AttendeeStatus.CancelledByStudio,
+        BookingStatus.Attended => AttendeeStatus.Attended,
+        BookingStatus.NoShow => AttendeeStatus.NoShow,
+        _ => throw new ArgumentOutOfRangeException(nameof(status), status, "Невідомий стан запису."),
+    };
 }

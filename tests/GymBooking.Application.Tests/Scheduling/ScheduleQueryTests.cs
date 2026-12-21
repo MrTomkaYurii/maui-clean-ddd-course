@@ -77,7 +77,8 @@ public sealed class ScheduleQueryTests
 
         details.ShouldSucceed();
         details.Value.Summary.Occupied.ShouldBe(1);
-        details.Value.Bookings.ShouldHaveSingleItem().MemberName.ShouldBe("Олена Шевчук");
+        details.Value.Bookings.ShouldHaveSingleItem()
+            .ShouldBe(new AttendeeDto(olena.Id.Value, "Олена Шевчук", AttendeeStatus.Booked));
         details.Value.Waitlist.ShouldHaveSingleItem().ShouldBe(new WaitlistItemDto(1, ihor.Id.Value, "Ігор Мельник"));
     }
 
@@ -94,5 +95,15 @@ public sealed class ScheduleQueryTests
             new GetSessionDetails(session.Id.Value));
 
         details.Value.CancellationWouldBeLate.ShouldBe(expectedLate);
+    }
+
+    [Fact]
+    public void Every_booking_status_has_a_screen_status()
+    {
+        // Новий член BookingStatus без перекладу впаде тут, а не на екрані адміністратора.
+        foreach (var status in Enum.GetValues<BookingStatus>())
+        {
+            Should.NotThrow(() => status.ToAttendeeStatus());
+        }
     }
 }
