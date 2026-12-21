@@ -1,0 +1,20 @@
+@startuml
+!include ../../../diagrams/theme.puml
+hide footbox
+actor "Адміністратор" as A
+participant "SchedulePage\n(сторінка)" as P $focus
+database "quick-v1.db3\n(SQLite)" as D
+A -> P : натискає «Записати»
+activate P
+P -> A : запитує прізвище
+A --> P : «Коваль»
+P -> D : SELECT COUNT(*) ...
+D --> P : 19
+P -> P : 19 < 20: місце є
+note right: правило студії живе\nв методі натискання
+P -> D : INSERT INTO Bookings ...
+P -> D : SELECT ... (оновлення)
+D --> P : рядки розкладу
+P --> A : «вільно 0 з 20»
+deactivate P
+@enduml

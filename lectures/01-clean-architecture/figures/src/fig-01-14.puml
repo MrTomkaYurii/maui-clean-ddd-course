@@ -1,0 +1,19 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam roundCorner 16
+hide empty description
+left to right direction
+state "Запропоновано" as P
+state "Прийнято" as A $focus
+state "Відхилено" as R
+state "Замінено" as S
+state "Застаріло" as D
+[*] --> P : чернетка
+P --> A : команда погодилась
+P --> R : обрано інше
+A --> S : новий запис\nз посиланням
+A --> D : рішення більше\nнічого не стосується
+R --> [*]
+S --> [*]
+D --> [*]
+@enduml

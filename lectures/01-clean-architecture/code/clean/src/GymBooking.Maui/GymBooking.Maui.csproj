@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(NetVersion)-android</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <ApplicationTitle>Запис до спортзалу, лекція 1</ApplicationTitle>
+    <ApplicationId>ua.chnu.gymbooking.lecture1</ApplicationId>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\GymBooking.Presentation\GymBooking.Presentation.csproj" />
+    <ProjectReference Include="..\GymBooking.Infrastructure\GymBooking.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

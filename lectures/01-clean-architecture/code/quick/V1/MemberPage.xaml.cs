@@ -1,0 +1,73 @@
+namespace GymBooking.Quick.V1;
+
+public partial class MemberPage : ContentPage
+{
+    public MemberPage() => InitializeComponent();
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        await ShowSessionsAsync();
+    }
+
+    private async Task ShowSessionsAsync()
+    {
+        using var connection = await QuickDatabase.OpenAsync();
+        var query = connection.CreateCommand();
+        query.CommandText = "SELECT Id, Title, StartsAt, (SELECT COUNT(*) FROM Bookings WHERE SessionId = Id) FROM Sessions";
+        using var reader = await query.ExecuteReaderAsync();
+        var rows = new List<SessionRow>();
+        while (await reader.ReadAsync())
+        {
+            rows.Add(new SessionRow(reader.GetInt64(0), reader.GetString(1),
+                $"{reader.GetString(2)}, вільно {20 - reader.GetInt32(3)} з 20"));
+        }
+
+        SessionsList.ItemsSource = rows;
+    }
+
+    private async void OnBookClicked(object? sender, EventArgs e)
+    {
+        var sessionId = (long)((Button)sender!).CommandParameter;
+        var member = MemberEntry.Text;
+        if (string.IsNullOrWhiteSpace(member))
+        {
+            return;
+        }
+
+        using var connection = await QuickDatabase.OpenAsync();
+        var count = connection.CreateCommand();
+        count.CommandText = "SELECT COUNT(*) FROM Bookings WHERE SessionId = $session";
+        count.Parameters.AddWithValue("$session", sessionId);
+        if (Convert.ToInt32(await count.ExecuteScalarAsync()) >= 20)
+        {
+            await DisplayAlertAsync("Немає місць", "На це заняття вже записано максимум людей.", "Гаразд");
+            return;
+        }
+
+        var insert = connection.CreateCommand();
+        insert.CommandText = "INSERT INTO Bookings (SessionId, Member) VALUES ($session, $member)";
+        insert.Parameters.AddWithValue("$session", sessionId);
+        insert.Parameters.AddWithValue("$member", member);
+        await insert.ExecuteNonQueryAsync();
+        await ShowSessionsAsync();
+    }
+
+    private async void OnCancelClicked(object? sender, EventArgs e)
+    {
+        var sessionId = (long)((Button)sender!).CommandParameter;
+        var member = MemberEntry.Text;
+        if (string.IsNullOrWhiteSpace(member))
+        {
+            return;
+        }
+
+        using var connection = await QuickDatabase.OpenAsync();
+        var delete = connection.CreateCommand();
+        delete.CommandText = "DELETE FROM Bookings WHERE SessionId = $session AND Member = $member";
+        delete.Parameters.AddWithValue("$session", sessionId);
+        delete.Parameters.AddWithValue("$member", member);
+        await delete.ExecuteNonQueryAsync();
+        await ShowSessionsAsync();
+    }
+}

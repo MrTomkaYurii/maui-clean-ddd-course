@@ -1,0 +1,24 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam componentStyle uml2
+skinparam nodesep 30
+skinparam ranksep 45
+package "а) сильне зачеплення" as X {
+ component "SchedulePage" as S1
+ component "MemberPage" as M1
+ database "Sessions, Bookings" as D1
+ S1 ..> D1 : <U+00A0>SQL,\n<U+00A0>місткість,\n<U+00A0>правило
+ M1 ..> D1 : <U+00A0>SQL,\n<U+00A0>місткість,\n<U+00A0>правило
+}
+package "б) слабке зачеплення" as Y {
+ component "SchedulePage" as S2
+ component "MemberPage" as M2
+ component "Правила запису" as R $focus
+ component "Доступ до даних" as Q
+ database "Sessions, Bookings" as D2
+ S2 ..> R
+ M2 ..> R
+ R ..> Q
+ Q ..> D2 : <U+00A0>SQL
+}
+@enduml

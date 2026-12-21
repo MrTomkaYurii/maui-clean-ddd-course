@@ -1,0 +1,24 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam nodesep 40
+skinparam ranksep 40
+object "app : App" as a
+object "page : SchedulePage" as p
+object "viewModel : ScheduleViewModel" as v {
+ Member = ""
+ Sessions = 3 рядки
+}
+object "bookSession : BookSession" as b
+object "source : InMemoryScheduleSource" as s $focus {
+ _sessions = 3 заняття
+}
+a --> p : <U+00A0>page
+p --> v : <U+00A0>BindingContext
+v --> b : <U+00A0>_bookSession
+v --> s : <U+00A0>_source
+b --> s : <U+00A0>source
+note right of s
+Singleton: обидва власники
+тримають той самий об'єкт
+end note
+@enduml

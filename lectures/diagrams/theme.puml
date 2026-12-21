@@ -1,0 +1,71 @@
+' Академічна тема діаграм курсу: тонкі чорні лінії, відтінки сірого, один акцент
+skinparam defaultFontName "Liberation Sans"
+skinparam dpi 220
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam roundCorner 0
+skinparam ArrowColor #1F2937
+skinparam ArrowThickness 0.8
+skinparam ArrowFontColor #111827
+skinparam ArrowFontSize 11
+skinparam defaultFontSize 12
+skinparam defaultFontColor #111827
+skinparam noteBackgroundColor white
+skinparam noteBorderColor #6B7280
+skinparam noteFontSize 11
+skinparam class {
+  BorderColor #1F2937
+  BorderThickness 0.8
+  BackgroundColor white
+  HeaderFontStyle bold
+  FontStyle bold
+  AttributeFontSize 11
+  StereotypeFontSize 10
+}
+skinparam package {
+  BorderColor #6B7280
+  BorderThickness 0.8
+  FontStyle bold
+}
+skinparam state {
+  RoundCorner 18
+  BorderColor #1F2937
+  BorderThickness 0.8
+  BackgroundColor white
+  FontStyle bold
+  AttributeFontSize 11
+  AttributeFontStyle plain
+}
+skinparam object {
+  BorderColor #1F2937
+  BorderThickness 0.8
+  BackgroundColor white
+  AttributeFontSize 11
+}
+skinparam component {
+  BorderColor #1F2937
+  BorderThickness 0.8
+  BackgroundColor white
+  FontStyle bold
+}
+skinparam database {
+  BorderColor #1F2937
+  BackgroundColor white
+}
+skinparam sequence {
+  LifeLineBorderColor #1F2937
+  LifeLineBackgroundColor white
+  ParticipantBorderColor #1F2937
+  ParticipantBackgroundColor white
+  GroupBorderColor #6B7280
+  GroupBackgroundColor #F3F4F6
+  GroupFontSize 11
+  GroupHeaderFontSize 11
+  ActorBorderColor #1F2937
+  ActorBackgroundColor white
+}
+hide circle
+!$focus = "#DCE6F2"
+!$muted = "#F3F4F6"
+skinparam classAttributeIconSize 0
+hide empty members

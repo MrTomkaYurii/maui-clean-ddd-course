@@ -1,0 +1,42 @@
+# Приклади коду з лекцій: щоб лістинги в тексті завжди збиралися.
+name: Lecture samples
+
+on:
+  push:
+    branches: [ main ]
+    paths: [ 'lectures/**/code/**', '.github/workflows/lecture-samples.yml' ]
+  pull_request:
+    paths: [ 'lectures/**/code/**', '.github/workflows/lecture-samples.yml' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lecture-01:
+    name: Lecture 1 samples
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lectures/01-clean-architecture/code
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-java@v5
+        with:
+          distribution: microsoft
+          java-version: '17'
+      - name: Basics
+        run: dotnet run --project basics
+      - name: Domain tests
+        run: dotnet run --project clean/tests/GymBooking.Domain.Tests
+      - name: Architecture tests
+        run: dotnet run --project clean/tests/GymBooking.ArchitectureTests
+      - name: Install MAUI Android workload
+        run: dotnet workload install maui-android
+      - name: Build quick version
+        run: dotnet build quick
+      - name: Build clean version
+        run: dotnet build clean/src/GymBooking.Maui

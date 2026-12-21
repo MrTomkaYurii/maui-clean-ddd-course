@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:GymBooking.Quick.V2"
+             x:Class="GymBooking.Quick.V2.SchedulePage">
+    <Grid RowDefinitions="Auto,*" Padding="16" RowSpacing="12">
+        <Label Text="Розклад на сьогодні" FontSize="24" />
+        <CollectionView x:Name="SessionsList" Grid.Row="1">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="local:SessionRow">
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Padding="0,8">
+                        <VerticalStackLayout>
+                            <Label Text="{Binding Title}" FontAttributes="Bold" />
+                            <Label Text="{Binding Details}" />
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1" Text="Записати"
+                                CommandParameter="{Binding Id}" Clicked="OnBookClicked" />
+                        <Button Grid.Column="2" Text="Скасувати"
+                                CommandParameter="{Binding Id}" Clicked="OnCancelClicked" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

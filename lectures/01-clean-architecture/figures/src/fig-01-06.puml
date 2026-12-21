@@ -1,0 +1,24 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam nodesep 45
+skinparam ranksep 45
+package "а) до інверсії" as A {
+ class "BookingService" as S1
+ class "SqlBookingStore" as Q1
+ S1 ..> Q1 : <U+00A0>знає конкретний клас
+}
+package "б) після інверсії" as B {
+ class "BookingService" as S2 $focus {
+  +Book(sessionId, capacity, member): bool
+ }
+ interface "IBookingStore" as I $focus {
+  +CountBookings(sessionId): int
+  +Add(sessionId, member)
+ }
+ class "SqlBookingStore" as Q2
+ class "ListBookingStore" as L2
+ S2 ..> I : <U+00A0>використовує
+ Q2 .up.|> I
+ L2 .up.|> I
+}
+@enduml
