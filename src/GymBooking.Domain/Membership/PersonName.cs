@@ -12,11 +12,11 @@ public sealed record PersonName
 
     public string Value { get; }
 
-    public static PersonName Of(string? value)
+    public static Result<PersonName> Create(string? value)
     {
         var trimmed = value?.Trim();
         return string.IsNullOrEmpty(trimmed) || trimmed.Length < MinLength || trimmed.Length > MaxLength
-            ? throw new DomainException($"Ім'я клієнта має містити від {MinLength} до {MaxLength} символів.")
+            ? MembershipErrors.NameInvalid
             : new PersonName(trimmed);
     }
 

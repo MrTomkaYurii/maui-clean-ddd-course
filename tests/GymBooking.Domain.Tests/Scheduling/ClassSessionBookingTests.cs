@@ -14,7 +14,7 @@ public sealed class ClassSessionBookingTests
         var session = new SessionBuilder().WithCapacity(2).Build();
         var member = MemberId.New();
 
-        var outcome = session.Book(member, Now);
+        var outcome = session.Book(member, Now).Value;
 
         var booked = outcome.ShouldBeOfType<BookingOutcome.Booked>();
         session.OccupiedPlaces.ShouldBe(1);
@@ -28,7 +28,7 @@ public sealed class ClassSessionBookingTests
         var session = new SessionBuilder().WithCapacity(1).Build();
         session.Book(MemberId.New(), Now);
 
-        var outcome = session.Book(MemberId.New(), Now);
+        var outcome = session.Book(MemberId.New(), Now).Value;
 
         outcome.ShouldBe(new BookingOutcome.Waitlisted(1));
         session.OccupiedPlaces.ShouldBe(1);
@@ -43,9 +43,7 @@ public sealed class ClassSessionBookingTests
         var member = MemberId.New();
         session.Book(member, Now);
 
-        var error = Should.Throw<DomainException>(() => session.Book(member, Now));
-
-        error.Rule.ShouldBe("BR-02");
+        session.Book(member, Now).ShouldFailWith("BR-02");
     }
 
     [Fact]
@@ -56,7 +54,7 @@ public sealed class ClassSessionBookingTests
         var waiting = MemberId.New();
         session.Book(waiting, Now);
 
-        Should.Throw<DomainException>(() => session.Book(waiting, Now)).Rule.ShouldBe("BR-02");
+        session.Book(waiting, Now).ShouldFailWith("BR-02");
     }
 
     [Fact]
@@ -65,7 +63,7 @@ public sealed class ClassSessionBookingTests
         var session = new SessionBuilder().Build();
         var afterStart = session.Slot.Start.AddMinutes(1);
 
-        Should.Throw<DomainException>(() => session.Book(MemberId.New(), afterStart)).Rule.ShouldBe("BR-03");
+        session.Book(MemberId.New(), afterStart).ShouldFailWith("BR-03");
     }
 
     [Fact]
@@ -74,7 +72,7 @@ public sealed class ClassSessionBookingTests
         var session = new SessionBuilder().Build();
         session.Cancel("Тренер захворів", Now);
 
-        Should.Throw<DomainException>(() => session.Book(MemberId.New(), Now));
+        session.Book(MemberId.New(), Now).ShouldFail();
     }
 
     [Fact]
@@ -85,7 +83,7 @@ public sealed class ClassSessionBookingTests
         session.Book(member, Now);
         session.CancelBooking(member, Now);
 
-        var outcome = session.Book(member, Now.AddHours(1));
+        var outcome = session.Book(member, Now.AddHours(1)).Value;
 
         outcome.ShouldBeOfType<BookingOutcome.Booked>();
         session.Bookings.Count.ShouldBe(2);

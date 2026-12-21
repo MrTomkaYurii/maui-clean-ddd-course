@@ -11,16 +11,11 @@ public sealed record HallName
 
     public string Value { get; }
 
-    public static HallName Of(string? value)
+    public static Result<HallName> Create(string? value)
     {
         var trimmed = value?.Trim();
-        if (string.IsNullOrEmpty(trimmed))
-        {
-            throw new DomainException("Назва залу обов'язкова.");
-        }
-
-        return trimmed.Length > MaxLength
-            ? throw new DomainException($"Назва залу не може бути довшою за {MaxLength} символів.")
+        return string.IsNullOrEmpty(trimmed) || trimmed.Length > MaxLength
+            ? SchedulingErrors.HallNameInvalid
             : new HallName(trimmed);
     }
 

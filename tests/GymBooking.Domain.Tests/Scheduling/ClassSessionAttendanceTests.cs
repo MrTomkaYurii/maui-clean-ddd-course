@@ -35,7 +35,7 @@ public sealed class ClassSessionAttendanceTests
 
         var moment = session.Slot.Start.AddMinutes(minutesFromStart);
 
-        Should.Throw<DomainException>(() => session.MarkAttendance(member, moment)).Rule.ShouldBe("BR-12");
+        session.MarkAttendance(member, moment).ShouldFailWith("BR-12");
     }
 
     [Fact]
@@ -46,7 +46,7 @@ public sealed class ClassSessionAttendanceTests
         session.Book(member, Now);
         session.MarkAttendance(member, session.Slot.Start);
 
-        Should.Throw<DomainException>(() => session.MarkAttendance(member, session.Slot.Start.AddMinutes(1)));
+        session.MarkAttendance(member, session.Slot.Start.AddMinutes(1)).ShouldFail();
     }
 
     [Fact]
@@ -56,7 +56,7 @@ public sealed class ClassSessionAttendanceTests
         var member = MemberId.New();
         session.Book(member, Now);
 
-        Should.Throw<DomainException>(() => session.MarkNoShow(member, session.Slot.Start.AddMinutes(10)));
+        session.MarkNoShow(member, session.Slot.Start.AddMinutes(10)).ShouldFail();
 
         session.MarkNoShow(member, session.Slot.End.AddMinutes(10));
         session.Bookings.Single().Status.ShouldBe(BookingStatus.NoShow);

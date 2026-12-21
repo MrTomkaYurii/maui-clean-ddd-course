@@ -7,6 +7,7 @@ namespace GymBooking.Domain.Scheduling;
 /// Заняття — корінь основного агрегата контексту Розклад.
 /// Межа агрегата обрана так, щоб інваріанти I1–I6 перевірялися в одній транзакції:
 /// записи і лист очікування належать заняттю, а тренер, зал і клієнт — лише за ідентифікатором.
+/// Кожна команда або змінює стан і породжує подію, або повертає помилку і нічого не змінює.
 /// </summary>
 public sealed class ClassSession : AggregateRoot<ClassSessionId>
 {
@@ -61,9 +62,10 @@ public sealed class ClassSession : AggregateRoot<ClassSessionId>
     /// умови, які залежать від їхнього стану (тренер активний, BR-14), але зберігає лише ідентифікатори.
     /// Накладки за часом (BR-06) перевіряє доменний сервіс <see cref="ScheduleConflictChecker"/>.
     /// </summary>
-    public static ClassSession Schedule(
+    public static Result<ClassSession> Schedule(
         SessionTitle title, Trainer trainer, Hall hall, TimeSlot slot, Capacity capacity, DateTimeOffset now)
     {
+        ArgumentNullException.ThrowIfNull(title);
         ArgumentNullException.ThrowIfNull(trainer);
         ArgumentNullException.ThrowIfNull(hall);
         ArgumentNullException.ThrowIfNull(slot);
@@ -71,18 +73,17 @@ public sealed class ClassSession : AggregateRoot<ClassSessionId>
 
         if (!trainer.IsActive)
         {
-            throw new DomainException($"Тренер {trainer.Name} неактивний, йому не можна призначати заняття.");
+            return SchedulingErrors.TrainerInactive;
         }
 
         if (capacity.Exceeds(hall.MaxCapacity))
         {
-            throw new DomainException(
-                $"Місткість заняття {capacity} більша за місткість залу «{hall.Name}» ({hall.MaxCapacity}).", "BR-14");
+            return SchedulingErrors.CapacityExceedsHall;
         }
 
         if (slot.Start <= now)
         {
-            throw new DomainException("Заняття можна запланувати лише на майбутній час.");
+            return SchedulingErrors.StartInPast;
         }
 
         var session = new ClassSession(ClassSessionId.New(), title, trainer.Id, hall.Id, slot, capacity);
@@ -102,17 +103,19 @@ public sealed class ClassSession : AggregateRoot<ClassSessionId>
     /// Записати клієнта. Якщо є місце — запис (I1), якщо ні — лист очікування.
     /// Право на відвідування (BR-07) перевіряє сценарій через шар захисту до виклику цього методу.
     /// </summary>
-    public BookingOutcome Book(MemberId memberId, DateTimeOffset now)
+    public Result<BookingOutcome> Book(MemberId memberId, DateTimeOffset now)
     {
-        EnsureOpenBeforeStart(now, "Записатися можна лише на заплановане заняття до його початку.", "BR-03");
+        if (!IsOpenBeforeStart(now))
+        {
+            return SchedulingErrors.BookingClosed;                 // I3, BR-03
+        }
 
         if (FindActiveBooking(memberId) is not null || FindWaitlistEntry(memberId) is not null)
         {
-            throw new DomainException(
-                "Клієнт уже записаний на це заняття або стоїть у листі очікування.", "BR-02");
+            return SchedulingErrors.AlreadyBooked;                 // I2, BR-02
         }
 
-        if (FreePlaces > 0)
+        if (FreePlaces > 0)                                        // I1, BR-01
         {
             var booking = Booking.Create(memberId, now);
             _bookings.Add(booking);
@@ -129,12 +132,18 @@ public sealed class ClassSession : AggregateRoot<ClassSessionId>
     /// Скасувати запис клієнта. Пізнє скасування (BR-04) фіксується окремою подією,
     /// бо на неї реагують Абонементи. Звільнене місце одразу отримує перший у листі очікування (I4).
     /// </summary>
-    public void CancelBooking(MemberId memberId, DateTimeOffset now)
+    public Result CancelBooking(MemberId memberId, DateTimeOffset now)
     {
-        EnsureOpenBeforeStart(now, "Скасувати запис можна лише до початку заняття.", "BR-04");
+        if (!IsOpenBeforeStart(now))
+        {
+            return SchedulingErrors.CancellationClosed;
+        }
 
-        var booking = FindActiveBooking(memberId)
-            ?? throw new DomainException("Клієнт не має активного запису на це заняття.");
+        var booking = FindActiveBooking(memberId);
+        if (booking is null)
+        {
+            return SchedulingErrors.NoActiveBooking;
+        }
 
         var isLate = Slot.Start - now < LateCancellationWindow;
         booking.Cancel(isLate, now);
@@ -144,38 +153,58 @@ public sealed class ClassSession : AggregateRoot<ClassSessionId>
             : new BookingCancelled(Id, booking.Id, memberId, now));
 
         PromoteFromWaitlist(now);
+        return Result.Success();
     }
 
     /// <summary>Вийти з листа очікування. Подія не потрібна: на це ніхто не реагує.</summary>
-    public void LeaveWaitlist(MemberId memberId)
+    public Result LeaveWaitlist(MemberId memberId)
     {
-        var entry = FindWaitlistEntry(memberId)
-            ?? throw new DomainException("Клієнта немає в листі очікування цього заняття.");
+        var entry = FindWaitlistEntry(memberId);
+        if (entry is null)
+        {
+            return SchedulingErrors.NotOnWaitlist;
+        }
+
         _waitlist.Remove(entry);
+        return Result.Success();
     }
 
     /// <summary>Відмітити, що записаний клієнт прийшов (I5, BR-12).</summary>
-    public void MarkAttendance(MemberId memberId, DateTimeOffset now)
+    public Result MarkAttendance(MemberId memberId, DateTimeOffset now)
     {
-        EnsureWithinMarkingWindow(now, from: Slot.Start);
+        if (!IsWithinMarkingWindow(now, from: Slot.Start))
+        {
+            return SchedulingErrors.OutsideMarkingWindow;
+        }
 
-        var booking = FindActiveBooking(memberId)
-            ?? throw new DomainException("Відмітити відвідування можна лише для клієнта з активним записом.");
+        var booking = FindActiveBooking(memberId);
+        if (booking is null)
+        {
+            return SchedulingErrors.NoActiveBooking;
+        }
 
         booking.MarkAttended(now);
         Raise(new AttendanceMarked(Id, booking.Id, memberId, Date, now));
+        return Result.Success();
     }
 
     /// <summary>Зафіксувати неявку вручну: після завершення заняття, у межах вікна відмітки.</summary>
-    public void MarkNoShow(MemberId memberId, DateTimeOffset now)
+    public Result MarkNoShow(MemberId memberId, DateTimeOffset now)
     {
-        EnsureWithinMarkingWindow(now, from: Slot.End);
+        if (!IsWithinMarkingWindow(now, from: Slot.End))
+        {
+            return SchedulingErrors.OutsideMarkingWindow;
+        }
 
-        var booking = FindActiveBooking(memberId)
-            ?? throw new DomainException("Зафіксувати неявку можна лише для клієнта з активним записом.");
+        var booking = FindActiveBooking(memberId);
+        if (booking is null)
+        {
+            return SchedulingErrors.NoActiveBooking;
+        }
 
         booking.MarkNoShow(now);
         Raise(new NoShowRecorded(Id, booking.Id, memberId, Date, now));
+        return Result.Success();
     }
 
     /// <summary>
@@ -201,13 +230,16 @@ public sealed class ClassSession : AggregateRoot<ClassSessionId>
     }
 
     /// <summary>Скасувати заняття студією (BR-11): усі записи скасовуються без списання візитів.</summary>
-    public void Cancel(string reason, DateTimeOffset now)
+    public Result Cancel(string? reason, DateTimeOffset now)
     {
-        EnsureOpenBeforeStart(now, "Скасувати можна лише заплановане заняття до його початку.", "BR-11");
+        if (!IsOpenBeforeStart(now))
+        {
+            return SchedulingErrors.SessionNotChangeable;
+        }
 
         if (string.IsNullOrWhiteSpace(reason))
         {
-            throw new DomainException("Вкажіть причину скасування заняття.", "BR-11");
+            return SchedulingErrors.ReasonRequired;
         }
 
         var affected = new List<MemberId>();
@@ -223,59 +255,68 @@ public sealed class ClassSession : AggregateRoot<ClassSessionId>
         IsCancelled = true;
         CancellationReason = reason.Trim();
         Raise(new SessionCancelled(Id, Slot.Start, CancellationReason, affected, now));
+        return Result.Success();
     }
 
     /// <summary>
     /// Перенести заняття на інший час. Накладки з іншими заняттями (BR-06) перевіряє
     /// <see cref="ScheduleConflictChecker"/> у сценарії до виклику цього методу.
     /// </summary>
-    public void Reschedule(TimeSlot newSlot, DateTimeOffset now)
+    public Result Reschedule(TimeSlot newSlot, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(newSlot);
-        EnsureOpenBeforeStart(now, "Перенести можна лише заплановане заняття до його початку.");
+
+        if (!IsOpenBeforeStart(now))
+        {
+            return SchedulingErrors.SessionNotChangeable;
+        }
 
         if (newSlot.Start <= now)
         {
-            throw new DomainException("Перенести заняття можна лише на майбутній час.");
+            return SchedulingErrors.StartInPast;
         }
 
         var previousStart = Slot.Start;
         Slot = newSlot;
         var affected = _bookings.Where(b => b.IsActive).Select(b => b.MemberId).ToList();
         Raise(new SessionRescheduled(Id, previousStart, newSlot.Start, affected));
+        return Result.Success();
     }
 
     /// <summary>
     /// Змінити місткість. Не нижче кількості записаних (I6) і не більше місткості залу (BR-14).
     /// Якщо місткість зросла, нові місця одразу отримують ті, хто чекає (I4).
     /// </summary>
-    public void ChangeCapacity(Capacity newCapacity, Hall hall, DateTimeOffset now)
+    public Result ChangeCapacity(Capacity newCapacity, Hall hall, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(newCapacity);
         ArgumentNullException.ThrowIfNull(hall);
-        EnsureOpenBeforeStart(now, "Змінити місткість можна лише до початку заняття.");
+
+        if (!IsOpenBeforeStart(now))
+        {
+            return SchedulingErrors.SessionNotChangeable;
+        }
 
         if (hall.Id != HallId)
         {
-            throw new DomainException("Передано не той зал, у якому проходить заняття.");
+            return SchedulingErrors.WrongHall;
         }
 
         if (newCapacity.Exceeds(hall.MaxCapacity))
         {
-            throw new DomainException(
-                $"Місткість заняття {newCapacity} більша за місткість залу «{hall.Name}» ({hall.MaxCapacity}).", "BR-14");
+            return SchedulingErrors.CapacityExceedsHall;
         }
 
         if (newCapacity.Value < OccupiedPlaces)
         {
-            throw new DomainException(
-                $"Не можна зменшити місткість до {newCapacity}: уже записано {OccupiedPlaces}.", "I6");
+            return SchedulingErrors.CapacityBelowBooked;
         }
 
         var previous = Capacity;
         Capacity = newCapacity;
         Raise(new SessionCapacityChanged(Id, previous.Value, newCapacity.Value));
         PromoteFromWaitlist(now);
+        return Result.Success();
     }
 
     /// <summary>
@@ -295,28 +336,10 @@ public sealed class ClassSession : AggregateRoot<ClassSessionId>
         }
     }
 
-    private void EnsureOpenBeforeStart(DateTimeOffset now, string message, string? rule = null)
-    {
-        if (IsCancelled || now >= Slot.Start)
-        {
-            throw new DomainException(message, rule);
-        }
-    }
+    private bool IsOpenBeforeStart(DateTimeOffset now) => !IsCancelled && now < Slot.Start;
 
-    private void EnsureWithinMarkingWindow(DateTimeOffset now, DateTimeOffset from)
-    {
-        if (IsCancelled)
-        {
-            throw new DomainException("Заняття скасовано, відмітки неможливі.", "BR-12");
-        }
-
-        if (now < from || now > Slot.End + MarkingWindow)
-        {
-            throw new DomainException(
-                "Відмітку можна зробити лише в межах вікна: від початку заняття до 24 годин після завершення.",
-                "BR-12");
-        }
-    }
+    private bool IsWithinMarkingWindow(DateTimeOffset now, DateTimeOffset from) =>
+        !IsCancelled && now >= from && now <= Slot.End + MarkingWindow;
 
     private Booking? FindActiveBooking(MemberId memberId) =>
         _bookings.FirstOrDefault(b => b.IsActive && b.MemberId == memberId);

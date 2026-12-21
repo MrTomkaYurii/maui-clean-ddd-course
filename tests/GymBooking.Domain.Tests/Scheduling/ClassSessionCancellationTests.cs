@@ -79,7 +79,7 @@ public sealed class ClassSessionCancellationTests
         var member = MemberId.New();
         session.Book(member, Now);
 
-        Should.Throw<DomainException>(() => session.CancelBooking(member, session.Slot.Start)).Rule.ShouldBe("BR-04");
+        session.CancelBooking(member, session.Slot.Start).ShouldFailWith("BR-04");
     }
 
     [Fact]
@@ -120,6 +120,6 @@ public sealed class ClassSessionCancellationTests
     {
         var session = new SessionBuilder().Build();
 
-        Should.Throw<DomainException>(() => session.Cancel("  ", Now)).Rule.ShouldBe("BR-11");
+        session.Cancel("  ", Now).ShouldFailWith("BR-11");
     }
 }

@@ -21,15 +21,11 @@ public sealed record DateRange
     /// <summary>Кількість днів у періоді, включно з обома кінцями.</summary>
     public int Days => End.DayNumber - Start.DayNumber + 1;
 
-    public static DateRange Create(DateOnly start, DateOnly end) =>
-        end < start
-            ? throw new DomainException("Кінець періоду не може бути раніше за його початок.")
-            : new DateRange(start, end);
+    public static Result<DateRange> Create(DateOnly start, DateOnly end) =>
+        end < start ? MembershipErrors.PeriodInvalid : new DateRange(start, end);
 
-    public static DateRange StartingOn(DateOnly start, int days) =>
-        days < 1
-            ? throw new DomainException("Період має тривати щонайменше один день.")
-            : new DateRange(start, start.AddDays(days - 1));
+    public static Result<DateRange> StartingOn(DateOnly start, int days) =>
+        days < 1 ? MembershipErrors.PeriodInvalid : new DateRange(start, start.AddDays(days - 1));
 
     public bool Contains(DateOnly date) => date >= Start && date <= End;
 

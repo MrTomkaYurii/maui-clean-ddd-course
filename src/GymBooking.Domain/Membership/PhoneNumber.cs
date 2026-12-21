@@ -13,7 +13,7 @@ public sealed partial record PhoneNumber
 
     public string Value { get; }
 
-    public static PhoneNumber Of(string? value)
+    public static Result<PhoneNumber> Create(string? value)
     {
         var digits = string.Concat((value ?? string.Empty).Where(char.IsDigit));
 
@@ -24,9 +24,7 @@ public sealed partial record PhoneNumber
         }
 
         var normalized = "+" + digits;
-        return UkrainianMobile().IsMatch(normalized)
-            ? new PhoneNumber(normalized)
-            : throw new DomainException("Телефон має бути у форматі +380XXXXXXXXX.");
+        return UkrainianMobile().IsMatch(normalized) ? new PhoneNumber(normalized) : MembershipErrors.PhoneInvalid;
     }
 
     public override string ToString() => Value;

@@ -15,7 +15,7 @@ public static class ScheduleConflictChecker
     /// <param name="slot">Бажаний слот.</param>
     /// <param name="existingSessions">Заняття, які можуть перетинатися (зазвичай — заняття того самого дня).</param>
     /// <param name="ignoredSessionId">Заняття, яке переносять: воно не конфліктує саме з собою.</param>
-    public static void EnsureNoConflicts(
+    public static Result EnsureNoConflicts(
         TrainerId trainerId,
         HallId hallId,
         TimeSlot slot,
@@ -25,22 +25,15 @@ public static class ScheduleConflictChecker
         ArgumentNullException.ThrowIfNull(slot);
         ArgumentNullException.ThrowIfNull(existingSessions);
 
-        var overlapping = existingSessions.Where(s =>
-            !s.IsCancelled && s.Id != ignoredSessionId && s.Slot.Overlaps(slot));
+        var overlapping = existingSessions
+            .Where(s => !s.IsCancelled && s.Id != ignoredSessionId && s.Slot.Overlaps(slot))
+            .ToList();
 
-        foreach (var session in overlapping)
+        if (overlapping.Any(s => s.TrainerId == trainerId))
         {
-            if (session.TrainerId == trainerId)
-            {
-                throw new DomainException(
-                    $"Тренер уже веде заняття «{session.Title}» о {session.Slot.Start:HH:mm}.", "BR-06");
-            }
-
-            if (session.HallId == hallId)
-            {
-                throw new DomainException(
-                    $"Зал зайнятий заняттям «{session.Title}» о {session.Slot.Start:HH:mm}.", "BR-06");
-            }
+            return SchedulingErrors.TrainerBusy;
         }
+
+        return overlapping.Any(s => s.HallId == hallId) ? SchedulingErrors.HallBusy : Result.Success();
     }
 }

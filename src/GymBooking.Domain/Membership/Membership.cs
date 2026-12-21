@@ -54,7 +54,9 @@ public sealed class Membership : AggregateRoot<MembershipId>
     public static Membership Purchase(MemberId memberId, MembershipPlan plan, DateOnly startDate)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        var validity = DateRange.StartingOn(startDate, plan.DurationDays);
+
+        // План уже перевірив, що тривалість не менша за 1 день, тож період завжди коректний.
+        var validity = DateRange.StartingOn(startDate, plan.DurationDays).Value;
         var membership = new Membership(MembershipId.New(), memberId, plan, validity);
         membership.Raise(new MembershipPurchased(
             membership.Id, memberId, plan.Name, plan.Visits, validity.Start, validity.End));
@@ -70,9 +72,10 @@ public sealed class Membership : AggregateRoot<MembershipId>
 
     /// <summary>
     /// Списати візит за запис (P2). Ідемпотентний: повторний виклик з тим самим записом
-    /// повертає false і нічого не змінює (I3, BR-08).
+    /// успішний, але нічого не змінює і не породжує подій (I3, BR-08).
     /// </summary>
-    public bool ConsumeVisit(Guid bookingReference, DateOnly visitDate)
+    /// <returns>Успіх зі значенням true, якщо візит списано зараз; false — якщо його списали раніше.</returns>
+    public Result<bool> ConsumeVisit(Guid bookingReference, DateOnly visitDate)
     {
         if (_consumedBookings.Contains(bookingReference))
         {
@@ -81,17 +84,17 @@ public sealed class Membership : AggregateRoot<MembershipId>
 
         if (!IsValidOn(visitDate))
         {
-            throw new DomainException($"Абонемент не чинний на {visitDate:dd.MM.yyyy}.", "BR-07");
+            return MembershipErrors.NotValidOnDate;
         }
 
         if (IsFrozenOn(visitDate))
         {
-            throw new DomainException($"Абонемент заморожено на {visitDate:dd.MM.yyyy}.", "BR-07");
+            return MembershipErrors.FrozenOnDate;
         }
 
         if (IsExhausted)
         {
-            throw new DomainException("Візити за абонементом вичерпано.", "I2");
+            return MembershipErrors.VisitsExhausted;
         }
 
         _consumedBookings.Add(bookingReference);
@@ -113,39 +116,39 @@ public sealed class Membership : AggregateRoot<MembershipId>
     /// Заморозити абонемент (BR-09): раз за строк, на 1–14 днів, не для простроченого
     /// чи вичерпаного; строк дії подовжується на тривалість заморозки (I4, I5).
     /// </summary>
-    public void Freeze(DateRange period, DateOnly today)
+    public Result Freeze(DateRange period, DateOnly today)
     {
         ArgumentNullException.ThrowIfNull(period);
 
         if (FreezePeriod is not null)
         {
-            throw new DomainException("Абонемент можна заморозити лише один раз за строк дії.", "BR-09");
+            return MembershipErrors.AlreadyFrozen;
         }
 
         if (period.Days > MaxFreezeDays)
         {
-            throw new DomainException($"Заморозка триває не довше {MaxFreezeDays} днів.", "BR-09");
+            return MembershipErrors.FreezeTooLong;
         }
 
         if (IsExpired || today > Validity.End)
         {
-            throw new DomainException("Прострочений абонемент заморозити не можна.", "BR-09");
+            return MembershipErrors.FreezeExpired;
         }
 
         if (IsExhausted)
         {
-            throw new DomainException("Вичерпаний абонемент заморозити не можна.", "BR-09");
+            return MembershipErrors.FreezeExhausted;
         }
 
         if (period.Start < today || !Validity.Contains(period.Start))
         {
-            throw new DomainException(
-                "Заморозка має починатися не раніше сьогодні і в межах строку дії абонемента.", "BR-09");
+            return MembershipErrors.FreezeStartInvalid;
         }
 
         FreezePeriod = period;
         Validity = Validity.ExtendBy(period.Days);
         Raise(new MembershipFrozen(Id, MemberId, period.Start, period.End, Validity.End));
+        return Result.Success();
     }
 
     /// <summary>Політика P7: позначити абонемент простроченим, коли минув строк дії.</summary>

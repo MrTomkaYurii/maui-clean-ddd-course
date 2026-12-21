@@ -26,17 +26,15 @@ public sealed record TimeSlot
     /// <summary>Дата заняття за місцевим часом студії (з урахуванням зсуву в <see cref="Start"/>).</summary>
     public DateOnly Date => DateOnly.FromDateTime(Start.DateTime);
 
-    public static TimeSlot Create(DateTimeOffset start, TimeSpan duration)
-    {
-        if (duration < MinDuration || duration > MaxDuration)
-        {
-            throw new DomainException(
-                $"Тривалість заняття має бути від {MinDuration.TotalMinutes} хв до {MaxDuration.TotalHours} год.");
-        }
-
-        return new TimeSlot(start, duration);
-    }
+    public static Result<TimeSlot> Create(DateTimeOffset start, TimeSpan duration) =>
+        duration < MinDuration || duration > MaxDuration
+            ? SchedulingErrors.DurationOutOfRange
+            : new TimeSlot(start, duration);
 
     /// <summary>Два слоти перетинаються, якщо одне заняття починається до кінця іншого.</summary>
-    public bool Overlaps(TimeSlot other) => Start < other.End && other.Start < End;
+    public bool Overlaps(TimeSlot other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+        return Start < other.End && other.Start < End;
+    }
 }

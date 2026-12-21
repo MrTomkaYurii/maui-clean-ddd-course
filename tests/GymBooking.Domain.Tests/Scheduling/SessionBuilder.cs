@@ -16,8 +16,8 @@ internal sealed class SessionBuilder
 
     private int _capacity = 10;
     private DateTimeOffset _start = DefaultStart;
-    private Trainer _trainer = Trainer.Add(TrainerName.Of("Ірина Мельник"));
-    private Hall _hall = Hall.Add(HallName.Of("Великий зал"), Capacity.Of(20));
+    private Trainer _trainer = Trainer.Add(TrainerName.Create("Ірина Мельник").Value);
+    private Hall _hall = Hall.Add(HallName.Create("Великий зал").Value, Capacity.Create(20).Value);
 
     public SessionBuilder WithCapacity(int capacity)
     {
@@ -43,15 +43,20 @@ internal sealed class SessionBuilder
         return this;
     }
 
-    public ClassSession Build()
-    {
-        var session = ClassSession.Schedule(
-            SessionTitle.Of("Йога для початківців"),
+    /// <summary>Спроба запланувати заняття: для тестів, що перевіряють відмову.</summary>
+    public Result<ClassSession> TrySchedule() =>
+        ClassSession.Schedule(
+            SessionTitle.Create("Йога для початківців").Value,
             _trainer,
             _hall,
-            TimeSlot.Create(_start, TimeSpan.FromMinutes(60)),
-            Capacity.Of(_capacity),
+            TimeSlot.Create(_start, TimeSpan.FromMinutes(60)).Value,
+            Capacity.Create(_capacity).Value,
             Now);
+
+    /// <summary>Заплановане заняття без подій планування: тести бачать лише власні події.</summary>
+    public ClassSession Build()
+    {
+        var session = TrySchedule().Value;
         session.ClearDomainEvents();
         return session;
     }

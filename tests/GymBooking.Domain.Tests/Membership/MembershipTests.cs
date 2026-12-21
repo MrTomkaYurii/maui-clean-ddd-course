@@ -12,8 +12,8 @@ namespace GymBooking.Domain.Tests.Membership;
 public sealed class MembershipTests
 {
     private static readonly DateOnly Feb1 = new(2027, 2, 1);
-    private static readonly MembershipPlan EightVisits = MembershipPlan.Limited("8 занять", 8, 30);
-    private static readonly MembershipPlan Unlimited = MembershipPlan.Unlimited("Безліміт", 30);
+    private static readonly MembershipPlan EightVisits = MembershipPlan.Limited("8 занять", 8, 30).Value;
+    private static readonly MembershipPlan Unlimited = MembershipPlan.Unlimited("Безліміт", 30).Value;
 
     private static MembershipAggregate Purchase(MembershipPlan plan)
     {
@@ -27,7 +27,7 @@ public sealed class MembershipTests
     {
         var membership = MembershipAggregate.Purchase(MemberId.New(), EightVisits, Feb1);
 
-        membership.Validity.ShouldBe(DateRange.Create(Feb1, new DateOnly(2027, 3, 2)));
+        membership.Validity.ShouldBe(DateRange.Create(Feb1, new DateOnly(2027, 3, 2)).Value);
         membership.RemainingVisits.ShouldBe(8);
         membership.DomainEvents.ShouldHaveSingleItem().ShouldBeOfType<MembershipPurchased>();
     }
@@ -37,7 +37,7 @@ public sealed class MembershipTests
     {
         var membership = Purchase(EightVisits);
 
-        membership.ConsumeVisit(Guid.NewGuid(), Feb1.AddDays(3)).ShouldBeTrue();
+        membership.ConsumeVisit(Guid.NewGuid(), Feb1.AddDays(3)).Value.ShouldBeTrue();
 
         membership.RemainingVisits.ShouldBe(7);
         membership.DomainEvents.ShouldHaveSingleItem().ShouldBeOfType<VisitConsumed>().RemainingVisits.ShouldBe(7);
@@ -52,7 +52,7 @@ public sealed class MembershipTests
 
         var second = membership.ConsumeVisit(booking, Feb1);
 
-        second.ShouldBeFalse();
+        second.Value.ShouldBeFalse();
         membership.RemainingVisits.ShouldBe(7);
         membership.DomainEvents.Count.ShouldBe(1);
     }
@@ -60,13 +60,13 @@ public sealed class MembershipTests
     [Fact]
     public void Last_visit_raises_VisitsExhausted_and_next_is_rejected()   // I2
     {
-        var membership = Purchase(MembershipPlan.Limited("Разове", 1, 7));
+        var membership = Purchase(MembershipPlan.Limited("Разове", 1, 7).Value);
 
         membership.ConsumeVisit(Guid.NewGuid(), Feb1);
 
         membership.IsExhausted.ShouldBeTrue();
         membership.DomainEvents.OfType<VisitsExhausted>().ShouldHaveSingleItem();
-        Should.Throw<DomainException>(() => membership.ConsumeVisit(Guid.NewGuid(), Feb1)).Rule.ShouldBe("I2");
+        membership.ConsumeVisit(Guid.NewGuid(), Feb1).ShouldFailWith("I2");
     }
 
     [Fact]
@@ -85,15 +85,14 @@ public sealed class MembershipTests
     {
         var membership = Purchase(EightVisits);
 
-        Should.Throw<DomainException>(() => membership.ConsumeVisit(Guid.NewGuid(), Feb1.AddDays(30)))
-            .Rule.ShouldBe("BR-07");
+        membership.ConsumeVisit(Guid.NewGuid(), Feb1.AddDays(30)).ShouldFailWith("BR-07");
     }
 
     [Fact]
     public void Freeze_extends_validity_by_its_length()   // I5, BR-09
     {
         var membership = Purchase(EightVisits);
-        var period = DateRange.StartingOn(Feb1.AddDays(10), 7);
+        var period = DateRange.StartingOn(Feb1.AddDays(10), 7).Value;
 
         membership.Freeze(period, today: Feb1);
 
@@ -108,10 +107,9 @@ public sealed class MembershipTests
     public void Membership_can_be_frozen_only_once()   // I4
     {
         var membership = Purchase(EightVisits);
-        membership.Freeze(DateRange.StartingOn(Feb1.AddDays(2), 3), Feb1);
+        membership.Freeze(DateRange.StartingOn(Feb1.AddDays(2), 3).Value, Feb1);
 
-        Should.Throw<DomainException>(() => membership.Freeze(DateRange.StartingOn(Feb1.AddDays(20), 3), Feb1))
-            .Rule.ShouldBe("BR-09");
+        membership.Freeze(DateRange.StartingOn(Feb1.AddDays(20), 3).Value, Feb1).ShouldFailWith("BR-09");
     }
 
     [Fact]
@@ -119,16 +117,16 @@ public sealed class MembershipTests
     {
         var membership = Purchase(EightVisits);
 
-        Should.Throw<DomainException>(() => membership.Freeze(DateRange.StartingOn(Feb1, 15), Feb1));
+        membership.Freeze(DateRange.StartingOn(Feb1, 15).Value, Feb1).ShouldFail();
     }
 
     [Fact]
     public void Visit_during_freeze_is_rejected()
     {
         var membership = Purchase(EightVisits);
-        membership.Freeze(DateRange.StartingOn(Feb1.AddDays(2), 3), Feb1);
+        membership.Freeze(DateRange.StartingOn(Feb1.AddDays(2), 3).Value, Feb1);
 
-        Should.Throw<DomainException>(() => membership.ConsumeVisit(Guid.NewGuid(), Feb1.AddDays(3)));
+        membership.ConsumeVisit(Guid.NewGuid(), Feb1.AddDays(3)).ShouldFail();
     }
 
     [Fact]

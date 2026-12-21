@@ -11,12 +11,12 @@ public sealed class ClassSessionPlanningTests
     [Fact]
     public void Scheduling_raises_SessionScheduled()
     {
-        var trainer = Trainer.Add(TrainerName.Of("Олег Бондар"));
-        var hall = Hall.Add(HallName.Of("Зал для йоги"), Capacity.Of(12));
+        var trainer = Trainer.Add(TrainerName.Create("Олег Бондар").Value);
+        var hall = Hall.Add(HallName.Create("Зал для йоги").Value, Capacity.Create(12).Value);
 
         var session = ClassSession.Schedule(
-            SessionTitle.Of("Пілатес"), trainer, hall,
-            TimeSlot.Create(SessionBuilder.DefaultStart, TimeSpan.FromMinutes(55)), Capacity.Of(12), Now);
+            SessionTitle.Create("Пілатес").Value, trainer, hall,
+            TimeSlot.Create(SessionBuilder.DefaultStart, TimeSpan.FromMinutes(55)).Value, Capacity.Create(12).Value, Now).Value;
 
         var scheduled = session.DomainEvents.ShouldHaveSingleItem().ShouldBeOfType<SessionScheduled>();
         scheduled.TrainerId.ShouldBe(trainer.Id);
@@ -27,50 +27,49 @@ public sealed class ClassSessionPlanningTests
     [Fact]
     public void Session_capacity_cannot_exceed_hall_capacity()   // BR-14
     {
-        var hall = Hall.Add(HallName.Of("Малий зал"), Capacity.Of(8));
+        var hall = Hall.Add(HallName.Create("Малий зал").Value, Capacity.Create(8).Value);
 
-        Should.Throw<DomainException>(() => new SessionBuilder().InHall(hall).WithCapacity(9).Build())
-            .Rule.ShouldBe("BR-14");
+        new SessionBuilder().InHall(hall).WithCapacity(9).TrySchedule().ShouldFailWith("BR-14");
     }
 
     [Fact]
     public void Inactive_trainer_cannot_get_new_sessions()
     {
-        var trainer = Trainer.Add(TrainerName.Of("Петро Іваненко"));
+        var trainer = Trainer.Add(TrainerName.Create("Петро Іваненко").Value);
         trainer.Deactivate();
 
-        Should.Throw<DomainException>(() => new SessionBuilder().WithTrainer(trainer).Build());
+        new SessionBuilder().WithTrainer(trainer).TrySchedule().ShouldFailWith("Scheduling.TrainerInactive");
     }
 
     [Fact]
     public void Session_cannot_be_scheduled_in_the_past()
     {
-        Should.Throw<DomainException>(() => new SessionBuilder().StartingAt(SessionBuilder.Now.AddHours(-1)).Build());
+        new SessionBuilder().StartingAt(SessionBuilder.Now.AddHours(-1)).TrySchedule().ShouldFailWith("Scheduling.StartInPast");
     }
 
     [Fact]
     public void Capacity_cannot_drop_below_booked_count()   // I6
     {
-        var hall = Hall.Add(HallName.Of("Великий зал"), Capacity.Of(20));
+        var hall = Hall.Add(HallName.Create("Великий зал").Value, Capacity.Create(20).Value);
         var session = new SessionBuilder().InHall(hall).WithCapacity(5).Build();
         session.Book(MemberId.New(), Now);
         session.Book(MemberId.New(), Now);
         session.Book(MemberId.New(), Now);
 
-        Should.Throw<DomainException>(() => session.ChangeCapacity(Capacity.Of(2), hall, Now)).Rule.ShouldBe("I6");
+        session.ChangeCapacity(Capacity.Create(2).Value, hall, Now).ShouldFailWith("I6");
     }
 
     [Fact]
     public void Increasing_capacity_promotes_waitlisted_members()   // I4
     {
-        var hall = Hall.Add(HallName.Of("Великий зал"), Capacity.Of(20));
+        var hall = Hall.Add(HallName.Create("Великий зал").Value, Capacity.Create(20).Value);
         var session = new SessionBuilder().InHall(hall).WithCapacity(1).Build();
         session.Book(MemberId.New(), Now);
         var waiting = MemberId.New();
         session.Book(waiting, Now);
         session.ClearDomainEvents();
 
-        session.ChangeCapacity(Capacity.Of(2), hall, Now);
+        session.ChangeCapacity(Capacity.Create(2).Value, hall, Now);
 
         session.Waitlist.ShouldBeEmpty();
         session.DomainEvents.OfType<WaitlistPromoted>().ShouldHaveSingleItem().MemberId.ShouldBe(waiting);
@@ -83,7 +82,7 @@ public sealed class ClassSessionPlanningTests
         var member = MemberId.New();
         session.Book(member, Now);
         session.ClearDomainEvents();
-        var newSlot = TimeSlot.Create(SessionBuilder.DefaultStart.AddDays(1), TimeSpan.FromMinutes(60));
+        var newSlot = TimeSlot.Create(SessionBuilder.DefaultStart.AddDays(1), TimeSpan.FromMinutes(60)).Value;
 
         session.Reschedule(newSlot, Now);
 

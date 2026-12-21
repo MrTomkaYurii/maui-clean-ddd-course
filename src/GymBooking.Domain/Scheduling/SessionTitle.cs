@@ -11,17 +11,15 @@ public sealed record SessionTitle
 
     public string Value { get; }
 
-    public static SessionTitle Of(string? value)
+    public static Result<SessionTitle> Create(string? value)
     {
         var trimmed = value?.Trim();
         if (string.IsNullOrEmpty(trimmed))
         {
-            throw new DomainException("Назва заняття обов'язкова.");
+            return SchedulingErrors.TitleRequired;
         }
 
-        return trimmed.Length > MaxLength
-            ? throw new DomainException($"Назва заняття не може бути довшою за {MaxLength} символів.")
-            : new SessionTitle(trimmed);
+        return trimmed.Length > MaxLength ? SchedulingErrors.TitleTooLong : new SessionTitle(trimmed);
     }
 
     public override string ToString() => Value;

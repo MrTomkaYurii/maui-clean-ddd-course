@@ -14,16 +14,11 @@ public sealed record TrainerName
 
     public string Value { get; }
 
-    public static TrainerName Of(string? value)
+    public static Result<TrainerName> Create(string? value)
     {
         var trimmed = value?.Trim();
-        if (string.IsNullOrEmpty(trimmed))
-        {
-            throw new DomainException("Ім'я тренера обов'язкове.");
-        }
-
-        return trimmed.Length > MaxLength
-            ? throw new DomainException($"Ім'я тренера не може бути довшим за {MaxLength} символів.")
+        return string.IsNullOrEmpty(trimmed) || trimmed.Length > MaxLength
+            ? SchedulingErrors.TrainerNameInvalid
             : new TrainerName(trimmed);
     }
 

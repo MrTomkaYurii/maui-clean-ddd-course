@@ -44,9 +44,11 @@ public sealed class Booking : Entity<BookingId>
 
     private void Close(BookingStatus status, DateTimeOffset now)
     {
+        // Корінь агрегата викликає цей метод лише для активних записів, тому інше —
+        // помилка програміста, а не бізнес-правило: тут доречний виняток, а не Result.
         if (!IsActive)
         {
-            throw new DomainException("Запис уже закрито, його стан змінити не можна.");
+            throw new InvalidOperationException($"Запис {Id} уже закрито зі станом {Status}.");
         }
 
         Status = status;

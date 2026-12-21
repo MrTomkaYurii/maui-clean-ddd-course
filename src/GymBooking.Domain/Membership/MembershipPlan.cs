@@ -26,22 +26,20 @@ public sealed record MembershipPlan
 
     public bool IsUnlimited => Visits is null;
 
-    public static MembershipPlan Limited(string name, int visits, int durationDays) =>
-        visits is < 1 or > MaxVisits
-            ? throw new DomainException($"Кількість візитів має бути від 1 до {MaxVisits}.")
-            : Create(name, visits, durationDays);
+    public static Result<MembershipPlan> Limited(string? name, int visits, int durationDays) =>
+        visits is < 1 or > MaxVisits ? MembershipErrors.PlanVisitsOutOfRange : Create(name, visits, durationDays);
 
-    public static MembershipPlan Unlimited(string name, int durationDays) => Create(name, null, durationDays);
+    public static Result<MembershipPlan> Unlimited(string? name, int durationDays) => Create(name, null, durationDays);
 
-    private static MembershipPlan Create(string name, int? visits, int durationDays)
+    private static Result<MembershipPlan> Create(string? name, int? visits, int durationDays)
     {
         if (string.IsNullOrWhiteSpace(name))
         {
-            throw new DomainException("Назва плану абонемента обов'язкова.");
+            return MembershipErrors.PlanNameRequired;
         }
 
         return durationDays is < 1 or > MaxDurationDays
-            ? throw new DomainException($"Тривалість абонемента має бути від 1 до {MaxDurationDays} днів.")
+            ? MembershipErrors.PlanDurationOutOfRange
             : new MembershipPlan(name.Trim(), visits, durationDays);
     }
 }
