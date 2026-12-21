@@ -7,7 +7,7 @@ using GymBooking.Presentation.Services;
 namespace GymBooking.Presentation.ViewModels.Members;
 
 /// <summary>
-/// Вибір клієнта для запису на заняття (UC-02). Запис на повне заняття — не помилка:
+/// Вибір клієнта для запису на заняття (UC-03). Запис на повне заняття — не помилка:
 /// клієнт стає в лист очікування, і повідомлення прямо називає його позицію.
 /// </summary>
 public sealed partial class MemberPickerViewModel : MemberSearchViewModel, INavigationTarget
@@ -50,7 +50,7 @@ public sealed partial class MemberPickerViewModel : MemberSearchViewModel, INavi
         await Dialogs.ToastAsync(outcome switch
         {
             BookingOutcome.Waitlisted w => $"Місць немає: {member.Name} у листі очікування, позиція {w.Position}",
-            _ => $"{member.Name} записаний на заняття",
+            _ => $"Запис підтверджено: {member.Name}",
         });
         await _navigator.GoBackAsync();
     }
