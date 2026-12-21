@@ -10,5 +10,11 @@
       Cancelling_booking_promotes_first_waitlisted читається як речення і з'являється у звітах CI.
     -->
     <NoWarn>$(NoWarn);CA1707</NoWarn>
+    <!--
+      xUnit1051 просить передавати TestContext.Current.CancellationToken у кожен асинхронний виклик.
+      Наші тести працюють з фейками в пам'яті і завершуються за мілісекунди, тож скасування
+      їм не потрібне, а зайвий аргумент лише заважає читати сценарій.
+    -->
+    <NoWarn>$(NoWarn);xUnit1051</NoWarn>
   </PropertyGroup>
 </Project>

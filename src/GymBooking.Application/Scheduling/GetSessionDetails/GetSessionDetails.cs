@@ -1,0 +1,79 @@
+using GymBooking.Application.Abstractions.Messaging;
+using GymBooking.Application.Abstractions.Validation;
+using GymBooking.Application.Errors;
+using GymBooking.Application.Scheduling.GetSchedule;
+using GymBooking.Application.Scheduling.Ports;
+using GymBooking.Domain.Scheduling;
+using GymBooking.Domain.SharedKernel;
+
+namespace GymBooking.Application.Scheduling.GetSessionDetails;
+
+/// <summary>Деталі заняття: записи і лист очікування з іменами клієнтів.</summary>
+public sealed record GetSessionDetails(Guid SessionId) : IQuery<SessionDetailsDto>;
+
+public sealed record AttendeeDto(Guid MemberId, string MemberName, string Status);
+
+public sealed record WaitlistItemDto(int Position, Guid MemberId, string MemberName);
+
+public sealed record SessionDetailsDto(
+    SessionSummaryDto Summary,
+    string? CancellationReason,
+    IReadOnlyList<AttendeeDto> Bookings,
+    IReadOnlyList<WaitlistItemDto> Waitlist);
+
+public sealed class GetSessionDetailsValidator : IValidator<GetSessionDetails>
+{
+    public IEnumerable<Error> Validate(GetSessionDetails request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return ValidationErrors.RequireId(request.SessionId, "заняття");
+    }
+}
+
+/// <summary>
+/// Запит складає відповідь із двох контекстів: заняття з Розкладу, імена клієнтів з Абонементів.
+/// Імена Розклад отримує через власний порт IMemberDirectory, а не з репозиторію клієнтів:
+/// архітектурний тест ContextIsolationTests забороняє Розкладу знати модель Абонементів.
+/// </summary>
+public sealed class GetSessionDetailsHandler(
+    IClassSessionRepository sessions,
+    ITrainerRepository trainers,
+    IHallRepository halls,
+    IMemberDirectory memberDirectory,
+    TimeProvider time) : IQueryHandler<GetSessionDetails, SessionDetailsDto>
+{
+    public async Task<Result<SessionDetailsDto>> HandleAsync(
+        GetSessionDetails query, CancellationToken cancellationToken = default)
+    {
+        var session = await sessions.GetByIdAsync(new ClassSessionId(query.SessionId), cancellationToken);
+        if (session is null)
+        {
+            return ApplicationErrors.SessionNotFound;
+        }
+
+        var trainer = await trainers.GetByIdAsync(session.TrainerId, cancellationToken);
+        var hall = await halls.GetByIdAsync(session.HallId, cancellationToken);
+        var memberIds = session.Bookings.Select(b => b.MemberId)
+            .Concat(session.Waitlist.Select(w => w.MemberId))
+            .Distinct()
+            .ToList();
+        var names = await memberDirectory.GetNamesAsync(memberIds, cancellationToken);
+
+        var summary = session.ToSummary(
+            trainer is null ? new Dictionary<TrainerId, string>() : new() { [trainer.Id] = trainer.Name.Value },
+            hall is null ? new Dictionary<HallId, string>() : new() { [hall.Id] = hall.Name.Value },
+            time.GetUtcNow());
+
+        var bookings = session.Bookings
+            .OrderBy(b => b.BookedAt)
+            .Select(b => new AttendeeDto(b.MemberId.Value, NameOf(b.MemberId), b.Status.ToString()))
+            .ToList();
+        var waitlist = session.Waitlist
+            .Select((w, i) => new WaitlistItemDto(i + 1, w.MemberId.Value, NameOf(w.MemberId)))
+            .ToList();
+
+        return new SessionDetailsDto(summary, session.CancellationReason, bookings, waitlist);
+
+        string NameOf(MemberId id) => names.GetValueOrDefault(id, "?");
+    }
+}

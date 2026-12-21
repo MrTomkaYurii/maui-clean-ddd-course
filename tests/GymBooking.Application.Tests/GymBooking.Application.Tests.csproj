@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Тести шару застосунку. Сценарії перевіряються з фейками портів у пам'яті
+    і справжнім контейнером залежностей: так тест бачить і обробник, і декоратори,
+    і підписки на події, але жодної бази даних.
+  -->
+  <PropertyGroup>
+    <TargetFramework>$(NetVersion)</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\GymBooking.Application\GymBooking.Application.csproj" />
+    <!-- Лише заради шарів захисту між контекстами (AddContextIntegration); бази даних тут немає. -->
+    <ProjectReference Include="..\..\src\GymBooking.Infrastructure\GymBooking.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="Shouldly" />
+    <Using Include="GymBooking.Domain.SharedKernel" />
+  </ItemGroup>
+</Project>
