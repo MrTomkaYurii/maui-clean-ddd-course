@@ -27,10 +27,13 @@ GymBooking.Maui ───────► GymBooking.Presentation ──► GymBo
 ## Як запустити
 
 1. Встановіть .NET 11 SDK і робоче навантаження MAUI: `dotnet workload install maui`.
-2. Тести шарів (працюють на будь-якій ОС):
+2. Тести (працюють на будь-якій ОС, без емулятора):
    ```
+   dotnet test --project tests/GymBooking.Domain.Tests/GymBooking.Domain.Tests.csproj
    dotnet test --project tests/GymBooking.ArchitectureTests/GymBooking.ArchitectureTests.csproj
    ```
+   Перший набір перевіряє доменну модель (інваріанти й бізнес-правила), другий —
+   правила залежностей між шарами і між контекстами.
 3. Застосунок на Android-емуляторі:
    ```
    dotnet build src/GymBooking.Maui/GymBooking.Maui.csproj -t:Run -f net11.0-android

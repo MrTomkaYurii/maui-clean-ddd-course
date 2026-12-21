@@ -1,0 +1,58 @@
+using GymBooking.Domain.Scheduling;
+
+namespace GymBooking.Domain.Tests.Scheduling;
+
+/// <summary>
+/// Будівник тестових занять. Тести описують лише те, що для них важливо
+/// (місткість, час), а решту бере з розумних значень за замовчуванням.
+/// </summary>
+internal sealed class SessionBuilder
+{
+    /// <summary>«Зараз» у тестах: понеділок, 1 лютого 2027, 09:00 за київським часом.</summary>
+    public static readonly DateTimeOffset Now = new(2027, 2, 1, 9, 0, 0, TimeSpan.FromHours(2));
+
+    /// <summary>Початок заняття за замовчуванням: середа, 3 лютого 2027, 18:00.</summary>
+    public static readonly DateTimeOffset DefaultStart = new(2027, 2, 3, 18, 0, 0, TimeSpan.FromHours(2));
+
+    private int _capacity = 10;
+    private DateTimeOffset _start = DefaultStart;
+    private Trainer _trainer = Trainer.Add(TrainerName.Of("Ірина Мельник"));
+    private Hall _hall = Hall.Add(HallName.Of("Великий зал"), Capacity.Of(20));
+
+    public SessionBuilder WithCapacity(int capacity)
+    {
+        _capacity = capacity;
+        return this;
+    }
+
+    public SessionBuilder StartingAt(DateTimeOffset start)
+    {
+        _start = start;
+        return this;
+    }
+
+    public SessionBuilder WithTrainer(Trainer trainer)
+    {
+        _trainer = trainer;
+        return this;
+    }
+
+    public SessionBuilder InHall(Hall hall)
+    {
+        _hall = hall;
+        return this;
+    }
+
+    public ClassSession Build()
+    {
+        var session = ClassSession.Schedule(
+            SessionTitle.Of("Йога для початківців"),
+            _trainer,
+            _hall,
+            TimeSlot.Create(_start, TimeSpan.FromMinutes(60)),
+            Capacity.Of(_capacity),
+            Now);
+        session.ClearDomainEvents();
+        return session;
+    }
+}

@@ -9,7 +9,9 @@
     </Project>
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/GymBooking.Domain.Tests/GymBooking.Domain.Tests.csproj" />
     <Project Path="tests/GymBooking.ArchitectureTests/GymBooking.ArchitectureTests.csproj" />
+    <File Path="tests/Directory.Build.props" />
   </Folder>
   <Folder Name="/Solution Items/">
     <File Path="Directory.Build.props" />

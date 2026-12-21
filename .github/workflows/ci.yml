@@ -15,8 +15,12 @@ jobs:
         with:
           global-json-file: global.json
       - name: Restore
-        run: dotnet restore tests/GymBooking.ArchitectureTests/GymBooking.ArchitectureTests.csproj
-      - name: Test
+        run: |
+          dotnet restore tests/GymBooking.Domain.Tests/GymBooking.Domain.Tests.csproj
+          dotnet restore tests/GymBooking.ArchitectureTests/GymBooking.ArchitectureTests.csproj
+      - name: Domain tests
+        run: dotnet test --project tests/GymBooking.Domain.Tests/GymBooking.Domain.Tests.csproj --no-restore
+      - name: Architecture tests
         run: dotnet test --project tests/GymBooking.ArchitectureTests/GymBooking.ArchitectureTests.csproj --no-restore
 
   android:

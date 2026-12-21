@@ -1,0 +1,14 @@
+<Project>
+  <!--
+    Налаштування для всіх тестових проєктів. Спершу підтягуємо кореневий Directory.Build.props,
+    бо MSBuild імпортує лише найближчий файл з такою назвою.
+  -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+  <PropertyGroup>
+    <!--
+      CA1707 забороняє підкреслення в іменах членів. Для тестів це незручно: назва
+      Cancelling_booking_promotes_first_waitlisted читається як речення і з'являється у звітах CI.
+    -->
+    <NoWarn>$(NoWarn);CA1707</NoWarn>
+  </PropertyGroup>
+</Project>
