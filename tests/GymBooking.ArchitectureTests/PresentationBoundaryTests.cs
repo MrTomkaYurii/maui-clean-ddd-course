@@ -2,7 +2,6 @@ using System.Reflection;
 using GymBooking.Domain;
 using GymBooking.Domain.SharedKernel;
 using GymBooking.Presentation;
-using Mono.Cecil;
 using NetArchTest.Rules;
 
 namespace GymBooking.ArchitectureTests;
@@ -35,8 +34,10 @@ public sealed class PresentationBoundaryTests
     [Fact]
     public void View_models_use_only_dtos_and_identifiers()
     {
+        // HaveDependencyOnAny порівнює повні імена типів, тож заборона ClassSession
+        // не зачіпає дозволений ClassSessionId (перевірено пробним тестом, лекція 6, розділ 1.1.4).
         var result = Types.InAssembly(PresentationAssembly.Reference)
-            .Should().MeetCustomRule(new NoReferencesTo(ForbiddenDomainTypes))
+            .ShouldNot().HaveDependencyOnAny([.. ForbiddenDomainTypes])
             .GetResult();
 
         result.IsSuccessful.ShouldBeTrue(
@@ -63,78 +64,4 @@ public sealed class PresentationBoundaryTests
     private static bool IsValueObject(Type type) => type
         .GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly)
         .Any(m => m.Name == "Create" && m.ReturnType == typeof(Result<>).MakeGenericType(type));
-
-    /// <summary>
-    /// Точне порівняння за повним іменем. Вбудоване HaveDependencyOn порівнює за префіксом,
-    /// тож заборона «ClassSession» зачепила б і дозволений ClassSessionId.
-    /// Правило переглядає сигнатури та інструкції IL, тобто й локальні змінні та виклики в тілах методів.
-    /// </summary>
-    private sealed class NoReferencesTo(IReadOnlySet<string> forbidden) : ICustomRule
-    {
-        public bool MeetsRule(TypeDefinition type) => !ReferencedTypes(type).Any(name => forbidden.Contains(name));
-
-        private static IEnumerable<string> ReferencedTypes(TypeDefinition type)
-        {
-            foreach (var nested in type.NestedTypes.SelectMany(ReferencedTypes))
-            {
-                yield return nested;
-            }
-
-            if (type.BaseType is not null)
-            {
-                foreach (var name in Expand(type.BaseType)) yield return name;
-            }
-
-            foreach (var field in type.Fields)
-            {
-                foreach (var name in Expand(field.FieldType)) yield return name;
-            }
-
-            foreach (var method in type.Methods)
-            {
-                foreach (var name in Expand(method.ReturnType)) yield return name;
-                foreach (var parameter in method.Parameters)
-                {
-                    foreach (var name in Expand(parameter.ParameterType)) yield return name;
-                }
-
-                if (!method.HasBody) continue;
-
-                foreach (var variable in method.Body.Variables)
-                {
-                    foreach (var name in Expand(variable.VariableType)) yield return name;
-                }
-
-                foreach (var instruction in method.Body.Instructions)
-                {
-                    var referenced = instruction.Operand switch
-                    {
-                        TypeReference t => Expand(t),
-                        MethodReference m => Expand(m.DeclaringType).Concat(Expand(m.ReturnType))
-                            .Concat(m.Parameters.SelectMany(p => Expand(p.ParameterType))),
-                        FieldReference f => Expand(f.DeclaringType).Concat(Expand(f.FieldType)),
-                        _ => [],
-                    };
-                    foreach (var name in referenced) yield return name;
-                }
-            }
-        }
-
-        private static IEnumerable<string> Expand(TypeReference type)
-        {
-            switch (type)
-            {
-                case GenericInstanceType generic:
-                    yield return generic.ElementType.FullName;
-                    foreach (var name in generic.GenericArguments.SelectMany(Expand)) yield return name;
-                    break;
-                case TypeSpecification specification:
-                    foreach (var name in Expand(specification.ElementType)) yield return name;
-                    break;
-                default:
-                    yield return type.FullName.Replace('/', '+');
-                    break;
-            }
-        }
-    }
 }
