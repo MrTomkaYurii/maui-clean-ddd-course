@@ -1,5 +1,6 @@
 using GymBooking.Application.Errors;
 using GymBooking.Application.Scheduling.BookSession;
+using GymBooking.Application.Scheduling.LeaveWaitlist;
 using GymBooking.Domain.Membership;
 using GymBooking.Domain.Scheduling;
 
@@ -113,6 +114,24 @@ public sealed class BookSessionTests
             new BookSession(session.Id.Value, second.Id.Value));
 
         result.Value.ShouldBe(new BookingOutcome.Waitlisted(1));
+    }
+
+    [Fact]
+    public async Task Member_on_the_waitlist_can_leave_it()
+    {
+        using var app = new TestApp();
+        var session = app.AddSession(app.AddTrainer(), app.AddHall(), Tuesday18, capacity: 1);
+        var first = app.AddMember("Олена Шевчук", "+380501112233");
+        var second = app.AddMember("Марта Бойко", "+380502223344");
+        app.AddMembership(first);
+        app.AddMembership(second);
+        await app.Dispatcher.SendAsync<BookSession, BookingOutcome>(new BookSession(session.Id.Value, first.Id.Value));
+        await app.Dispatcher.SendAsync<BookSession, BookingOutcome>(new BookSession(session.Id.Value, second.Id.Value));
+
+        var result = await app.Dispatcher.SendAsync(new LeaveWaitlist(session.Id.Value, second.Id.Value));
+
+        result.ShouldSucceed();
+        session.Waitlist.ShouldBeEmpty();
     }
 
     [Fact]

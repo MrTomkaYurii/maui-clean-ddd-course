@@ -3,6 +3,7 @@ using GymBooking.Application.Scheduling.BookSession;
 using GymBooking.Application.Scheduling.CancelBooking;
 using GymBooking.Application.Scheduling.CancelSession;
 using GymBooking.Application.Scheduling.MarkAttendance;
+using GymBooking.Application.Scheduling.RecordNoShow;
 using GymBooking.Domain.Scheduling;
 using GymBooking.Domain.Scheduling.Events;
 using Microsoft.Extensions.DependencyInjection;
@@ -29,6 +30,20 @@ public sealed class VisitPolicyTests
         result.ShouldSucceed();
         membership.RemainingVisits.ShouldBe(9);
         app.UnitOfWork.HandlerErrors.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Recording_a_no_show_consumes_a_visit()
+    {
+        using var app = new TestApp();
+        var (session, member, membership) = await BookedMember(app);
+        app.Clock.SetNow(Tuesday18.AddHours(2));
+
+        var result = await app.Dispatcher.SendAsync(new RecordNoShow(session.Id.Value, member.Id.Value));
+
+        result.ShouldSucceed();
+        session.Bookings.Single().Status.ShouldBe(BookingStatus.NoShow);
+        membership.RemainingVisits.ShouldBe(9);
     }
 
     [Fact]

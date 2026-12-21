@@ -15,7 +15,9 @@ using GymBooking.Application.Scheduling.CancelBooking;
 using GymBooking.Application.Scheduling.CancelSession;
 using GymBooking.Application.Scheduling.GetSchedule;
 using GymBooking.Application.Scheduling.GetSessionDetails;
+using GymBooking.Application.Scheduling.LeaveWaitlist;
 using GymBooking.Application.Scheduling.MarkAttendance;
+using GymBooking.Application.Scheduling.RecordNoShow;
 using GymBooking.Application.Scheduling.ScheduleSession;
 using GymBooking.Domain.Membership;
 using GymBooking.Domain.Scheduling;
@@ -54,6 +56,10 @@ public static class DependencyInjection
             .AddValidator<MarkAttendance, MarkAttendanceValidator>();
         services.AddCommandHandler<CancelSession, CancelSessionHandler>()
             .AddValidator<CancelSession, CancelSessionValidator>();
+        services.AddCommandHandler<RecordNoShow, RecordNoShowHandler>()
+            .AddValidator<RecordNoShow, RecordNoShowValidator>();
+        services.AddCommandHandler<LeaveWaitlist, LeaveWaitlistHandler>()
+            .AddValidator<LeaveWaitlist, LeaveWaitlistValidator>();
 
         // Розклад: запити.
         services.AddQueryHandler<GetSchedule, IReadOnlyList<SessionSummaryDto>, GetScheduleHandler>()

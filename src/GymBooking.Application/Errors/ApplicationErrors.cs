@@ -5,7 +5,7 @@ namespace GymBooking.Application.Errors;
 /// <summary>
 /// Помилки шару застосунку. Агрегат не може повідомити, що його не існує,
 /// і не бачить інших агрегатів, тому ці правила перевіряють сценарії.
-/// Коди BR-xx посилаються на каталог бізнес-правил (docs/design/04-business-rules.md).
+/// Коди BR-xx посилаються на каталог бізнес-правил (docs/design/08-use-cases.md).
 /// </summary>
 public static class ApplicationErrors
 {
