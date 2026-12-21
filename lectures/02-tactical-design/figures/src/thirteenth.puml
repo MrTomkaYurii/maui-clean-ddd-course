@@ -1,0 +1,28 @@
+@startuml
+!include ../../../diagrams/theme.puml
+package "До: дванадцять записів" {
+object "пілатес : ClassSession" as a {
+Capacity = 12
+FreePlaces = 0
+}
+object ": Booking × 12" as b {
+Status = Active
+}
+a *-- b
+}
+package "Після Book(олена, now)" {
+object "пілатес : ClassSession " as c {
+Capacity = 12
+FreePlaces = 0
+}
+object ": Booking × 12 " as d {
+Status = Active
+}
+object ": WaitlistEntry" as e #DCE6F2 {
+MemberId = Олена
+JoinedAt = 15.01 10:00
+}
+c *-- d
+c *-- e
+}
+@enduml

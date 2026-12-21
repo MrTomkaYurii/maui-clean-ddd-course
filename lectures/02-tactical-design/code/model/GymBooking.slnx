@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/GymBooking.Domain/GymBooking.Domain.csproj" />
+    <Project Path="src/GymBooking.Demo/GymBooking.Demo.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/GymBooking.Domain.Tests/GymBooking.Domain.Tests.csproj" />
+  </Folder>
+</Solution>

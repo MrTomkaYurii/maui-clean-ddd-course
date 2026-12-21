@@ -1,0 +1,18 @@
+@startuml
+!include ../../../diagrams/theme.puml
+left to right direction
+class ScheduleConflictChecker <<доменний сервіс>> #DCE6F2 {
++{static} EnsureNoConflicts(trainerId, hallId,
+        slot, existingSessions, ignoredSessionId)
+}
+object "пілатес : ClassSession" as a {
+Ірина, мала зала
+12:00–13:00
+}
+object "стретчинг : ClassSession" as b {
+Ірина, велика зала
+12:30–13:30
+}
+ScheduleConflictChecker ..> a : читає
+ScheduleConflictChecker ..> b : читає
+@enduml

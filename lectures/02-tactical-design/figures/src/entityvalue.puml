@@ -1,0 +1,28 @@
+@startuml
+!include ../../../diagrams/theme.puml
+class ClassSession <<сутність>> {
++Id : ClassSessionId
+}
+class Hall <<сутність>> {
++Id : HallId
+}
+class Capacity <<value object>> #DCE6F2 {
++Value : int «get»
++{static} Create(value)
++Exceeds(other)
+}
+class TimeSlot <<value object>> #DCE6F2 {
++Start «get»
++Duration «get»
++/End
++/Date
++Overlaps(other)
+}
+class SessionTitle <<value object>> #DCE6F2 {
++Value : string «get»
+}
+ClassSession *-- "1" Capacity
+ClassSession *-- "1" TimeSlot
+ClassSession *-- "1" SessionTitle
+Hall *-- "1  MaxCapacity" Capacity
+@enduml

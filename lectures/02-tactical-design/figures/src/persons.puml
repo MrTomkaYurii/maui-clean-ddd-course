@@ -1,0 +1,30 @@
+@startuml
+!include ../../../diagrams/theme.puml
+left to right direction
+package "Однакові поля, різні люди" {
+object "client1 : Client" as c1 {
+Id = 7a1f…
+Name = "Олександр Бойко"
+Phone = "рецепція"
+}
+object "client2 : Client" as c2 #DCE6F2 {
+Id = c93e…
+Name = "Олександр Бойко"
+Phone = "рецепція"
+}
+c1 -[hidden]- c2
+}
+package "Різні поля, та сама людина" {
+object "січень : Client" as c3 {
+Id = 51d0…
+Name = "Олена Шевчук"
+Phone = "067 111 22 33"
+}
+object "лютий : Client" as c4 #DCE6F2 {
+Id = 51d0…
+Name = "Олена Шевчук"
+Phone = "050 444 55 66"
+}
+c3 -[hidden]- c4
+}
+@enduml

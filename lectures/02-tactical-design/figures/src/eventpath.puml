@@ -1,0 +1,18 @@
+@startuml
+!include ../../../diagrams/theme.puml
+participant "показ дня\n(StudioDay)" as D
+participant "пілатес :\nClassSession" as S
+participant "абонемент Олени :\nMembership" as M
+D -> S : MarkAttendance(олена, 12:05)
+S -> S : Raise(AttendanceMarked)
+S --> D : успіх
+D -> S : DomainEvents
+S --> D : AttendanceMarked
+D -> S : ClearDomainEvents()
+D -> M : ConsumeVisit(запис, 18.01)
+M --> D : true, лишилося 7
+group #DCE6F2 та сама подія вдруге
+D -> M : ConsumeVisit(запис, 18.01)
+M --> D : false, лишилося 7
+end
+@enduml

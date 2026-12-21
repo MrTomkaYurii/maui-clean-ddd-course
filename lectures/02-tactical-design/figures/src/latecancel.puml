@@ -1,0 +1,41 @@
+@startuml
+!include ../../../diagrams/theme.puml
+package "До: понеділок, 10:59" {
+object "пілатес : ClassSession" as a {
+FreePlaces = 0
+}
+object "запис 1 : Booking" as b {
+MemberId = Коваль
+Status = Active
+}
+object ": Booking × 11" as b2 {
+Status = Active
+}
+object ": WaitlistEntry" as w {
+MemberId = Олена
+}
+a *-- b
+a *-- b2
+a *-- w
+}
+package "Після CancelBooking(коваль, 11:00)" {
+object "пілатес : ClassSession " as c {
+FreePlaces = 0
+}
+object "запис 1 : Booking " as d {
+MemberId = Коваль
+Status = CancelledLate
+ClosedAt = 11:00
+}
+object ": Booking × 11 " as d2 {
+Status = Active
+}
+object "запис 13 : Booking" as e #DCE6F2 {
+MemberId = Олена
+Status = Active
+}
+c *-- d
+c *-- d2
+c *-- e
+}
+@enduml

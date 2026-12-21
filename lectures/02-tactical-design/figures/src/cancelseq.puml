@@ -1,0 +1,23 @@
+@startuml
+!include ../../../diagrams/theme.puml
+participant "код поза\nагрегатом" as X
+box "агрегат «Заняття»" #F9FAFB
+participant "пілатес :\nClassSession" as S
+participant "запис 1 :\nBooking" as B
+participant "запис 13 :\nBooking" as N
+end box
+X -> S : CancelBooking(коваль, 11:00)
+activate S
+S -> S : IsOpenBeforeStart(now)
+S -> S : IsLateCancellationAt(now) = true
+S -> B : Cancel(isLate: true, now)
+S -> S : Raise(LateCancellationRecorded)
+S -> S : PromoteFromWaitlist(now)
+activate S #DCE6F2
+create N
+S -> N : Create(олена, now)
+S -> S : Raise(WaitlistPromoted)
+deactivate S
+S --> X : успіх
+deactivate S
+@enduml

@@ -1,0 +1,38 @@
+@startuml
+!include ../../../diagrams/theme.puml
+package "Агрегат «Заняття»: межа узгодженості" #F9FAFB {
+class ClassSession <<корінь>> #DCE6F2 {
+-_bookings : List<Booking>
+-_waitlist : List<WaitlistEntry>
++FreePlaces «обчислюється»
+--
++Book(memberId, now)
++CancelBooking(memberId, now)
++ChangeCapacity(capacity, hall, now)
++MarkAttendance(memberId, now)
+}
+class Booking <<дочірня сутність>> {
++Status «get»
+~Cancel(isLate, now)
+~MarkAttended(now)
+}
+class WaitlistEntry <<дочірня сутність>> {
++JoinedAt «get»
+}
+class Capacity <<value object>>
+class TimeSlot <<value object>>
+ClassSession *-- "0..50" Booking
+ClassSession *-- "0..*" WaitlistEntry
+ClassSession *-- Capacity
+ClassSession *-- TimeSlot
+}
+class "Код поза агрегатом" as X
+class Trainer <<інший агрегат>>
+class Hall <<інший агрегат>>
+class Member <<інший агрегат>>
+X -> ClassSession : лише\nметоди кореня
+ClassSession ..> Trainer : TrainerId
+ClassSession ..> Hall : HallId
+Booking ..> Member : MemberId
+WaitlistEntry ..> Member : MemberId
+@enduml
