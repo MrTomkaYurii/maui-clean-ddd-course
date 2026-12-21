@@ -1,0 +1,27 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam nodesep 30
+skinparam ranksep 45
+abstract class "MembershipPlan" as P $focus {
+ +ValidTo: DateOnly
+ +Allows(visit): bool
+ {abstract} #AllowsWithinPeriod(visit): bool
+}
+class "UnlimitedPlan" as U {
+ #AllowsWithinPeriod(visit): bool
+}
+class "VisitPackPlan" as V {
+ +VisitsLeft: int
+ #AllowsWithinPeriod(visit): bool
+}
+class "MorningPlan" as M #line.dashed {
+ #AllowsWithinPeriod(visit): bool
+}
+U -up-|> P
+V -up-|> P
+M -up-|> P
+note bottom of M
+Додано пізніше.
+Решта класів не змінилася
+end note
+@enduml

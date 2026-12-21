@@ -1,0 +1,27 @@
+@startuml
+!include ../../../diagrams/theme.puml
+left to right direction
+skinparam nodesep 14
+skinparam ranksep 95
+skinparam rectangle {
+ BorderColor #1F2937
+ BackgroundColor white
+}
+actor "Власниця" as O
+actor "Дизайнер" as G
+actor "Адміністратор" as A
+actor "Розробник бази" as D
+rectangle "правило запису" as r1
+rectangle "вигляд списку" as r2
+rectangle "тексти повідомлень" as r3
+rectangle "таблиці і SQL" as r4
+rectangle "**SchedulePage**" as M $focus
+O --> r1 : <U+00A0>змінює
+G --> r2 : <U+00A0>змінює
+A --> r3 : <U+00A0>змінює
+D --> r4 : <U+00A0>змінює
+r1 --> M
+r2 --> M
+r3 --> M
+r4 --> M
+@enduml

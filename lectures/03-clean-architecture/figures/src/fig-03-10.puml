@@ -1,0 +1,33 @@
+@startuml
+!include ../../../diagrams/theme.puml
+allowmixing
+skinparam nodesep 45
+skinparam ranksep 45
+class "ClassSession" as S $focus {
+ +Book(memberId, now)
+ +CancelBooking(memberId, now)
+ +FreePlaces
+ -PromoteFromWaitlist(now)
+}
+class "Booking" as B {
+ +Status
+}
+class "WaitlistEntry" as W
+class "Capacity" as C
+class "TimeSlot" as T
+S *-- "0..*" B
+S *-- "0..*" W
+S *-- "1" C
+S *-- "1" T
+class "SchedulePage" as P {
+ -OnBookClicked()
+ -OnCancelClicked()
+}
+database "quick.db3" as D
+P ..> D : <U+00A0>SQL
+P -[hidden]right- S
+note bottom of P
+Жодної стрілки
+до моделі
+end note
+@enduml

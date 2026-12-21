@@ -1,0 +1,18 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam nodesep 90
+skinparam ranksep 45
+skinparam componentStyle rectangle
+package "GymBooking.Domain (один проєкт)" {
+ component "Scheduling" as S
+ component "Membership" as M
+ component "SharedKernel\n<size:11><plain>MemberId, Result, Entity</plain></size>" as K $focus
+}
+S ..> K : <U+00A0>можна
+M ..> K : <U+00A0>можна
+S .[#6B7280,dashed]right.> M : <U+00A0>не можна<U+00A0>
+note bottom of K
+Компілятор цих стін не бачить:
+усе лежить в одній збірці
+end note
+@enduml

@@ -1,0 +1,29 @@
+@startuml
+!include ../../../diagrams/theme.puml
+hide footbox
+participant "ScheduleViewModel" as V
+participant "CancelBooking" as S $focus
+participant "InMemory\nScheduleSource" as I
+participant "TimeProvider" as T
+participant "ClassSession" as R
+V -> S : ExecuteAsync(id, memberId)
+activate S
+S -> I : FindAsync(id)
+I --> S : заняття
+S -> T : котра година?
+T --> S : now
+S -> R : CancelBooking(memberId, now)
+activate R
+alt заняття вже почалося
+ R --> S : помилка BR-04
+ S --> V : Result з помилкою,\nнічого не збережено
+else до початку ще є час
+ R -> R : запис скасовано:\nвчасно або пізно
+ R -> R : PromoteFromWaitlist(now)
+ R --> S : успіх
+ deactivate R
+ S -> I : SaveAsync(заняття)
+ S --> V : InTime або Late
+end
+deactivate S
+@enduml

@@ -1,0 +1,25 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam nodesep 40
+skinparam ranksep 45
+abstract class "ScheduleSourceContract" as C $focus {
+ {abstract} #CreateSource(): IScheduleSource
+ +Unknown_session_is_null()
+ +Day_is_never_null()
+}
+class "InMemoryScheduleSourceTests" as T1 {
+ #CreateSource()
+}
+class "EmptyScheduleSourceTests" as T2 {
+ #CreateSource()
+}
+interface "IScheduleSource" as I
+class "InMemoryScheduleSource" as A1
+class "EmptyScheduleSource" as A2
+T1 -up-|> C
+T2 -up-|> C
+C .right.> I : перевіряє\nобіцянки
+A1 .up.|> I
+A2 .up.|> I
+T1 .right[hidden].> A1
+@enduml

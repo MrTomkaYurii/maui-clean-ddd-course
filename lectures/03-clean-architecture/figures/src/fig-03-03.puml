@@ -1,0 +1,16 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam nodesep 60
+skinparam ranksep 55
+skinparam rectangle {
+ BorderColor #1F2937
+ BackgroundColor white
+}
+rectangle "**Адміністратор**\n<size:11>людина</size>" as A
+rectangle "Планшет на рецепції" #line.dashed {
+ rectangle "**Застосунок**\n<size:11>[.NET MAUI, C#]</size>\n<size:11>екрани, сценарії, правила</size>" as S $focus
+ database "**База даних**\n<size:11>[SQLite, один файл]</size>\n<size:11>розклад, записи, абонементи</size>" as D
+}
+A --> S : <U+00A0>дотики, текст
+S -right-> D : читає\nі пише
+@enduml

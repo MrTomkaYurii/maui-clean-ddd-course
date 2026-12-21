@@ -1,0 +1,31 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam nodesep 40
+skinparam ranksep 45
+package "а) один інтерфейс на все" {
+ class "BookSession" as B1
+ class "ReportScreen" as R1
+ interface "IGymStore" as G {
+  +FindSession()
+  +SaveSession()
+  +SearchMembers()
+  +GetTrainer()
+  +GetMonthlyRevenue()
+ }
+ B1 ..> G
+ R1 ..> G
+}
+package "б) інтерфейс на потребу" {
+ class "BookSession" as B2
+ class "ReportScreen" as R2
+ interface "IScheduleSource" as S $focus {
+  +FindAsync()
+  +SaveAsync()
+ }
+ interface "IRevenueReader" as V $focus {
+  +GetMonthAsync()
+ }
+ B2 ..> S
+ R2 ..> V
+}
+@enduml

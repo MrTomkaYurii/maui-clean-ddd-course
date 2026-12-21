@@ -1,0 +1,30 @@
+@startuml
+!include ../../../diagrams/theme.puml
+left to right direction
+skinparam nodesep 25
+skinparam ranksep 45
+package "Application" {
+ interface "IScheduleSource" as I $focus
+ interface "IMemberDirectory" as D $focus
+ class "BookSession" as B
+ class "CancelBooking" as C
+}
+package "Presentation" {
+ class "ScheduleViewModel" as V
+}
+package "Infrastructure" {
+ class "InMemoryScheduleSource" as M1
+ class "InMemoryMemberDirectory" as M2
+}
+V ..> B
+V ..> C
+V ..> D
+B ..> I
+C ..> I
+M1 .up.|> I
+M2 .up.|> D
+note bottom of V
+Розклад дня читає
+просто з IScheduleSource
+end note
+@enduml
