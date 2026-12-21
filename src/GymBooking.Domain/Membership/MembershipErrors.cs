@@ -9,7 +9,7 @@ public static class MembershipErrors
         new("Membership.Name", $"Ім'я клієнта має містити від {PersonName.MinLength} до {PersonName.MaxLength} символів.");
 
     public static readonly Error PhoneInvalid =
-        new("Membership.Phone", "Телефон має бути у форматі +380XXXXXXXXX.");
+        new("Membership.Phone", "Потрібен український мобільний номер із 10 цифр, наприклад 067 123 45 67.");
 
     public static readonly Error PeriodInvalid =
         new("Membership.Period", "Кінець періоду не може бути раніше за його початок.");
