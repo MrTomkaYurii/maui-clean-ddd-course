@@ -7,7 +7,7 @@ using NetArchTest.Rules;
 namespace GymBooking.ArchitectureTests;
 
 /// <summary>
-/// Межа «ViewModel бачить лише DTO» (лекція 6, розділ 6.2).
+/// Межа «ViewModel бачить лише DTO» (лекція 6, розділ 1.1).
 /// Presentation може знати ідентифікатори, <see cref="Result"/>, <see cref="Error"/> і результати команд
 /// на кшталт BookingOutcome — це мова контракту сценаріїв. Але сутності, агрегати, об'єкти-значення
 /// та репозиторії залишаються всередині ядра: інакше ViewModel почне змінювати стан в обхід сценаріїв.

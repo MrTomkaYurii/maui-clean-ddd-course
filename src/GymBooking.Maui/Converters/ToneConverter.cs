@@ -6,7 +6,7 @@ using GymBooking.Presentation.ViewModels.Schedule;
 namespace GymBooking.Maui.Converters;
 
 /// <summary>
-/// Перетворює статус з ViewModel на стиль плашки (лекція 6, розділ 6.5).
+/// Перетворює статус з ViewModel на стиль плашки (лекція 6, розділ 2.5).
 /// ViewModel каже «заняття повне» мовою предметної області; як це виглядає — справа UI-шару.
 /// Параметр конвертера — префікс стилю: <c>Pill</c> для тла, <c>PillText</c> для тексту.
 /// </summary>

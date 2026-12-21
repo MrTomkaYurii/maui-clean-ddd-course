@@ -13,7 +13,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace GymBooking.Infrastructure.Tests;
 
 /// <summary>
-/// Перевірка composition root без телефона (лекція 6, розділ 6.3). MAUI-проєкт тут не збирається,
+/// Перевірка composition root без телефона (лекція 6, розділ 1.8). MAUI-проєкт тут не збирається,
 /// тому порти інтерфейсу підмінено заглушками; решта реєстрацій — ті самі, що в MauiProgram.
 /// ValidateOnBuild знаходить пропущену реєстрацію ще під час побудови контейнера, а не тоді,
 /// коли людина вперше відкриє екран.

@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 namespace GymBooking.Maui.Views;
 
 /// <summary>
-/// Базова сторінка: з'єднує життєвий цикл MAUI з ViewModel (лекція 6, розділ 6.4).
+/// Базова сторінка: з'єднує життєвий цикл MAUI з ViewModel (лекція 6, розділ 2.3).
 /// <list type="bullet">
 /// <item>Shell передає параметри маршруту через <see cref="IQueryAttributable"/>; сторінка пересилає їх
 /// у <see cref="INavigationTarget"/>, тож ViewModel не залежить від Shell.</item>
