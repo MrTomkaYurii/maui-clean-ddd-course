@@ -1,7 +1,12 @@
 using GymBooking.Application;
 using GymBooking.Infrastructure;
-using GymBooking.Maui.Views;
+using GymBooking.Maui.Services;
+using GymBooking.Maui.Views.Members;
+using GymBooking.Maui.Views.Schedule;
+using GymBooking.Maui.Views.Startup;
 using GymBooking.Presentation;
+using GymBooking.Presentation.Services;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 
 namespace GymBooking.Maui;
@@ -18,24 +23,43 @@ public static class MauiProgram
         var builder = MauiApp.CreateBuilder();
         builder.UseMauiApp<App>();
 
-        // Файл бази лежить у закритій теці застосунку: її не бачать інші застосунки,
-        // і система видаляє її разом із застосунком (лекція 5, розділ 2.6).
+        // Файл бази лежить у закритій теці застосунку (лекція 5, розділ 2.6).
         var databasePath = Path.Combine(FileSystem.AppDataDirectory, "gymbooking.db3");
 
-        // Порядок важливий: AddInfrastructure заміняє обробник розкладу з AddApplication
-        // на модель читання з проєкцією в SQL, тож іде після нього.
         builder.Services
             .AddApplication()
             .AddInfrastructure($"Data Source={databasePath}")
-            .AddPresentation();
-
-        // Сторінки теж беруться з контейнера, щоб отримувати свої ViewModels через конструктор.
-        builder.Services.AddTransient<MainPage>();
+            .AddPresentation()
+            .AddMauiAdapters();
 
 #if DEBUG
         builder.Logging.AddDebug();
 #endif
 
         return builder.Build();
+    }
+
+    /// <summary>
+    /// Адаптери портів Presentation на MAUI і самі сторінки. Перелік сторінок тут і маршрути
+    /// в AppShell — дві половини однієї карти екранів.
+    /// </summary>
+    private static IServiceCollection AddMauiAdapters(this IServiceCollection services)
+    {
+        services.TryAddSingleton<INavigator, ShellNavigator>();
+        services.TryAddSingleton<IDialogService, MauiDialogService>();
+        services.TryAddSingleton<IErrorReporter, LoggerErrorReporter>();
+        services.TryAddTransient<IAppInitializer, MauiAppInitializer>();
+
+        services.AddSingleton<AppShell>();
+        services.AddTransient<StartupPage>();
+        services.AddTransient<SchedulePage>();
+        services.AddTransient<SessionDetailsPage>();
+        services.AddTransient<NewSessionPage>();
+        services.AddTransient<MembersPage>();
+        services.AddTransient<MemberPickerPage>();
+        services.AddTransient<MemberDetailsPage>();
+        services.AddTransient<RegisterMemberPage>();
+        services.AddTransient<PurchaseMembershipPage>();
+        return services;
     }
 }

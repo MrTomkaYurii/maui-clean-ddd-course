@@ -17,6 +17,8 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\GymBooking.Infrastructure\GymBooking.Infrastructure.csproj" />
+    <!-- Presentation потрібен для перевірки composition root і демонстраційних даних (лекція 6). -->
+    <ProjectReference Include="..\..\src\GymBooking.Presentation\GymBooking.Presentation.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

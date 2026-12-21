@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Тести ViewModels. Жодного MAUI і жодної бази: диспетчер, діалоги і навігація замінені фейками,
+    тож тест перевіряє саме поведінку екрана — стани, повідомлення, переходи — за мілісекунди.
+  -->
+  <PropertyGroup>
+    <TargetFramework>$(NetVersion)</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Shouldly" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\GymBooking.Presentation\GymBooking.Presentation.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="Shouldly" />
+    <Using Include="GymBooking.Domain.SharedKernel" />
+  </ItemGroup>
+</Project>

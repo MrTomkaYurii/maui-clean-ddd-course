@@ -56,6 +56,9 @@ public sealed class SqliteApp : IAsyncDisposable
 
     public AsyncServiceScope NewScope() => _root.CreateAsyncScope();
 
+    /// <summary>Фабрика областей для адаптерів, яким потрібна окрема область на кожне повідомлення (ScopedSender).</summary>
+    public IServiceScopeFactory ScopeFactory => _root.GetRequiredService<IServiceScopeFactory>();
+
     public async Task<Result<TResult>> SendAsync<TCommand, TResult>(TCommand command)
         where TCommand : ICommand<TResult>
     {

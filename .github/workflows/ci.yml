@@ -14,11 +14,14 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
+      - name: Colour contrast (WCAG 2.2 AA)
+        run: python3 tools/contrast-check.py
       - name: Restore
         run: |
           dotnet restore tests/GymBooking.Domain.Tests/GymBooking.Domain.Tests.csproj
           dotnet restore tests/GymBooking.Application.Tests/GymBooking.Application.Tests.csproj
           dotnet restore tests/GymBooking.Infrastructure.Tests/GymBooking.Infrastructure.Tests.csproj
+          dotnet restore tests/GymBooking.Presentation.Tests/GymBooking.Presentation.Tests.csproj
           dotnet restore tests/GymBooking.ArchitectureTests/GymBooking.ArchitectureTests.csproj
       - name: Domain tests
         run: dotnet test --project tests/GymBooking.Domain.Tests/GymBooking.Domain.Tests.csproj --no-restore
@@ -26,6 +29,8 @@ jobs:
         run: dotnet test --project tests/GymBooking.Application.Tests/GymBooking.Application.Tests.csproj --no-restore
       - name: Infrastructure tests (EF Core + SQLite)
         run: dotnet test --project tests/GymBooking.Infrastructure.Tests/GymBooking.Infrastructure.Tests.csproj --no-restore
+      - name: Presentation tests (ViewModels)
+        run: dotnet test --project tests/GymBooking.Presentation.Tests/GymBooking.Presentation.Tests.csproj --no-restore
       - name: Architecture tests
         run: dotnet test --project tests/GymBooking.ArchitectureTests/GymBooking.ArchitectureTests.csproj --no-restore
 

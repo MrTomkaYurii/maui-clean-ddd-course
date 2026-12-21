@@ -1,10 +1,25 @@
 <?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  Карта екранів (лекція 6, розділ 6.4). Верхній рівень — екран запуску і дві вкладки;
+  решта сторінок реєструються як маршрути в AppShell.xaml.cs і відкриваються поверх вкладок.
+-->
 <Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
        xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-       xmlns:views="clr-namespace:GymBooking.Maui.Views"
+       xmlns:startup="clr-namespace:GymBooking.Maui.Views.Startup"
+       xmlns:schedule="clr-namespace:GymBooking.Maui.Views.Schedule"
+       xmlns:members="clr-namespace:GymBooking.Maui.Views.Members"
        x:Class="GymBooking.Maui.AppShell"
+       FlyoutBehavior="Disabled"
        Title="Запис до спортзалу">
-    <ShellContent Title="Головна"
-                  ContentTemplate="{DataTemplate views:MainPage}"
-                  Route="main" />
+
+    <ShellContent Route="startup" ContentTemplate="{DataTemplate startup:StartupPage}" />
+
+    <TabBar Route="main">
+        <Tab Title="Розклад" Icon="tab_schedule.png" Route="schedule">
+            <ShellContent ContentTemplate="{DataTemplate schedule:SchedulePage}" />
+        </Tab>
+        <Tab Title="Клієнти" Icon="tab_members.png" Route="members">
+            <ShellContent ContentTemplate="{DataTemplate members:MembersPage}" />
+        </Tab>
+    </TabBar>
 </Shell>

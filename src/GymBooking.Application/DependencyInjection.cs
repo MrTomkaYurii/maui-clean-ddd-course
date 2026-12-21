@@ -6,8 +6,10 @@ using GymBooking.Application.Membership.FreezeMembership;
 using GymBooking.Application.Membership.GetMemberMemberships;
 using GymBooking.Application.Membership.CheckVisitAllowance;
 using GymBooking.Application.Membership.GetMemberNames;
+using GymBooking.Application.Membership.GetMemberProfile;
 using GymBooking.Application.Membership.PurchaseMembership;
 using GymBooking.Application.Membership.RegisterMember;
+using GymBooking.Application.Membership.SearchMembers;
 using GymBooking.Application.Scheduling.AddHall;
 using GymBooking.Application.Scheduling.AddTrainer;
 using GymBooking.Application.Scheduling.BookSession;
@@ -15,6 +17,7 @@ using GymBooking.Application.Scheduling.CancelBooking;
 using GymBooking.Application.Scheduling.CancelSession;
 using GymBooking.Application.Scheduling.GetSchedule;
 using GymBooking.Application.Scheduling.GetSessionDetails;
+using GymBooking.Application.Scheduling.GetStudioResources;
 using GymBooking.Application.Scheduling.LeaveWaitlist;
 using GymBooking.Application.Scheduling.MarkAttendance;
 using GymBooking.Application.Scheduling.RecordNoShow;
@@ -66,6 +69,7 @@ public static class DependencyInjection
             .AddValidator<GetSchedule, GetScheduleValidator>();
         services.AddQueryHandler<GetSessionDetails, SessionDetailsDto, GetSessionDetailsHandler>()
             .AddValidator<GetSessionDetails, GetSessionDetailsValidator>();
+        services.AddQueryHandler<GetStudioResources, StudioResourcesDto, GetStudioResourcesHandler>();
 
         // Абонементи.
         services.AddCommandHandler<RegisterMember, MemberId, RegisterMemberHandler>();
@@ -75,6 +79,10 @@ public static class DependencyInjection
             .AddValidator<FreezeMembership, FreezeMembershipValidator>();
         services.AddQueryHandler<GetMemberMemberships, IReadOnlyList<MembershipDto>, GetMemberMembershipsHandler>()
             .AddValidator<GetMemberMemberships, GetMemberMembershipsValidator>();
+        services.AddQueryHandler<SearchMembers, IReadOnlyList<MemberSummaryDto>, SearchMembersHandler>()
+            .AddValidator<SearchMembers, SearchMembersValidator>();
+        services.AddQueryHandler<GetMemberProfile, MemberProfileDto, GetMemberProfileHandler>()
+            .AddValidator<GetMemberProfile, GetMemberProfileValidator>();
 
         // Опубліковані запити Абонементів для інших контекстів (ADR-0006).
         services.AddQueryHandler<CheckVisitAllowance, VisitAllowance, CheckVisitAllowanceHandler>();

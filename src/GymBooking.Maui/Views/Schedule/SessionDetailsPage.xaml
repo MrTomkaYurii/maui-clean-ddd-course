@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  Заняття (UC-04…UC-08): зведення, записані, лист очікування і дії з ними.
+  Дії над окремим записом стоять у його рядку; руйнівна дія «Скасувати заняття» — внизу,
+  окремо від решти, і завжди з підтвердженням.
+-->
+<views:ViewModelPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                     xmlns:views="clr-namespace:GymBooking.Maui.Views"
+                     xmlns:controls="clr-namespace:GymBooking.Maui.Controls"
+                     xmlns:vm="clr-namespace:GymBooking.Presentation.ViewModels.Schedule;assembly=GymBooking.Presentation"
+                     x:Class="GymBooking.Maui.Views.Schedule.SessionDetailsPage"
+                     x:DataType="vm:SessionDetailsViewModel"
+                     Title="{Binding Title}">
+    <Grid>
+        <ScrollView>
+            <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource Space3}">
+
+                <!-- Зведення заняття -->
+                <Border Style="{StaticResource Card}" BindingContext="{Binding Summary}" x:DataType="vm:SessionCardViewModel">
+                    <VerticalStackLayout Spacing="8">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <Label Text="{Binding Title}" Style="{StaticResource TitleLarge}" />
+                            <Border Grid.Column="1" Style="{Binding Badge, Converter={StaticResource Tone}, ConverterParameter=Pill}">
+                                <Label Text="{Binding BadgeText}" Style="{Binding Badge, Converter={StaticResource Tone}, ConverterParameter=PillText}" />
+                            </Border>
+                        </Grid>
+                        <Label Text="{Binding TimeRange}" Style="{StaticResource TitleMedium}"
+                               TextColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+                        <Label Text="{Binding Details}" Style="{StaticResource Secondary}" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <ProgressBar Progress="{Binding FillRatio}" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="{Binding Occupancy}" Style="{StaticResource Caption}" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+                <Label Text="{Binding DayText}" Style="{StaticResource Secondary}" Margin="4,0" />
+
+                <Border Style="{StaticResource Banner.Danger}"
+                        IsVisible="{Binding CancellationReason, Converter={StaticResource NotEmpty}}">
+                    <Label Style="{StaticResource BannerText.Danger}">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="Заняття скасовано. " FontAttributes="Bold" />
+                                <Span Text="{Binding CancellationReason}" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                </Border>
+
+                <Border Style="{StaticResource Banner.Warning}" IsVisible="{Binding CancellationWouldBeLate}">
+                    <Label Style="{StaticResource BannerText.Warning}"
+                           Text="Настав час пізнього скасування: якщо клієнт зараз скасує запис, візит спишеться з абонемента." />
+                </Border>
+
+                <Button Text="Записати клієнта" Command="{Binding BookMemberCommand}" IsVisible="{Binding CanBook}" />
+
+                <!-- Записані -->
+                <Label Text="{Binding BookingsHeader}" Style="{StaticResource SectionHeader}" />
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Bookings}" Spacing="8">
+                    <BindableLayout.EmptyView>
+                        <Label Text="Поки ніхто не записався." Style="{StaticResource Secondary}" />
+                    </BindableLayout.EmptyView>
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:AttendeeItemViewModel">
+                            <Border Style="{StaticResource Card}" Padding="12">
+                                <VerticalStackLayout Spacing="8">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12"
+                                          SemanticProperties.Description="{Binding AccessibleDescription}">
+                                        <Border Style="{StaticResource Avatar}">
+                                            <Label Text="{Binding Initials}" Style="{StaticResource AvatarText}" />
+                                        </Border>
+                                        <Label Grid.Column="1" Text="{Binding Name}" VerticalOptions="Center" />
+                                        <Border Grid.Column="2" Style="{Binding Status, Converter={StaticResource Tone}, ConverterParameter=Pill}">
+                                            <Label Text="{Binding StatusText}" Style="{Binding Status, Converter={StaticResource Tone}, ConverterParameter=PillText}" />
+                                        </Border>
+                                    </Grid>
+                                    <FlexLayout Wrap="Wrap" JustifyContent="End" IsVisible="{Binding CanMarkVisit}">
+                                        <Button Text="Візит" Style="{StaticResource TonalButton}" Margin="0,0,8,0"
+                                                Command="{Binding MarkAttendanceCommand, Source={RelativeSource AncestorType={x:Type vm:SessionDetailsViewModel}}, x:DataType=vm:SessionDetailsViewModel}"
+                                                CommandParameter="{Binding .}"
+                                                SemanticProperties.Description="{Binding Name, StringFormat='Позначити візит: {0}'}" />
+                                        <Button Text="Неявка" Style="{StaticResource OutlineButton}"
+                                                Command="{Binding RecordNoShowCommand, Source={RelativeSource AncestorType={x:Type vm:SessionDetailsViewModel}}, x:DataType=vm:SessionDetailsViewModel}"
+                                                CommandParameter="{Binding .}"
+                                                SemanticProperties.Description="{Binding Name, StringFormat='Позначити неявку: {0}'}" />
+                                    </FlexLayout>
+                                    <Button Text="Скасувати запис" Style="{StaticResource OutlineButton}" HorizontalOptions="End"
+                                            IsVisible="{Binding CanCancel}"
+                                            Command="{Binding CancelBookingCommand, Source={RelativeSource AncestorType={x:Type vm:SessionDetailsViewModel}}, x:DataType=vm:SessionDetailsViewModel}"
+                                            CommandParameter="{Binding .}"
+                                            SemanticProperties.Description="{Binding Name, StringFormat='Скасувати запис: {0}'}" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <!-- Лист очікування -->
+                <VerticalStackLayout IsVisible="{Binding HasWaitlist}" Spacing="8">
+                    <Label Text="{Binding WaitlistHeader}" Style="{StaticResource SectionHeader}" />
+                    <Label Text="Коли хтось скасує запис, перший у черзі отримає місце автоматично."
+                           Style="{StaticResource Caption}" />
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Waitlist}" Spacing="8">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:WaitlistItemViewModel">
+                                <Border Style="{StaticResource Card}" Padding="12">
+                                    <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="12">
+                                        <Label Text="{Binding PositionText}" Style="{StaticResource TitleMedium}" VerticalOptions="Center"
+                                               TextColor="{AppThemeBinding Light={StaticResource OnSurfaceVariantLight}, Dark={StaticResource OnSurfaceVariantDark}}" />
+                                        <Border Grid.Column="1" Style="{StaticResource Avatar}">
+                                            <Label Text="{Binding Initials}" Style="{StaticResource AvatarText}" />
+                                        </Border>
+                                        <Label Grid.Column="2" Text="{Binding Name}" VerticalOptions="Center"
+                                               SemanticProperties.Description="{Binding AccessibleDescription}" />
+                                        <Button Grid.Column="3" Text="Прибрати" Style="{StaticResource OutlineButton}"
+                                                IsVisible="{Binding CanLeave}"
+                                                Command="{Binding LeaveWaitlistCommand, Source={RelativeSource AncestorType={x:Type vm:SessionDetailsViewModel}}, x:DataType=vm:SessionDetailsViewModel}"
+                                                CommandParameter="{Binding .}"
+                                                SemanticProperties.Description="{Binding Name, StringFormat='Прибрати з листа очікування: {0}'}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+
+                <Button Text="Скасувати заняття" Style="{StaticResource DangerButton}" Margin="0,24,0,0"
+                        Command="{Binding CancelSessionCommand}" IsVisible="{Binding CanCancelSession}" />
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <controls:StatePanel State="{Binding State}"
+                             ErrorText="{Binding ErrorMessage}"
+                             LoadingText="Завантажуємо заняття…"
+                             RetryCommand="{Binding RetryCommand}" />
+    </Grid>
+</views:ViewModelPage>

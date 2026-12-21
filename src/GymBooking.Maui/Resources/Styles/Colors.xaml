@@ -1,10 +1,70 @@
 <?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  Колірні токени застосунку (лекція 6, розділ 6.5).
+  Кожен токен названо за роллю, а не за відтінком: «текст на поверхні», а не «темно-сірий».
+  Для кожної ролі є дві версії, Light і Dark; стилі обирають потрібну через AppThemeBinding.
+  Контраст пар «текст / фон» перевіряє скрипт tools/contrast-check.py: для тексту щонайменше 4.5:1
+  (WCAG 2.2, критерій 1.4.3), для меж полів і інших значущих нетекстових елементів 3:1 (критерій 1.4.11).
+-->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
-    <Color x:Key="Primary">#1F6F5C</Color>
-    <Color x:Key="PrimaryDark">#B5E3D6</Color>
-    <Color x:Key="Accent">#F2994A</Color>
-    <Color x:Key="Gray100">#F2F2F2</Color>
-    <Color x:Key="Gray600">#5E5E5E</Color>
-    <Color x:Key="Gray900">#1E1E1E</Color>
+
+    <!-- Фірмовий колір: глибокий зелений, асоціюється зі здоров'ям і спокоєм, а не з тривогою. -->
+    <Color x:Key="PrimaryLight">#1F6F5C</Color>
+    <Color x:Key="PrimaryDark">#7BD8BE</Color>
+    <Color x:Key="OnPrimaryLight">#FFFFFF</Color>
+    <Color x:Key="OnPrimaryDark">#00382C</Color>
+    <Color x:Key="PrimaryContainerLight">#CDEDE3</Color>
+    <Color x:Key="PrimaryContainerDark">#13503F</Color>
+    <Color x:Key="OnPrimaryContainerLight">#0B3A2F</Color>
+    <Color x:Key="OnPrimaryContainerDark">#C2F0E1</Color>
+
+    <!-- Поверхні: тло сторінки трохи темніше за картки, щоб картки читалися без тіней. -->
+    <Color x:Key="BackgroundLight">#F6F8F7</Color>
+    <Color x:Key="BackgroundDark">#0F1513</Color>
+    <Color x:Key="SurfaceLight">#FFFFFF</Color>
+    <Color x:Key="SurfaceDark">#18201D</Color>
+    <Color x:Key="SurfaceVariantLight">#EAF1EE</Color>
+    <Color x:Key="SurfaceVariantDark">#22302B</Color>
+    <Color x:Key="OnSurfaceLight">#17211E</Color>
+    <Color x:Key="OnSurfaceDark">#E3ECE8</Color>
+    <Color x:Key="OnSurfaceVariantLight">#4A5A55</Color>
+    <Color x:Key="OnSurfaceVariantDark">#A9BAB4</Color>
+
+    <!-- Outline — декоративні роздільники; OutlineStrong — межі полів введення (потрібно 3:1). -->
+    <Color x:Key="OutlineLight">#C3CFCA</Color>
+    <Color x:Key="OutlineDark">#3E4D48</Color>
+    <Color x:Key="OutlineStrongLight">#6F7F7A</Color>
+    <Color x:Key="OutlineStrongDark">#8A9A95</Color>
+
+    <!-- Семантичні стани. Колір ніколи не єдиний носій змісту: поруч завжди є текст («Повне»). -->
+    <Color x:Key="SuccessContainerLight">#D6F0DD</Color>
+    <Color x:Key="SuccessContainerDark">#1D4429</Color>
+    <Color x:Key="OnSuccessContainerLight">#14532D</Color>
+    <Color x:Key="OnSuccessContainerDark">#B9EBC6</Color>
+
+    <Color x:Key="WarningContainerLight">#FCEBC7</Color>
+    <Color x:Key="WarningContainerDark">#4A3400</Color>
+    <Color x:Key="OnWarningContainerLight">#6B4100</Color>
+    <Color x:Key="OnWarningContainerDark">#FFD98F</Color>
+
+    <Color x:Key="DangerLight">#B3261E</Color>
+    <Color x:Key="DangerDark">#FFB4AB</Color>
+    <Color x:Key="DangerContainerLight">#FBDADA</Color>
+    <Color x:Key="DangerContainerDark">#5C1A1A</Color>
+    <Color x:Key="OnDangerContainerLight">#8A1C1C</Color>
+    <Color x:Key="OnDangerContainerDark">#FFC9C5</Color>
+
+    <Color x:Key="InfoContainerLight">#DCE7FA</Color>
+    <Color x:Key="InfoContainerDark">#1F3358</Color>
+    <Color x:Key="OnInfoContainerLight">#1E3A6E</Color>
+    <Color x:Key="OnInfoContainerDark">#C8DAFF</Color>
+
+    <Color x:Key="NeutralContainerLight">#E7EBEA</Color>
+    <Color x:Key="NeutralContainerDark">#2A3532</Color>
+    <Color x:Key="OnNeutralContainerLight">#3D4845</Color>
+    <Color x:Key="OnNeutralContainerDark">#C5D1CD</Color>
+
+    <!-- Колір значків і заливки на Android до завантаження сторінки (splash, системні панелі). -->
+    <Color x:Key="Brand">#1F6F5C</Color>
 </ResourceDictionary>

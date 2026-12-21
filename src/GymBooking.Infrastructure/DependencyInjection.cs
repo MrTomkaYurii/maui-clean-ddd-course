@@ -9,8 +9,10 @@ using GymBooking.Infrastructure.Persistence.Outbox;
 using GymBooking.Infrastructure.Persistence.Queries;
 using GymBooking.Infrastructure.Persistence.Repositories;
 using GymBooking.Infrastructure.Scheduling;
+using GymBooking.Infrastructure.Time;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace GymBooking.Infrastructure;
 
@@ -25,6 +27,10 @@ public static class DependencyInjection
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, string connectionString)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
+
+        // Годинник студії замінює системний, який зареєстрував AddApplication (лекція 6).
+        services.Replace(ServiceDescriptor.Singleton<TimeProvider>(new StudioTimeProvider(StudioTimeZone.Resolve())));
+
         return services
             .AddPersistence(options => options.UseSqlite(connectionString))
             .AddContextIntegration();

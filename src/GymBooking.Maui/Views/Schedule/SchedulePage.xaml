@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  Розклад (UC-03): стрічка днів, фільтр і картки занять (лекція 6, розділ 6.6).
+  Ієрархія екрана: заголовок дня → вибір дня → фільтр → список. Основна дія «Нове заняття»
+  винесена в плаваючу кнопку, у зону досяжності великого пальця.
+-->
+<views:ViewModelPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                     xmlns:views="clr-namespace:GymBooking.Maui.Views"
+                     xmlns:controls="clr-namespace:GymBooking.Maui.Controls"
+                     xmlns:vm="clr-namespace:GymBooking.Presentation.ViewModels.Schedule;assembly=GymBooking.Presentation"
+                     x:Class="GymBooking.Maui.Views.Schedule.SchedulePage"
+                     x:DataType="vm:ScheduleViewModel"
+                     Title="{Binding Title}">
+    <Grid RowDefinitions="Auto,Auto,Auto,*">
+        <Label Text="{Binding DayHeading}" Style="{StaticResource TitleLarge}" Margin="16,8,16,4" />
+
+        <CollectionView Grid.Row="1"
+                        ItemsSource="{Binding Days}"
+                        SelectionMode="None"
+                        HeightRequest="80"
+                        HorizontalScrollBarVisibility="Never"
+                        SemanticProperties.Description="Дні тижня">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Horizontal" ItemSpacing="8" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.Header>
+                <BoxView WidthRequest="8" Color="Transparent" />
+            </CollectionView.Header>
+            <CollectionView.Footer>
+                <BoxView WidthRequest="8" Color="Transparent" />
+            </CollectionView.Footer>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:DayChipViewModel">
+                    <Border Style="{StaticResource DayChip}"
+                            SemanticProperties.Description="{Binding AccessibleName}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding SelectDayCommand, Source={RelativeSource AncestorType={x:Type vm:ScheduleViewModel}}, x:DataType=vm:ScheduleViewModel}"
+                                                  CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+                                <Setter Property="StrokeThickness" Value="0" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
+                            <Label Text="{Binding DayName}" Style="{StaticResource Caption}" HorizontalTextAlignment="Center">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnPrimaryLight}, Dark={StaticResource OnPrimaryDark}}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                            <Label Text="{Binding DayNumber}" Style="{StaticResource TitleMedium}" HorizontalTextAlignment="Center">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnPrimaryLight}, Dark={StaticResource OnPrimaryDark}}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                            <!-- Крапка «сьогодні»: орієнтир у стрічці на два тижні. -->
+                            <Ellipse WidthRequest="6" HeightRequest="6" HorizontalOptions="Center"
+                                     IsVisible="{Binding IsToday}"
+                                     Fill="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}">
+                                <Ellipse.Triggers>
+                                    <DataTrigger TargetType="Ellipse" Binding="{Binding IsSelected}" Value="True">
+                                        <Setter Property="Fill" Value="{AppThemeBinding Light={StaticResource OnPrimaryLight}, Dark={StaticResource OnPrimaryDark}}" />
+                                    </DataTrigger>
+                                </Ellipse.Triggers>
+                            </Ellipse>
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <Button Grid.Row="2"
+                Style="{StaticResource FilterChip}"
+                Text="Лише з вільними місцями"
+                Command="{Binding ToggleOnlyOpenCommand}"
+                Margin="16,8,16,4"
+                SemanticProperties.Hint="Показати лише заняття, на які ще можна записатися">
+            <Button.Triggers>
+                <DataTrigger TargetType="Button" Binding="{Binding OnlyOpenForBooking}" Value="True">
+                    <Setter Property="Text" Value="✓ Лише з вільними місцями" />
+                    <Setter Property="BorderWidth" Value="0" />
+                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PrimaryContainerLight}, Dark={StaticResource PrimaryContainerDark}}" />
+                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnPrimaryContainerLight}, Dark={StaticResource OnPrimaryContainerDark}}" />
+                    <Setter Property="SemanticProperties.Hint" Value="Фільтр увімкнено. Натисніть, щоб показати всі заняття" />
+                </DataTrigger>
+            </Button.Triggers>
+        </Button>
+
+        <Grid Grid.Row="3">
+            <RefreshView IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
+                <CollectionView ItemsSource="{Binding Sessions}" SelectionMode="None" Margin="16,8,16,0">
+                    <CollectionView.ItemsLayout>
+                        <LinearItemsLayout Orientation="Vertical" ItemSpacing="12" />
+                    </CollectionView.ItemsLayout>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SessionCardViewModel">
+                            <Border Style="{StaticResource Card}"
+                                    SemanticProperties.Description="{Binding AccessibleDescription}"
+                                    SemanticProperties.Hint="Відкрити заняття">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding OpenSessionCommand, Source={RelativeSource AncestorType={x:Type vm:ScheduleViewModel}}, x:DataType=vm:ScheduleViewModel}"
+                                                          CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                                <Grid ColumnDefinitions="64,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="6">
+                                    <Label Grid.RowSpan="2" Text="{Binding StartTime}" Style="{StaticResource TitleMedium}"
+                                           TextColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+                                    <Grid Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                        <Label Text="{Binding Title}" Style="{StaticResource TitleMedium}" LineBreakMode="TailTruncation" />
+                                        <Border Grid.Column="1" Style="{Binding Badge, Converter={StaticResource Tone}, ConverterParameter=Pill}">
+                                            <Label Text="{Binding BadgeText}" Style="{Binding Badge, Converter={StaticResource Tone}, ConverterParameter=PillText}" />
+                                        </Border>
+                                    </Grid>
+                                    <Label Grid.Row="1" Grid.Column="1" Text="{Binding Details}" Style="{StaticResource Secondary}" />
+                                    <Grid Grid.Row="2" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <ProgressBar Progress="{Binding FillRatio}" VerticalOptions="Center" />
+                                        <Label Grid.Column="1" Text="{Binding Occupancy}" Style="{StaticResource Caption}" />
+                                    </Grid>
+                                    <Label Grid.Row="2" Text="{Binding TimeRange}" Style="{StaticResource Caption}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                    <CollectionView.Footer>
+                        <!-- Місце під плаваючою кнопкою, щоб вона не закривала останню картку. -->
+                        <BoxView HeightRequest="88" Color="Transparent" />
+                    </CollectionView.Footer>
+                </CollectionView>
+            </RefreshView>
+
+            <controls:StatePanel State="{Binding State}"
+                                 ErrorText="{Binding ErrorMessage}"
+                                 EmptyText="{Binding EmptyMessage}"
+                                 LoadingText="Завантажуємо розклад…"
+                                 RetryCommand="{Binding RefreshCommand}"
+                                 EmptyActionText="Запланувати заняття"
+                                 EmptyActionCommand="{Binding NewSessionCommand}" />
+
+            <Button Style="{StaticResource Fab}" Text="+"
+                    Command="{Binding NewSessionCommand}"
+                    SemanticProperties.Description="Нове заняття" />
+        </Grid>
+    </Grid>
+</views:ViewModelPage>

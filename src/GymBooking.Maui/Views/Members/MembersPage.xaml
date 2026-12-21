@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Клієнти (UC-10): пошук за ім'ям або телефоном і перехід до картки клієнта. -->
+<views:ViewModelPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                     xmlns:views="clr-namespace:GymBooking.Maui.Views"
+                     xmlns:controls="clr-namespace:GymBooking.Maui.Controls"
+                     xmlns:vm="clr-namespace:GymBooking.Presentation.ViewModels.Members;assembly=GymBooking.Presentation"
+                     x:Class="GymBooking.Maui.Views.Members.MembersPage"
+                     x:DataType="vm:MembersViewModel"
+                     Title="{Binding Title}">
+    <Grid RowDefinitions="Auto,*">
+        <SearchBar Text="{Binding SearchText}" Placeholder="Ім'я або телефон" Margin="12,8"
+                   SemanticProperties.Description="Пошук клієнтів" />
+
+        <Grid Grid.Row="1">
+            <CollectionView ItemsSource="{Binding Members}" SelectionMode="None" Margin="16,4,16,0">
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+                </CollectionView.ItemsLayout>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:MemberRowViewModel">
+                        <Border Style="{StaticResource Card}" Padding="12"
+                                SemanticProperties.Description="{Binding AccessibleDescription}"
+                                SemanticProperties.Hint="Відкрити картку клієнта">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding OpenMemberCommand, Source={RelativeSource AncestorType={x:Type vm:MembersViewModel}}, x:DataType=vm:MembersViewModel}"
+                                                      CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                <Border Style="{StaticResource Avatar}">
+                                    <Label Text="{Binding Initials}" Style="{StaticResource AvatarText}" />
+                                </Border>
+                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                    <Label Text="{Binding Name}" FontAttributes="Bold" />
+                                    <Label Text="{Binding Phone}" Style="{StaticResource Secondary}" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+                <CollectionView.Footer>
+                    <BoxView HeightRequest="88" Color="Transparent" />
+                </CollectionView.Footer>
+            </CollectionView>
+
+            <controls:StatePanel State="{Binding State}"
+                                 ErrorText="{Binding ErrorMessage}"
+                                 EmptyText="{Binding EmptyMessage}"
+                                 LoadingText="Шукаємо клієнтів…"
+                                 RetryCommand="{Binding RetryCommand}"
+                                 EmptyActionText="Зареєструвати клієнта"
+                                 EmptyActionCommand="{Binding RegisterCommand}" />
+
+            <Button Style="{StaticResource Fab}" Text="+" Command="{Binding RegisterCommand}"
+                    SemanticProperties.Description="Новий клієнт" />
+        </Grid>
+    </Grid>
+</views:ViewModelPage>

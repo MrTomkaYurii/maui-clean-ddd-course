@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  Нове заняття (UC-01). Поля згруповано за питаннями, які ставить адміністратор:
+  «що?» (назва), «хто і де?» (тренер, зал), «коли?» (дата, час, тривалість), «скільки людей?».
+  Кожна помилка з'являється під своїм полем; загальна (накладка в розкладі) — над кнопкою.
+-->
+<views:ViewModelPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                     xmlns:views="clr-namespace:GymBooking.Maui.Views"
+                     xmlns:controls="clr-namespace:GymBooking.Maui.Controls"
+                     xmlns:vm="clr-namespace:GymBooking.Presentation.ViewModels.Schedule;assembly=GymBooking.Presentation"
+                     xmlns:dto="clr-namespace:GymBooking.Application.Scheduling.GetStudioResources;assembly=GymBooking.Application"
+                     x:Class="GymBooking.Maui.Views.Schedule.NewSessionPage"
+                     x:DataType="vm:NewSessionViewModel"
+                     Title="{Binding Title}">
+    <Grid>
+        <ScrollView>
+            <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource Space4}">
+                <controls:FormField Label="Назва" Error="{Binding SessionTitleError}" Hint="Наприклад, «Ранкова йога»">
+                    <Entry Text="{Binding SessionTitle}" Placeholder="Назва заняття" MaxLength="80"
+                           ReturnType="Next" Keyboard="Text" />
+                </controls:FormField>
+
+                <Label Text="Хто і де" Style="{StaticResource SectionHeader}" />
+                <controls:FormField Label="Тренер" Error="{Binding SelectedTrainerError}">
+                    <Picker ItemsSource="{Binding Trainers}"
+                            SelectedItem="{Binding SelectedTrainer}"
+                            ItemDisplayBinding="{Binding Name, x:DataType=dto:TrainerOptionDto}"
+                            Title="Оберіть тренера" />
+                </controls:FormField>
+                <controls:FormField Label="Зал" Error="{Binding SelectedHallError}">
+                    <Picker ItemsSource="{Binding Halls}"
+                            SelectedItem="{Binding SelectedHall}"
+                            ItemDisplayBinding="{Binding Name, x:DataType=dto:HallOptionDto}"
+                            Title="Оберіть зал" />
+                </controls:FormField>
+
+                <Label Text="Коли" Style="{StaticResource SectionHeader}" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource Space3}">
+                    <controls:FormField Label="Дата" Error="{Binding DateError}">
+                        <DatePicker Date="{Binding Date}" MinimumDate="{Binding MinimumDate}" Format="d MMM yyyy" />
+                    </controls:FormField>
+                    <controls:FormField Grid.Column="1" Label="Початок">
+                        <TimePicker Time="{Binding Time}" Format="HH:mm" />
+                    </controls:FormField>
+                </Grid>
+                <controls:FormField Label="Тривалість" Error="{Binding SelectedDurationError}">
+                    <Picker ItemsSource="{Binding Durations}"
+                            SelectedItem="{Binding SelectedDuration}"
+                            ItemDisplayBinding="{Binding Label, x:DataType=vm:DurationOption}"
+                            Title="Тривалість" />
+                </controls:FormField>
+
+                <Label Text="Скільки людей" Style="{StaticResource SectionHeader}" />
+                <controls:FormField Label="Місткість" Error="{Binding CapacityError}" Hint="{Binding CapacityHint}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <Label Text="{Binding CapacityText}" VerticalOptions="Center" FontSize="18"
+                               SemanticProperties.Description="{Binding Capacity, StringFormat='Місткість: {0}'}" />
+                        <Stepper Grid.Column="1" Value="{Binding Capacity}" Minimum="1" Maximum="{Binding MaxCapacity}"
+                                 Increment="1" VerticalOptions="Center"
+                                 SemanticProperties.Description="Змінити місткість" />
+                    </Grid>
+                </controls:FormField>
+
+                <Border Style="{StaticResource Banner.Danger}" IsVisible="{Binding FormError, Converter={StaticResource NotEmpty}}">
+                    <Label Text="{Binding FormError}" Style="{StaticResource BannerText.Danger}" />
+                </Border>
+
+                <Button Text="Запланувати" Command="{Binding SaveCommand}" IsEnabled="{Binding IsNotBusy}" Margin="0,8,0,0" />
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <controls:StatePanel State="{Binding State}"
+                             ErrorText="{Binding ErrorMessage}"
+                             EmptyText="Щоб планувати заняття, у студії має бути хоча б один активний тренер і один зал."
+                             LoadingText="Завантажуємо тренерів і зали…"
+                             RetryCommand="{Binding RetryCommand}" />
+    </Grid>
+</views:ViewModelPage>

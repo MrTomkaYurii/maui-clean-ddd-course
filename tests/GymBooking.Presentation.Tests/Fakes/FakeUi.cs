@@ -1,0 +1,97 @@
+using GymBooking.Presentation.Services;
+
+namespace GymBooking.Presentation.Tests.Fakes;
+
+public sealed class FakeDialogs : IDialogService
+{
+    public List<(string Title, string Message)> Alerts { get; } = [];
+
+    public List<(string Title, string Message)> Confirmations { get; } = [];
+
+    public List<string> Toasts { get; } = [];
+
+    public bool ConfirmAnswer { get; set; } = true;
+
+    public string? PromptAnswer { get; set; }
+
+    public Task AlertAsync(string title, string message)
+    {
+        Alerts.Add((title, message));
+        return Task.CompletedTask;
+    }
+
+    public Task<bool> ConfirmAsync(string title, string message, string accept, string cancel = "Скасувати")
+    {
+        Confirmations.Add((title, message));
+        return Task.FromResult(ConfirmAnswer);
+    }
+
+    public Task<string?> PromptAsync(string title, string message, string accept, string placeholder, int maxLength) =>
+        Task.FromResult(PromptAnswer);
+
+    public Task ToastAsync(string message)
+    {
+        Toasts.Add(message);
+        return Task.CompletedTask;
+    }
+}
+
+public sealed class FakeNavigator : INavigator
+{
+    public List<(string Route, IReadOnlyDictionary<string, object>? Parameters)> Visited { get; } = [];
+
+    public int BackCount { get; private set; }
+
+    public Task GoToAsync(string route, IReadOnlyDictionary<string, object>? parameters = null)
+    {
+        Visited.Add((route, parameters));
+        return Task.CompletedTask;
+    }
+
+    public Task GoBackAsync()
+    {
+        BackCount++;
+        return Task.CompletedTask;
+    }
+}
+
+public sealed class FakeErrorReporter : IErrorReporter
+{
+    public List<Exception> Reported { get; } = [];
+
+    public void Report(Exception exception, string operation) => Reported.Add(exception);
+}
+
+/// <summary>Годинник студії з київськими правилами переходу на літній час.</summary>
+public sealed class StudioClock(DateTimeOffset now) : TimeProvider
+{
+    public static readonly TimeZoneInfo Kyiv = TimeZoneInfo.CreateCustomTimeZone(
+        "Studio/Kyiv", TimeSpan.FromHours(2), "Studio", "Studio", "Studio summer",
+        [TimeZoneInfo.AdjustmentRule.CreateAdjustmentRule(
+            DateTime.MinValue.Date,
+            DateTime.MaxValue.Date,
+            TimeSpan.FromHours(1),
+            TimeZoneInfo.TransitionTime.CreateFloatingDateRule(new DateTime(1, 1, 1, 3, 0, 0), 3, 5, DayOfWeek.Sunday),
+            TimeZoneInfo.TransitionTime.CreateFloatingDateRule(new DateTime(1, 1, 1, 4, 0, 0), 10, 5, DayOfWeek.Sunday))]);
+
+    /// <summary>Понеділок, 1 лютого 2027 року, 09:00 за часом студії.</summary>
+    public static readonly DateTimeOffset Monday9 = new(2027, 2, 1, 9, 0, 0, TimeSpan.FromHours(2));
+
+    public override TimeZoneInfo LocalTimeZone => Kyiv;
+
+    public override DateTimeOffset GetUtcNow() => now.ToUniversalTime();
+}
+
+/// <summary>Усе, що потрібно ViewModel, в одному місці.</summary>
+public sealed class Ui
+{
+    public FakeSender Sender { get; } = new();
+
+    public FakeDialogs Dialogs { get; } = new();
+
+    public FakeNavigator Navigator { get; } = new();
+
+    public FakeErrorReporter Errors { get; } = new();
+
+    public TimeProvider Clock { get; init; } = new StudioClock(StudioClock.Monday9);
+}

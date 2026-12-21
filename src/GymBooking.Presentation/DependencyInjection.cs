@@ -1,14 +1,33 @@
-using GymBooking.Presentation.ViewModels;
+using GymBooking.Presentation.Services;
+using GymBooking.Presentation.ViewModels.Members;
+using GymBooking.Presentation.ViewModels.Schedule;
+using GymBooking.Presentation.ViewModels.Startup;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace GymBooking.Presentation;
 
-/// <summary>Реєстрація ViewModels.</summary>
+/// <summary>
+/// Реєстрація ViewModels і сервісів презентаційного шару. Порти інтерфейсу (діалоги, навігація,
+/// підготовка застосунку, журнал помилок) реєструє проєкт MAUI: лише він знає, як вони виглядають.
+/// </summary>
 public static class DependencyInjection
 {
     public static IServiceCollection AddPresentation(this IServiceCollection services)
     {
-        services.AddTransient<MainViewModel>();
+        services.AddSingleton<ISender, ScopedSender>();
+        services.AddTransient<DemoStudioSeeder>();
+
+        // ViewModels тимчасові: кожен відкритий екран отримує свою, і стан попереднього відвідування
+        // не просочується в наступне. Те саме стосується сторінок у MauiProgram.
+        services.AddTransient<StartupViewModel>();
+        services.AddTransient<ScheduleViewModel>();
+        services.AddTransient<SessionDetailsViewModel>();
+        services.AddTransient<NewSessionViewModel>();
+        services.AddTransient<MembersViewModel>();
+        services.AddTransient<MemberPickerViewModel>();
+        services.AddTransient<MemberDetailsViewModel>();
+        services.AddTransient<RegisterMemberViewModel>();
+        services.AddTransient<PurchaseMembershipViewModel>();
         return services;
     }
 }

@@ -1,0 +1,55 @@
+using System.Collections.ObjectModel;
+using GymBooking.Presentation.Services;
+using GymBooking.Presentation.ViewModels;
+using Microsoft.Extensions.Logging;
+
+namespace GymBooking.Maui.Views;
+
+/// <summary>
+/// Базова сторінка: з'єднує життєвий цикл MAUI з ViewModel (лекція 6, розділ 6.4).
+/// <list type="bullet">
+/// <item>Shell передає параметри маршруту через <see cref="IQueryAttributable"/>; сторінка пересилає їх
+/// у <see cref="INavigationTarget"/>, тож ViewModel не залежить від Shell.</item>
+/// <item>Коли сторінка з'являється, вона виконує <see cref="IPageLifecycle.AppearingCommand"/>.</item>
+/// </list>
+/// </summary>
+public abstract class ViewModelPage : ContentPage, IQueryAttributable
+{
+    private readonly ILogger? _logger;
+
+    protected ViewModelPage(object viewModel, ILogger? logger = null)
+    {
+        BindingContext = viewModel;
+        _logger = logger;
+    }
+
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    {
+        if (BindingContext is INavigationTarget target)
+        {
+            target.ApplyParameters(new ReadOnlyDictionary<string, object>(query));
+        }
+    }
+
+    /// <remarks>
+    /// OnAppearing — подія, тому метод має бути async void. Виняток з async void нікому повернути,
+    /// і він зупинив би застосунок. ViewModel сама перехоплює помилки завантаження; тут — остання лінія захисту.
+    /// </remarks>
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        if (BindingContext is not IPageLifecycle lifecycle)
+        {
+            return;
+        }
+
+        try
+        {
+            await lifecycle.AppearingCommand.ExecuteAsync(null);
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "Помилка під час появи сторінки {Page}", GetType().Name);
+        }
+    }
+}
