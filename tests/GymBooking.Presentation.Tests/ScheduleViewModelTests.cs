@@ -29,6 +29,18 @@ public sealed class ScheduleViewModelTests
     }
 
     [Fact]
+    public async Task Screen_reader_hears_which_day_is_selected()
+    {
+        var vm = Create(new Ui());
+
+        vm.Days[0].AccessibleName.ShouldBe("понеділок, 1 лютого, сьогодні, обрано");
+        await vm.SelectDayCommand.ExecuteAsync(vm.Days[1]);
+
+        vm.Days[0].AccessibleName.ShouldBe("понеділок, 1 лютого, сьогодні");
+        vm.Days[1].AccessibleName.ShouldBe("вівторок, 2 лютого, обрано");
+    }
+
+    [Fact]
     public async Task Cards_show_studio_time_and_free_places()
     {
         var ui = new Ui();

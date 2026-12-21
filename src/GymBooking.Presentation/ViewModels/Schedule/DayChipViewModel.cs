@@ -15,8 +15,15 @@ public sealed partial class DayChipViewModel(DateOnly date, bool isToday) : Obse
 
     public string DayNumber { get; } = date.Day.ToString(StudioFormat.Culture);
 
-    public string AccessibleName { get; } = StudioFormat.LongDay(date) + (isToday ? ", сьогодні" : string.Empty);
+    /// <summary>
+    /// Назва для читача екрана: «понеділок, 1 лютого, сьогодні, обрано». Вибраний день на екрані
+    /// видно із заливки, а людині, яка не бачить екрана, про вибір має сказати сам текст
+    /// (WCAG 2.2, критерій 4.1.2: стан елемента має бути доступний допоміжним технологіям).
+    /// </summary>
+    public string AccessibleName =>
+        StudioFormat.LongDay(Date) + (IsToday ? ", сьогодні" : string.Empty) + (IsSelected ? ", обрано" : string.Empty);
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AccessibleName))]
     public partial bool IsSelected { get; set; }
 }
