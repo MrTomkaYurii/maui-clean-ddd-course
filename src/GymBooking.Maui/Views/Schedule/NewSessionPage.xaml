@@ -17,7 +17,7 @@
         <ScrollView>
             <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource Space4}">
                 <controls:FormField Label="Назва" Error="{Binding SessionTitleError}" Hint="Наприклад, «Ранкова йога»">
-                    <Entry Text="{Binding SessionTitle}" Placeholder="Назва заняття" MaxLength="80"
+                    <Entry Text="{Binding SessionTitle}" Placeholder="Назва заняття" MaxLength="60"
                            ReturnType="Next" Keyboard="Text" />
                 </controls:FormField>
 

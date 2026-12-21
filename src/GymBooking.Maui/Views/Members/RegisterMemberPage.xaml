@@ -11,7 +11,7 @@
     <ScrollView>
         <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource Space4}">
             <controls:FormField Label="Ім'я та прізвище" Error="{Binding NameError}">
-                <Entry x:Name="NameEntry" Text="{Binding Name}" Placeholder="Олена Шевчук" MaxLength="100"
+                <Entry x:Name="NameEntry" Text="{Binding Name}" Placeholder="Олена Шевчук" MaxLength="80"
                        Keyboard="Text" ReturnType="Next" />
             </controls:FormField>
 
