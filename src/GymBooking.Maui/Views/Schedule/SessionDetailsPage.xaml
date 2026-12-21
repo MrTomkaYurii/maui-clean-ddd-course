@@ -107,6 +107,7 @@
                                 <Border Style="{StaticResource Card}" Padding="12">
                                     <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="12">
                                         <Label Text="{Binding PositionText}" Style="{StaticResource TitleMedium}" VerticalOptions="Center"
+                                               AutomationProperties.IsInAccessibleTree="False"
                                                TextColor="{AppThemeBinding Light={StaticResource OnSurfaceVariantLight}, Dark={StaticResource OnSurfaceVariantDark}}" />
                                         <Border Grid.Column="1" Style="{StaticResource Avatar}">
                                             <Label Text="{Binding Initials}" Style="{StaticResource AvatarText}" />

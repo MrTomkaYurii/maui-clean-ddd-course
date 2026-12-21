@@ -50,7 +50,7 @@ public sealed class StatePanel : ContentView
         };
 
         // Значок у колі декоративний: зміст несе повідомлення під ним.
-        AutomationProperties.SetIsInAccessibleTree(_badge, false);
+        AutomationProperties.SetExcludedWithChildren(_badge, true);
         _message.SetDynamicResource(StyleProperty, "Secondary");
         _message.FontSize = 16;
 

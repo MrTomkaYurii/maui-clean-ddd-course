@@ -239,7 +239,12 @@
         <Setter Property="Padding" Value="16" />
     </Style>
 
+    <!--
+      Ініціали в кружечку дублюють ім'я поруч, тож читач екрана їх пропускає разом із вмістом:
+      без цього TalkBack читав би «О Ш» перед кожним іменем.
+    -->
     <Style x:Key="Avatar" TargetType="Border">
+        <Setter Property="AutomationProperties.ExcludedWithChildren" Value="True" />
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PrimaryContainerLight}, Dark={StaticResource PrimaryContainerDark}}" />
         <Setter Property="StrokeThickness" Value="0" />
         <Setter Property="StrokeShape" Value="RoundRectangle 20" />
