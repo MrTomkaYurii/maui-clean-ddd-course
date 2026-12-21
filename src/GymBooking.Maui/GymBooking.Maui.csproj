@@ -13,19 +13,43 @@
     <UseMaui>true</UseMaui>
     <SingleProject>true</SingleProject>
 
-    <!-- Назва, ідентифікатор і версії застосунку (versionCode на Android = ApplicationVersion). -->
+    <!--
+      Назва, ідентифікатор і версії застосунку (лекція 7, розділ 2.5).
+      ApplicationId після першої публікації змінювати не можна: для Google Play це вже інший застосунок.
+      ApplicationDisplayVersion (versionName) бачать люди; змінюємо вручну за правилами ADR-0008.
+      ApplicationVersion (versionCode) — ціле число, що лише зростає. Локально це 1, а CI передає
+      номер запуску: -p:ApplicationVersion=${{ github.run_number }}. Магазин відхиляє пакет із
+      versionCode, не більшим за вже опублікований, а Android не встановить такий пакет поверх наявного.
+    -->
     <ApplicationTitle>Запис до спортзалу</ApplicationTitle>
     <ApplicationId>ua.chnu.gymbooking</ApplicationId>
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
-    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationVersion Condition="'$(ApplicationVersion)' == ''">1</ApplicationVersion>
 
     <WindowsPackageType>None</WindowsPackageType>
+
+    <!--
+      Демонстраційна студія (лекція 7, розділ 2.4): у Debug завжди, у Release лише на замовлення
+      (-p:DemoData=true для навчального APK). Константа DEMO_DATA читається в BuildFlags.cs.
+    -->
+    <DemoData Condition="'$(DemoData)' == '' and '$(Configuration)' == 'Debug'">true</DemoData>
+    <DefineConstants Condition="'$(DemoData)' == 'true'">$(DefineConstants);DEMO_DATA</DefineConstants>
 
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">15.0</SupportedOSPlatformVersion>
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
     <TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
+  </PropertyGroup>
+
+  <!--
+    Релізний пакет для Android (лекція 7, розділ 2.3). AAB завантажують у Google Play,
+    APK встановлюють вручну на планшет рецепції. Підпис налаштовується параметрами командного рядка
+    в CI (AndroidKeyStore, AndroidSigningKeyStore тощо), а не тут: ключ і паролі не мають потрапити в репозиторій.
+    Trimming у Release увімкнено за замовчуванням (TrimMode=partial): обрізаються лише збірки, позначені як безпечні.
+  -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release' and $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <AndroidPackageFormats>aab;apk</AndroidPackageFormats>
   </PropertyGroup>
 
   <ItemGroup>

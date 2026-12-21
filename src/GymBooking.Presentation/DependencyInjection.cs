@@ -2,6 +2,7 @@ using GymBooking.Presentation.Services;
 using GymBooking.Presentation.ViewModels.Members;
 using GymBooking.Presentation.ViewModels.Schedule;
 using GymBooking.Presentation.ViewModels.Startup;
+using GymBooking.Presentation.ViewModels.Studio;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace GymBooking.Presentation;
@@ -28,6 +29,9 @@ public static class DependencyInjection
         services.AddTransient<MemberDetailsViewModel>();
         services.AddTransient<RegisterMemberViewModel>();
         services.AddTransient<PurchaseMembershipViewModel>();
+        services.AddTransient<StudioViewModel>();
+        services.AddTransient<NewTrainerViewModel>();
+        services.AddTransient<NewHallViewModel>();
         return services;
     }
 }

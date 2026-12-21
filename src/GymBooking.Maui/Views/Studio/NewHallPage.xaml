@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  Новий зал: назва і найбільша кількість людей. Місткість задає Stepper у межах правила BR-14,
+  тож неможливе число ввести не вийде; повідомлення домену однаково з'явиться під полем, якщо прийде.
+-->
+<views:ViewModelPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                     xmlns:views="clr-namespace:GymBooking.Maui.Views"
+                     xmlns:controls="clr-namespace:GymBooking.Maui.Controls"
+                     xmlns:vm="clr-namespace:GymBooking.Presentation.ViewModels.Studio;assembly=GymBooking.Presentation"
+                     x:Class="GymBooking.Maui.Views.Studio.NewHallPage"
+                     x:DataType="vm:NewHallViewModel"
+                     Title="{Binding Title}">
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource Space4}">
+            <controls:FormField Label="Назва" Error="{Binding NameError}" Hint="Наприклад, «Великий зал» або «Зал 2»">
+                <Entry Text="{Binding Name}" Placeholder="Назва залу" MaxLength="60"
+                       Keyboard="Text" ReturnType="Next" />
+            </controls:FormField>
+
+            <controls:FormField Label="Найбільше людей одночасно" Error="{Binding CapacityError}">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <Label Text="{Binding CapacityText}" VerticalOptions="Center" FontSize="18"
+                           SemanticProperties.Description="{Binding Capacity, StringFormat='Місткість залу: {0}'}" />
+                    <Stepper Grid.Column="1" Value="{Binding Capacity}" Minimum="{Binding MinCapacity}"
+                             Maximum="{Binding MaxCapacity}" Increment="1" VerticalOptions="Center"
+                             SemanticProperties.Description="Змінити місткість залу" />
+                </Grid>
+            </controls:FormField>
+
+            <Button Text="Додати зал" Command="{Binding SaveCommand}" IsEnabled="{Binding IsNotBusy}" Margin="0,8,0,0" />
+        </VerticalStackLayout>
+    </ScrollView>
+</views:ViewModelPage>

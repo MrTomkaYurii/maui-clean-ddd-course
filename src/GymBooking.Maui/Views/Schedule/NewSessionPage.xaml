@@ -72,8 +72,10 @@
 
         <controls:StatePanel State="{Binding State}"
                              ErrorText="{Binding ErrorMessage}"
-                             EmptyText="Щоб планувати заняття, у студії має бути хоча б один активний тренер і один зал."
+                             EmptyText="Щоб планувати заняття, у студії має бути хоча б один тренер, який працює, і один зал."
                              LoadingText="Завантажуємо тренерів і зали…"
-                             RetryCommand="{Binding RetryCommand}" />
+                             RetryCommand="{Binding RetryCommand}"
+                             EmptyActionText="Відкрити «Студію»"
+                             EmptyActionCommand="{Binding OpenStudioCommand}" />
     </Grid>
 </views:ViewModelPage>

@@ -22,12 +22,15 @@ public static class Routes
 {
     public const string Schedule = "//main/schedule";
     public const string Members = "//main/members";
+    public const string Studio = "//main/studio";
     public const string SessionDetails = "session";
     public const string NewSession = "new-session";
     public const string MemberPicker = "member-picker";
     public const string MemberDetails = "member";
     public const string RegisterMember = "new-member";
     public const string PurchaseMembership = "new-membership";
+    public const string NewTrainer = "new-trainer";
+    public const string NewHall = "new-hall";
 
     public const string SessionIdParameter = "sessionId";
     public const string MemberIdParameter = "memberId";

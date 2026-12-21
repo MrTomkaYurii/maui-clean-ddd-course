@@ -4,8 +4,8 @@ using Microsoft.Extensions.Logging;
 namespace GymBooking.Maui.Services;
 
 /// <summary>
-/// Звіт про неочікувані помилки. Поки що лише журнал; у лекції 7 сюди додається
-/// збір звітів про збої з пристроїв.
+/// Звіт про неочікувані помилки: запис у журнал, зокрема у файл на пристрої (лекція 7, розділ 2.6).
+/// Людина надсилає цей файл розробникові з вкладки «Студія».
 /// </summary>
 internal sealed partial class LoggerErrorReporter(ILogger<LoggerErrorReporter> logger) : IErrorReporter
 {

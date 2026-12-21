@@ -1,17 +1,26 @@
+# Конвеєр безперервної інтеграції (лекція 7, розділ 2.2).
+# Перша робота перевіряє ядро без MAUI: контраст кольорів, тести всіх шарів, покриття і архітектуру.
+# Друга збирає релізний пакет Android лише тоді, коли перша зелена, і викладає його як артефакт.
 name: CI
 
 on:
   push:
     branches: [ main ]
   pull_request:
+  # Ручний запуск із вкладки Actions: так збирають кандидат у реліз без нового коміту.
+  workflow_dispatch:
+
+# Конвеєр лише читає репозиторій. Найменші права — менше шкоди, якщо крок виявиться зловмисним.
+permissions:
+  contents: read
 
 jobs:
   build-and-test:
     name: Build and test (core layers)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
       - name: Colour contrast (WCAG 2.2 AA)
@@ -23,31 +32,76 @@ jobs:
           dotnet restore tests/GymBooking.Infrastructure.Tests/GymBooking.Infrastructure.Tests.csproj
           dotnet restore tests/GymBooking.Presentation.Tests/GymBooking.Presentation.Tests.csproj
           dotnet restore tests/GymBooking.ArchitectureTests/GymBooking.ArchitectureTests.csproj
-      - name: Domain tests
-        run: dotnet test --project tests/GymBooking.Domain.Tests/GymBooking.Domain.Tests.csproj --no-restore
-      - name: Application tests
-        run: dotnet test --project tests/GymBooking.Application.Tests/GymBooking.Application.Tests.csproj --no-restore
+      - name: Domain tests (with coverage)
+        run: >
+          dotnet test --project tests/GymBooking.Domain.Tests/GymBooking.Domain.Tests.csproj --no-restore
+          --coverage --coverage-output-format cobertura --coverage-output domain.cobertura.xml
+      - name: Application tests (with coverage)
+        run: >
+          dotnet test --project tests/GymBooking.Application.Tests/GymBooking.Application.Tests.csproj --no-restore
+          --coverage --coverage-output-format cobertura --coverage-output application.cobertura.xml
+      - name: Coverage gate (80% of lines in Domain and Application)
+        run: |
+          python3 tools/coverage-gate.py $(find tests -name domain.cobertura.xml) GymBooking.Domain 80
+          python3 tools/coverage-gate.py $(find tests -name application.cobertura.xml) GymBooking.Application 80
       - name: Infrastructure tests (EF Core + SQLite)
         run: dotnet test --project tests/GymBooking.Infrastructure.Tests/GymBooking.Infrastructure.Tests.csproj --no-restore
       - name: Presentation tests (ViewModels)
         run: dotnet test --project tests/GymBooking.Presentation.Tests/GymBooking.Presentation.Tests.csproj --no-restore
       - name: Architecture tests
         run: dotnet test --project tests/GymBooking.ArchitectureTests/GymBooking.ArchitectureTests.csproj --no-restore
+      - name: Upload coverage reports
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: coverage
+          path: tests/**/TestResults/*.cobertura.xml
+          if-no-files-found: ignore
 
   android:
-    name: Build Android package
+    name: Android release package
     runs-on: ubuntu-latest
     needs: build-and-test
+    env:
+      # Секрети задає власник репозиторію (Settings → Secrets and variables → Actions).
+      # У форках і в pull request секретів немає: тоді пакет підписується ключем налагодження
+      # і годиться лише для перевірки на своєму пристрої, а не для Google Play.
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: microsoft
           java-version: '17'
       - name: Install MAUI Android workload
         run: dotnet workload install maui-android
-      - name: Build
-        run: dotnet build src/GymBooking.Maui/GymBooking.Maui.csproj -f net11.0-android -c Release
+      - name: Restore signing key
+        if: env.ANDROID_KEYSTORE_BASE64 != ''
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/gymbooking.keystore"
+          echo "SIGNING_ARGS=-p:AndroidKeyStore=true -p:AndroidSigningKeyStore=$RUNNER_TEMP/gymbooking.keystore -p:AndroidSigningKeyAlias=$ANDROID_KEY_ALIAS -p:AndroidSigningKeyPass=env:ANDROID_KEY_PASSWORD -p:AndroidSigningStorePass=env:ANDROID_STORE_PASSWORD" >> "$GITHUB_ENV"
+      - name: Publish (Release, trimmed, versionCode = run number)
+        # SuppressTrimAnalysisWarnings=false показує попередження trimming, які Android за замовчуванням ховає.
+        run: >
+          dotnet publish src/GymBooking.Maui/GymBooking.Maui.csproj -f net11.0-android -c Release
+          -p:ApplicationVersion=${{ github.run_number }}
+          -p:SuppressTrimAnalysisWarnings=false
+          $SIGNING_ARGS
+          -o artifacts/android
+      - name: Remove signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/gymbooking.keystore"
+      - name: Upload package
+        uses: actions/upload-artifact@v5
+        with:
+          name: gymbooking-android-${{ github.run_number }}
+          path: |
+            artifacts/android/*.aab
+            artifacts/android/*-Signed.apk
+          if-no-files-found: error

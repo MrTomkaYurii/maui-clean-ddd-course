@@ -17,4 +17,11 @@
     -->
     <NoWarn>$(NoWarn);xUnit1051</NoWarn>
   </PropertyGroup>
+  <ItemGroup>
+    <!--
+      Покриття коду (лекція 7, розділ 2.2): розширення Microsoft Testing Platform від Microsoft,
+      безкоштовне і без окремого інструмента. Вмикається параметром coverage команди dotnet test (див. ci.yml).
+    -->
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+  </ItemGroup>
 </Project>

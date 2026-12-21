@@ -133,6 +133,13 @@ public sealed partial class NewSessionViewModel : ViewModelBase, IPageLifecycle
     [RelayCommand]
     private Task RetryAsync() => LoadAsync();
 
+    /// <summary>
+    /// Вихід із порожнього стану. Без нього форма в релізній збірці була глухим кутом:
+    /// вона просила тренера і зал, але не казала, де їх додати (лекція 7).
+    /// </summary>
+    [RelayCommand]
+    private Task OpenStudioAsync() => _navigator.GoToAsync(Routes.Studio);
+
     [RelayCommand]
     private async Task SaveAsync()
     {

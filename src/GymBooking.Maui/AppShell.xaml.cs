@@ -1,5 +1,6 @@
 using GymBooking.Maui.Views.Members;
 using GymBooking.Maui.Views.Schedule;
+using GymBooking.Maui.Views.Studio;
 using GymBooking.Presentation.Services;
 
 namespace GymBooking.Maui;
@@ -18,5 +19,7 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(Routes.MemberDetails, typeof(MemberDetailsPage));
         Routing.RegisterRoute(Routes.RegisterMember, typeof(RegisterMemberPage));
         Routing.RegisterRoute(Routes.PurchaseMembership, typeof(PurchaseMembershipPage));
+        Routing.RegisterRoute(Routes.NewTrainer, typeof(NewTrainerPage));
+        Routing.RegisterRoute(Routes.NewHall, typeof(NewHallPage));
     }
 }

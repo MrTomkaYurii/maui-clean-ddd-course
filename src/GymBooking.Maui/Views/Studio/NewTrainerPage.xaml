@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Новий тренер: одне поле. Клавіша «Готово» на клавіатурі зберігає форму. -->
+<views:ViewModelPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                     xmlns:views="clr-namespace:GymBooking.Maui.Views"
+                     xmlns:controls="clr-namespace:GymBooking.Maui.Controls"
+                     xmlns:vm="clr-namespace:GymBooking.Presentation.ViewModels.Studio;assembly=GymBooking.Presentation"
+                     x:Class="GymBooking.Maui.Views.Studio.NewTrainerPage"
+                     x:DataType="vm:NewTrainerViewModel"
+                     Title="{Binding Title}">
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource Space4}">
+            <controls:FormField Label="Ім'я та прізвище" Error="{Binding NameError}">
+                <Entry Text="{Binding Name}" Placeholder="Ірина Мороз" MaxLength="80"
+                       Keyboard="Text" ReturnType="Done" ReturnCommand="{Binding SaveCommand}" />
+            </controls:FormField>
+
+            <Button Text="Додати тренера" Command="{Binding SaveCommand}" IsEnabled="{Binding IsNotBusy}" Margin="0,8,0,0" />
+        </VerticalStackLayout>
+    </ScrollView>
+</views:ViewModelPage>

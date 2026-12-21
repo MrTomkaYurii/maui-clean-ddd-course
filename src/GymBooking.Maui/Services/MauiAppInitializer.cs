@@ -6,10 +6,10 @@ namespace GymBooking.Maui.Services;
 
 /// <summary>
 /// Підготовка застосунку під час запуску: міграції й недоставлені події (лекція 5, розділ 2.6),
-/// потім демонстраційні дані, якщо база порожня. Викликає екран запуску, а не App.OnStart:
+/// потім демонстраційні дані, якщо база порожня і це навчальна збірка. Викликає екран запуску, а не App.OnStart:
 /// так людина бачить прогрес і може повторити спробу після помилки.
 /// </summary>
-internal sealed class MauiAppInitializer(IServiceScopeFactory scopes, DemoStudioSeeder seeder) : IAppInitializer
+internal sealed class MauiAppInitializer(IServiceScopeFactory scopes, DemoStudioSeeder seeder, StartupOptions options) : IAppInitializer
 {
     public async Task InitializeAsync(CancellationToken cancellationToken = default)
     {
@@ -19,8 +19,11 @@ internal sealed class MauiAppInitializer(IServiceScopeFactory scopes, DemoStudio
             await scope.ServiceProvider.GetRequiredService<DatabaseInitializer>().InitializeAsync(cancellationToken);
         }
 
-        // Навчальний застосунок відкривається з наповненим розкладом. У лекції 7 цей крок
-        // вимикається для релізної збірки, щоб справжня студія не отримала вигаданих клієнтів.
-        await seeder.SeedIfEmptyAsync(cancellationToken);
+        // Навчальна збірка відкривається з наповненим розкладом. Релізна починає з порожньої студії:
+        // справжня студія не повинна отримати вигаданих клієнтів (лекція 7, розділ 2.4).
+        if (options.SeedDemoData)
+        {
+            await seeder.SeedIfEmptyAsync(cancellationToken);
+        }
     }
 }

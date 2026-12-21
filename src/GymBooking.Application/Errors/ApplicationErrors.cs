@@ -15,6 +15,8 @@ public static class ApplicationErrors
 
     public static readonly Error HallNotFound = new("Scheduling.HallNotFound", "Зал не знайдено.");
 
+    public static readonly Error HallNameTaken = new("Scheduling.HallNameTaken", "Зал з такою назвою вже є.");
+
     public static readonly Error MemberNotFound = new("Membership.MemberNotFound", "Клієнта не знайдено.");
 
     public static readonly Error MembershipNotFound = new("Membership.MembershipNotFound", "Абонемент не знайдено.");

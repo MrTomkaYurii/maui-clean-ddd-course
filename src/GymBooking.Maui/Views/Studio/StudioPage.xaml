@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  Студія (лекція 7): тренери, зали і відомості про застосунок. Списки короткі (кілька тренерів
+  і залів), тому це BindableLayout у ScrollView, а не CollectionView: вся сторінка гортається разом.
+-->
+<views:ViewModelPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                     xmlns:views="clr-namespace:GymBooking.Maui.Views"
+                     xmlns:controls="clr-namespace:GymBooking.Maui.Controls"
+                     xmlns:vm="clr-namespace:GymBooking.Presentation.ViewModels.Studio;assembly=GymBooking.Presentation"
+                     x:Class="GymBooking.Maui.Views.Studio.StudioPage"
+                     x:DataType="vm:StudioViewModel"
+                     Title="Студія">
+    <Grid>
+        <ScrollView IsVisible="{Binding IsContent}">
+            <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource Space3}">
+                <Border Style="{StaticResource Banner.Warning}" IsVisible="{Binding HasSetupHint}">
+                    <Label Text="{Binding SetupHint}" Style="{StaticResource BannerText.Warning}" />
+                </Border>
+
+                <!-- Тренери -->
+                <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                    <Label Text="Тренери" Style="{StaticResource SectionHeader}" VerticalOptions="Center"
+                           SemanticProperties.HeadingLevel="Level2" />
+                    <Button Grid.Column="1" Style="{StaticResource TonalButton}" Text="Додати тренера"
+                            Command="{Binding AddTrainerCommand}" />
+                </Grid>
+                <Label Text="Тренерів ще немає." Style="{StaticResource Secondary}"
+                       IsVisible="{Binding HasTrainers, Converter={StaticResource Not}}" />
+                <VerticalStackLayout Spacing="{StaticResource Space2}" BindableLayout.ItemsSource="{Binding Trainers}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:TrainerRowViewModel">
+                            <Border Style="{StaticResource Card}" Padding="12">
+                                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+                                    <VerticalStackLayout Spacing="4" VerticalOptions="Center"
+                                                         SemanticProperties.Description="{Binding AccessibleDescription}">
+                                        <Label Text="{Binding Name}" FontAttributes="Bold" />
+                                        <Border Style="{StaticResource Pill.Success}" HorizontalOptions="Start"
+                                                IsVisible="{Binding IsActive}">
+                                            <Label Text="{Binding StatusText}" Style="{StaticResource PillText.Success}" />
+                                        </Border>
+                                        <Border Style="{StaticResource Pill.Neutral}" HorizontalOptions="Start"
+                                                IsVisible="{Binding IsActive, Converter={StaticResource Not}}">
+                                            <Label Text="{Binding StatusText}" Style="{StaticResource PillText.Neutral}" />
+                                        </Border>
+                                    </VerticalStackLayout>
+                                    <Button Grid.Column="1" Style="{StaticResource OutlineButton}" Text="Більше не працює"
+                                            VerticalOptions="Center" IsVisible="{Binding IsActive}"
+                                            Command="{Binding DeactivateTrainerCommand, Source={RelativeSource AncestorType={x:Type vm:StudioViewModel}}, x:DataType=vm:StudioViewModel}"
+                                            CommandParameter="{Binding .}"
+                                            SemanticProperties.Hint="Тренеру більше не можна буде призначати заняття" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <!-- Зали -->
+                <Grid ColumnDefinitions="*,Auto" Margin="0,16,0,0">
+                    <Label Text="Зали" Style="{StaticResource SectionHeader}" VerticalOptions="Center"
+                           SemanticProperties.HeadingLevel="Level2" />
+                    <Button Grid.Column="1" Style="{StaticResource TonalButton}" Text="Додати зал"
+                            Command="{Binding AddHallCommand}" />
+                </Grid>
+                <Label Text="Залів ще немає." Style="{StaticResource Secondary}"
+                       IsVisible="{Binding HasHalls, Converter={StaticResource Not}}" />
+                <VerticalStackLayout Spacing="{StaticResource Space2}" BindableLayout.ItemsSource="{Binding Halls}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:HallRowViewModel">
+                            <Border Style="{StaticResource Card}" Padding="12"
+                                    SemanticProperties.Description="{Binding AccessibleDescription}">
+                                <VerticalStackLayout Spacing="2">
+                                    <Label Text="{Binding Name}" FontAttributes="Bold" />
+                                    <Label Text="{Binding CapacityText}" Style="{StaticResource Secondary}" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <!-- Про застосунок -->
+                <Label Text="Про застосунок" Style="{StaticResource SectionHeader}" Margin="0,16,0,0"
+                       SemanticProperties.HeadingLevel="Level2" />
+                <Border Style="{StaticResource Card}" Padding="12">
+                    <VerticalStackLayout Spacing="{StaticResource Space2}">
+                        <Label Text="{Binding VersionText}" FontAttributes="Bold" />
+                        <Label Style="{StaticResource Secondary}"
+                               Text="Якщо застосунок повідомив про технічну помилку, надішліть журнал розробникові. Журнал містить лише технічні записи про збої, зберігається на цьому пристрої 7 днів і нікуди не надсилається без вашої дії." />
+                        <Button Style="{StaticResource OutlineButton}" Text="Поділитися журналом помилок"
+                                Command="{Binding ShareLogCommand}" HorizontalOptions="Start" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <controls:StatePanel State="{Binding State}"
+                             ErrorText="{Binding ErrorMessage}"
+                             LoadingText="Завантажуємо тренерів і зали…"
+                             RetryCommand="{Binding RetryCommand}" />
+    </Grid>
+</views:ViewModelPage>

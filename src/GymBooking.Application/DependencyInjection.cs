@@ -15,8 +15,10 @@ using GymBooking.Application.Scheduling.AddTrainer;
 using GymBooking.Application.Scheduling.BookSession;
 using GymBooking.Application.Scheduling.CancelBooking;
 using GymBooking.Application.Scheduling.CancelSession;
+using GymBooking.Application.Scheduling.DeactivateTrainer;
 using GymBooking.Application.Scheduling.GetSchedule;
 using GymBooking.Application.Scheduling.GetSessionDetails;
+using GymBooking.Application.Scheduling.GetStudio;
 using GymBooking.Application.Scheduling.GetStudioResources;
 using GymBooking.Application.Scheduling.LeaveWaitlist;
 using GymBooking.Application.Scheduling.MarkAttendance;
@@ -49,6 +51,8 @@ public static class DependencyInjection
         // Розклад: команди.
         services.AddCommandHandler<AddTrainer, TrainerId, AddTrainerHandler>();
         services.AddCommandHandler<AddHall, HallId, AddHallHandler>();
+        services.AddCommandHandler<DeactivateTrainer, DeactivateTrainerHandler>()
+            .AddValidator<DeactivateTrainer, DeactivateTrainerValidator>();
         services.AddCommandHandler<ScheduleSession, ClassSessionId, ScheduleSessionHandler>()
             .AddValidator<ScheduleSession, ScheduleSessionValidator>();
         services.AddCommandHandler<BookSession, BookingOutcome, BookSessionHandler>()
@@ -70,6 +74,7 @@ public static class DependencyInjection
         services.AddQueryHandler<GetSessionDetails, SessionDetailsDto, GetSessionDetailsHandler>()
             .AddValidator<GetSessionDetails, GetSessionDetailsValidator>();
         services.AddQueryHandler<GetStudioResources, StudioResourcesDto, GetStudioResourcesHandler>();
+        services.AddQueryHandler<GetStudio, StudioDto, GetStudioHandler>();
 
         // Абонементи.
         services.AddCommandHandler<RegisterMember, MemberId, RegisterMemberHandler>();

@@ -95,3 +95,30 @@ public sealed class Ui
 
     public TimeProvider Clock { get; init; } = new StudioClock(StudioClock.Monday9);
 }
+
+public sealed class FakeAppVersion : IAppVersion
+{
+    public string DisplayVersion { get; init; } = "1.0";
+
+    public string Build { get; init; } = "1";
+}
+
+public sealed class FakeDiagnostics : IDiagnostics
+{
+    public bool HasLog { get; set; } = true;
+
+    public Exception? Failure { get; set; }
+
+    public int Shared { get; private set; }
+
+    public Task<bool> ShareLogAsync()
+    {
+        if (Failure is not null)
+        {
+            return Task.FromException<bool>(Failure);
+        }
+
+        Shared++;
+        return Task.FromResult(HasLog);
+    }
+}

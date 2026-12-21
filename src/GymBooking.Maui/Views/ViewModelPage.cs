@@ -1,6 +1,8 @@
 using System.Collections.ObjectModel;
+using GymBooking.Maui.Services;
 using GymBooking.Presentation.Services;
 using GymBooking.Presentation.ViewModels;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 namespace GymBooking.Maui.Views;
@@ -15,13 +17,7 @@ namespace GymBooking.Maui.Views;
 /// </summary>
 public abstract class ViewModelPage : ContentPage, IQueryAttributable
 {
-    private readonly ILogger? _logger;
-
-    protected ViewModelPage(object viewModel, ILogger? logger = null)
-    {
-        BindingContext = viewModel;
-        _logger = logger;
-    }
+    protected ViewModelPage(object viewModel) => BindingContext = viewModel;
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
@@ -49,7 +45,13 @@ public abstract class ViewModelPage : ContentPage, IQueryAttributable
         }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "Помилка під час появи сторінки {Page}", GetType().Name);
+            // До лекції 7 тут стояв журнал, який передавала сторінка-нащадок. Жодна сторінка його
+            // не передавала, тож рядок нічого не писав. Тепер журнал береться з контейнера застосунку.
+            var logger = IPlatformApplication.Current?.Services.GetService<ILoggerFactory>()?.CreateLogger<ViewModelPage>();
+            if (logger is not null)
+            {
+                AppLog.PageAppearingFailed(logger, ex, GetType().Name);
+            }
         }
     }
 }

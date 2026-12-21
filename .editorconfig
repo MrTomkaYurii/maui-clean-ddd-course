@@ -25,3 +25,7 @@ dotnet_naming_style.underscore_camel.capitalization = camel_case
 dotnet_naming_style.underscore_camel.required_prefix = _
 # Назви тестів пишемо через підкреслення: Domain_does_not_depend_on_other_layers
 dotnet_diagnostic.CA1707.severity = none
+
+# Міграції генерує dotnet ef, тож правила стилю до них не застосовуємо (лекція 7, розділ 2.2).
+[src/GymBooking.Infrastructure/Persistence/Migrations/*.cs]
+generated_code = true

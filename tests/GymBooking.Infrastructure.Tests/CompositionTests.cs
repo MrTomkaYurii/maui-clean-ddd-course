@@ -8,6 +8,7 @@ using GymBooking.Presentation.Services;
 using GymBooking.Presentation.ViewModels.Members;
 using GymBooking.Presentation.ViewModels.Schedule;
 using GymBooking.Presentation.ViewModels.Startup;
+using GymBooking.Presentation.ViewModels.Studio;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace GymBooking.Infrastructure.Tests;
@@ -31,6 +32,9 @@ public sealed class CompositionTests
         typeof(MemberDetailsViewModel),
         typeof(RegisterMemberViewModel),
         typeof(PurchaseMembershipViewModel),
+        typeof(StudioViewModel),
+        typeof(NewTrainerViewModel),
+        typeof(NewHallViewModel),
     ];
 
     [Theory]
@@ -60,11 +64,19 @@ public sealed class CompositionTests
         services.AddSingleton<IDialogService, NullUi>();
         services.AddSingleton<IErrorReporter, NullUi>();
         services.AddSingleton<IAppInitializer, NullUi>();
+        services.AddSingleton<IAppVersion, NullUi>();
+        services.AddSingleton<IDiagnostics, NullUi>();
         return services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
     }
 
-    private sealed class NullUi : INavigator, IDialogService, IErrorReporter, IAppInitializer
+    private sealed class NullUi : INavigator, IDialogService, IErrorReporter, IAppInitializer, IAppVersion, IDiagnostics
     {
+        public string DisplayVersion => "1.0";
+
+        public string Build => "1";
+
+        public Task<bool> ShareLogAsync() => Task.FromResult(false);
+
         public Task GoToAsync(string route, IReadOnlyDictionary<string, object>? parameters = null) => Task.CompletedTask;
 
         public Task GoBackAsync() => Task.CompletedTask;
