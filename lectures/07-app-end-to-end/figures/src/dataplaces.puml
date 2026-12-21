@@ -1,0 +1,28 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam nodesep 45
+skinparam ranksep 55
+skinparam node {
+ BorderColor #1F2937
+ BackgroundColor white
+}
+skinparam artifact {
+ BorderColor #1F2937
+ BackgroundColor white
+}
+actor "Адміністраторка" as A
+actor "Інший\nзастосунок" as O
+node "Планшет рецепції" as T {
+ node "Закрита тека застосунку" as F #F9FAFB {
+  artifact "gymbooking.db3\nімена, телефони" as DB #DCE6F2
+  artifact "logs\nбез персональних даних" as L
+ }
+}
+node "Хмара Google\n(обліковий запис планшета)" as C #line.dashed
+node "Пошта розробника" as M
+A --> DB : <U+00A0>через екрани,\n<U+00A0>після розблокування
+O .[hidden].> T
+O ..> F : <U+00A0>система\n<U+00A0>не дозволяє
+DB ..> C : <U+00A0>резервна копія:\n<U+00A0>вимкнено
+L --> M : <U+00A0>лише «Поділитися»
+@enduml

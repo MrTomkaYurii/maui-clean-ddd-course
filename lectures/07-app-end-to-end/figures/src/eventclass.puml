@@ -1,0 +1,20 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam nodesep 90
+class "AttendanceMarked" as A <<подія, 1.0>> {
+ SessionId
+ BookingId
+ MemberId
+ SessionDate : DateOnly
+ MarkedAt : DateTimeOffset
+}
+class "AttendanceMarked" as B <<подія, 1.1>> $focus {
+ SessionId
+ BookingId
+ MemberId
+ SessionDate : DateOnly
+ MarkedAt : DateTimeOffset
+ **+ StartTime : TimeOnly? = null**
+}
+A -right-> B : додано,\nнічого не змінено
+@enduml

@@ -1,0 +1,31 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam ActivityBorderColor #1F2937
+skinparam ActivityBackgroundColor white
+skinparam ActivityDiamondBackgroundColor white
+skinparam ActivityDiamondBorderColor #1F2937
+start
+:планшет отримав пакет;
+if (підпис відповідає вмісту?) then (так)
+ if (застосунок із таким\nApplicationId уже встановлено?) then (так)
+  if (ключ той самий?) then (так)
+   if (versionCode не менший?) then (так)
+    :оновити, дані лишити; <<#DCE6F2>>
+    stop
+   else (ні)
+    :відмовити: стара версія;
+    end
+   endif
+  else (ні)
+   :відмовити: інший автор;
+   end
+  endif
+ else (ні)
+  :встановити як новий;
+  stop
+ endif
+else (ні)
+ :відмовити: пакет змінено;
+ end
+endif
+@enduml

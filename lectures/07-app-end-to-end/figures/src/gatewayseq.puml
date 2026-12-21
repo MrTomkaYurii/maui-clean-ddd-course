@@ -1,0 +1,24 @@
+@startuml
+!include ../../../diagrams/theme.puml
+hide footbox
+box "Розклад і запис" #F9FAFB
+participant "BookSession\nHandler" as H
+end box
+box "антикорупційний шар" #DCE6F2
+participant "Membership\nGateway" as G
+end box
+box "Абонементи" #F9FAFB
+participant "CheckVisit\nAllowanceHandler" as C
+participant "Membership" as M
+participant "MembershipPlan" as P
+end box
+H -> G : IMembershipGateway:\nCheckEligibilityAsync\n(клієнт, 2 лютого, **12:00**)
+G -> C : CheckVisitAllowance\n(клієнт, 2 лютого,\n**12:00**)
+C -> M : CanAttendAt\n(2 лютого, 12:00)
+M -> P : AllowsStart\nAt(12:00)
+P --> M : ні
+M --> C : ні
+C --> G : OutsidePlanHours
+G --> H : Denied(OutsidePlanHours)
+H -> H : відмова\nBR-15
+@enduml

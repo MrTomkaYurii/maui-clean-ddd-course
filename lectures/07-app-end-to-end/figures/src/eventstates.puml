@@ -1,0 +1,16 @@
+@startuml
+!include ../../../diagrams/theme.puml
+hide empty description
+state "чекає доставки" as W : ProcessedAt порожнє
+state "доставлено" as D : Error порожнє
+state "відмова правила" as B : ProcessedAt і Error заповнено
+state "спроби вичерпано" as X : Attempts = 5
+[*] --> W : збережено разом\nзі зміною агрегата
+W --> D : обробник успішний
+W --> W : виняток,\nспроб менше п'яти
+W --> B : бізнес-помилка
+W --> X : п'ятий виняток
+D --> [*]
+B --> [*] : вирішує людина
+X --> [*] : вирішує розробник
+@enduml

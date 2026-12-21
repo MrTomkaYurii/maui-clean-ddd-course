@@ -1,0 +1,30 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam nodesep 50
+skinparam ranksep 55
+skinparam node {
+ BorderColor #1F2937
+ BackgroundColor white
+}
+skinparam artifact {
+ BorderColor #1F2937
+ BackgroundColor white
+}
+node "Планшет 1" as T1 {
+ artifact "Presentation, Maui" as U1
+ database "копія для\nперегляду" as D1
+}
+node "Планшет 2" as T2 {
+ artifact "Presentation, Maui" as U2
+ database "копія для\nперегляду" as D2
+}
+node "Сервер" as S #line.dashed {
+ artifact "Application, Domain\nті самі сценарії й правила" as A #DCE6F2
+ database "спільна база" as D
+}
+U1 --> A : запис
+U2 --> A : запис
+A --> D
+A ..> D1 : зміни
+A ..> D2 : зміни
+@enduml

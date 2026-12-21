@@ -1,0 +1,27 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam ActivityBorderColor #1F2937
+skinparam ActivityBackgroundColor white
+skinparam ActivityDiamondBackgroundColor white
+skinparam ActivityDiamondBorderColor #1F2937
+start
+:дію не виконано;
+switch (що сталося?)
+case (<U+00A0><U+00A0>відмова\n<U+00A0><U+00A0>правила)
+ :ViewModel показує\nтекст біля поля\nабо в діалозі;
+ :у журнал нічого;
+case (<U+00A0><U+00A0>конфлікт\n<U+00A0><U+00A0>версій)
+ :діалог «Дані щойно\nзмінилися»;
+ :перечитати екран;
+case (\n\n<U+00A0><U+00A0><U+00A0><U+00A0>виняток\n<U+00A0><U+00A0><U+00A0><U+00A0>у команді)
+ :діалог або стан\nпомилки з повтором;
+ :журнал: 1000; <<#DCE6F2>>
+case (<U+00A0><U+00A0>виняток поза\n<U+00A0><U+00A0>ViewModel)
+ :ViewModelPage або\nобробник процесу;
+ :журнал: 1001–1003; <<#DCE6F2>>
+case (<U+00A0><U+00A0>відмова\n<U+00A0><U+00A0>обробника події)
+ :візит уже відмічено,\nекран нічого не показує;
+ :журнал: 5003,\nсписок невдалих подій; <<#DCE6F2>>
+endswitch
+stop
+@enduml

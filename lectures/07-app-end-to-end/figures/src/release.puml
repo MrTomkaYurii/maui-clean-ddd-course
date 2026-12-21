@@ -1,0 +1,24 @@
+@startuml
+!include ../../../diagrams/theme.puml
+hide footbox
+actor "Розробник" as D
+participant "Конвеєр" as C
+participant "Google Play" as G $focus
+participant "Планшет\nрецепції" as T
+actor "Адміністраторка" as A
+D -> C : новий запуск
+activate C
+C -> C : тести, збирання, підпис
+C --> D : AAB, збірка 33
+deactivate C
+D -> G : завантажити AAB, примітки до випуску
+activate G
+G -> G : перевірити ключ завантаження,\nversionCode, цільовий рівень API
+G -> G : підписати ключем застосунку
+G --> D : доступно тестувальникам
+deactivate G
+T -> G : чи є оновлення?
+G --> T : APK для цього пристрою
+A -> T : відкрити застосунок
+T --> A : екран запуску, міграції, розклад
+@enduml

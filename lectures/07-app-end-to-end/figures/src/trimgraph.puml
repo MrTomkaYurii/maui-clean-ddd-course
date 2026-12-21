@@ -1,0 +1,21 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam rectangle {
+ BorderColor #1F2937
+ BackgroundColor white
+}
+skinparam nodesep 45
+skinparam ranksep 40
+rectangle "Main" as M
+rectangle "Type.GetType(name)" as G
+rectangle "Console" as C
+rectangle "string" as N
+rectangle "**WelcomeReport**\n<size:11>реалізує IReport</size>" as W #E5E7EB;line.dashed
+rectangle "IReport" as I
+M --> G : <U+00A0>викликає
+M --> C : <U+00A0>викликає
+M --> I : <U+00A0>приводить до типу
+G --> N : <U+00A0>бере рядок
+G .. W : <U+00A0>зв'язок з'явиться\n<U+00A0>лише під час роботи
+note bottom of W : у пакет не потрапить
+@enduml

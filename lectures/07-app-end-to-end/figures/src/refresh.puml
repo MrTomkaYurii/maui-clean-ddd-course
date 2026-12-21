@@ -1,0 +1,21 @@
+@startuml
+!include ../../../diagrams/theme.puml
+hide footbox
+participant "Картка заняття" as C
+database "SQLite" as D
+participant "Розклад" as S
+participant "Messenger" as M #F3F4F6
+group а) перечитати під час появи: так у GymBooking
+C -> D : зберегти запис
+C -> S : людина повертається
+S -> D : GetSchedule
+D --> S : свіжі дані
+end
+group б) повідомити: знадобиться з синхронізацією
+C -> D : зберегти зміну з сервера
+C -> M : ScheduleChanged(день)
+M -> S : повідомлення
+S -> D : GetSchedule
+D --> S : свіжі дані
+end
+@enduml

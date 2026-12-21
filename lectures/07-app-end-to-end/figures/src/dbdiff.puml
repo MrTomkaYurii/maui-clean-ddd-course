@@ -1,0 +1,31 @@
+@startuml
+!include ../../../diagrams/theme.puml
+hide stereotype
+skinparam nodesep 70
+entity "Members" as M {
+ * Id : TEXT <<PK>>
+ --
+ * Name : TEXT
+ * Phone : TEXT
+ * RegisteredAt : INTEGER
+ * Version : INTEGER
+ <back:#DCE6F2>* SearchKey : TEXT (порожній рядок)</back>
+ <back:#DCE6F2>* SortKey : TEXT (порожній рядок)</back>
+}
+entity "Memberships" as S {
+ * Id : TEXT <<PK>>
+ --
+ * MemberId : TEXT <<FK>>
+ * PlanName : TEXT
+   PlanVisits : INTEGER
+ * PlanDurationDays : INTEGER
+ <back:#DCE6F2>  PlanStartsBefore : TEXT (NULL)</back>
+ * ValidFrom, ValidTo : TEXT
+   FrozenFrom, FrozenTo : TEXT
+   RemainingVisits : INTEGER
+ * IsExpired : INTEGER
+ * ConsumedBookings : TEXT
+ * Version : INTEGER
+}
+M ||-right-o{ S
+@enduml

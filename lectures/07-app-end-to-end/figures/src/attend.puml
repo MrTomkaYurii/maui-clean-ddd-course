@@ -1,0 +1,29 @@
+@startuml
+!include ../../../diagrams/theme.puml
+hide footbox
+actor "Адміністраторка" as U
+box "Розклад і запис" #F9FAFB
+participant "MarkAttendance\nHandler" as H
+participant "ClassSession" as S
+end box
+database "SQLite,\noutbox" as D
+box "Абонементи" #F9FAFB
+participant "ConsumeVisit\nPolicy" as P
+participant "Membership" as M
+end box
+U -> H : «Візит»
+H -> S : MarkAttendance
+S --> H : подія AttendanceMarked
+group транзакція 1
+H -> D : «відвідано» + outbox
+end
+... тут планшет може вимкнутися: подія вже в базі ...
+D -> P : AttendanceMarked
+note right #DCE6F2 : 1.1: + StartTime
+P -> M : ConsumeVisit
+M --> P : списано або\n«вже списано»
+group транзакція 2
+P -> D : залишок,\nключ запису
+end
+P -> D : позначити\nдоставленою
+@enduml

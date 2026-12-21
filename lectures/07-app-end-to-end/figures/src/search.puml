@@ -1,0 +1,24 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam ActivityBorderColor #1F2937
+skinparam ActivityBackgroundColor white
+skinparam ActivityDiamondBackgroundColor white
+skinparam ActivityDiamondBorderColor #1F2937
+start
+:людина надрукувала літеру;
+:номер пошуку + 1, запам'ятати свій;
+:чекати 300 мс;
+if (номер ще мій?) then (так)
+ :запит до бази з поточним текстом;
+ if (текст не змінився,\nпоки база відповідала?) then (так)
+  :показати список;
+  stop
+ else (ні)
+  :викинути відповідь;
+  end
+ endif
+else (ні)
+ :завершитися без запиту;
+ end
+endif
+@enduml

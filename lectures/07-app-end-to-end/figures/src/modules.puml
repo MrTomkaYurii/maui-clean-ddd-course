@@ -1,0 +1,32 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam nodesep 40
+skinparam ranksep 45
+package "Один застосунок" {
+ package "Розклад і запис" as P1 {
+  component "Domain" as a1
+  component "Application" as a2
+  component "Infrastructure" as a3
+ }
+ package "Абонементи" as P2 {
+  component "Domain" as b1
+  component "Application" as b2
+  component "Infrastructure" as b3
+ }
+ package "Оплати" as P3 #line.dashed {
+  component "Domain" as c1
+  component "Application" as c2
+  component "Infrastructure" as c3
+ }
+}
+a2 ..> a1
+a3 ..> a2
+b2 ..> b1
+b3 ..> b2
+c2 ..> c1
+c3 ..> c2
+P1 -[hidden]right- P2
+P2 -[hidden]right- P3
+a2 -[#1F2937]left-> b2 : <U+00A0>події<U+00A0>
+b2 -left-> c2 : <U+00A0>події<U+00A0>
+@enduml

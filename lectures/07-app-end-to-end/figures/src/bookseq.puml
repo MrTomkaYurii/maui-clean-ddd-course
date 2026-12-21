@@ -1,0 +1,43 @@
+@startuml
+!include ../../../diagrams/theme.puml
+hide footbox
+skinparam sequenceMessageAlign left
+actor "Адміні-\nстраторка" as U
+box "Maui" #F9FAFB
+participant "MemberPicker\nPage" as P
+end box
+box "Presentation" #F9FAFB
+participant "MemberPicker\nViewModel" as V
+end box
+box "Application" #F9FAFB
+participant "BookSession\nHandler" as H
+end box
+box "Domain" #F9FAFB
+participant "ClassSession" as S
+end box
+box "Infrastructure" #F9FAFB
+participant "Membership\nGateway" as G
+participant "EfUnitOfWork" as W
+database "SQLite" as D
+end box
+U -> P : торк-\nнутися
+P -> V : PickCommand
+activate V
+V -> H : BookSession\n(заняття, клієнт)
+activate H
+H -> D : три SELECT: заняття, записи, черга
+H -> G : CheckEligibility\nAsync(клієнт, дата)
+note over G #DCE6F2 : 1.1:\n+ година
+G -> D : два SELECT:\nклієнт, абонементи
+G --> H : можна
+H -> S : Book(клієнт, зараз)
+S --> H : Booked або\nWaitlisted
+H -> W : SaveChangesAsync
+W -> D : транзакція:\nзапис, версія,\noutbox
+W -> W : доставити\nподію
+H --> V : результат
+deactivate H
+V --> U : «Записано»
+V -> P : назад
+deactivate V
+@enduml

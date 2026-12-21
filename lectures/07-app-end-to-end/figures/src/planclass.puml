@@ -1,0 +1,26 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam nodesep 90
+class "MembershipPlan" as A <<value object>> {
+ Name : string
+ Visits : int?
+ DurationDays : int
+ IsUnlimited : bool
+ ..
+ <u>Limited(name, visits, days)</u>
+ <u>Unlimited(name, days)</u>
+}
+class "MembershipPlan" as B <<value object>> $focus {
+ Name : string
+ Visits : int?
+ DurationDays : int
+ **+ StartsBefore : TimeOnly?**
+ IsUnlimited : bool
+ ..
+ <u>Limited(name, visits, days)</u>
+ <u>Unlimited(name, days)</u>
+ **+ OnlyStartingBefore(time)**
+ **+ AllowsStartAt(start) : bool**
+}
+A -right-> B : версія 1.1
+@enduml

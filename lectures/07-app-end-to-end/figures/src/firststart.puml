@@ -1,0 +1,24 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam ActivityBorderColor #1F2937
+skinparam ActivityBackgroundColor white
+skinparam ActivityDiamondBackgroundColor white
+skinparam ActivityDiamondBorderColor #1F2937
+start
+:екран запуску версії 1.1;
+if (є незастосовані міграції?) then (так)
+ :AddMemberSearchKeys:\nдва стовпці, порожні рядки;
+ :AddMorningPlan:\nодин стовпець, NULL;
+else (ні)
+endif
+if (є клієнти з порожнім ключем?) then (так)
+ :обчислити ключі в C#\nі зберегти; <<#DCE6F2>>
+else (ні)
+endif
+if (є недоставлені події?) then (так)
+ :доставити: зокрема події,\nзаписані версією 1.0;
+else (ні)
+endif
+:відкрити розклад;
+stop
+@enduml
