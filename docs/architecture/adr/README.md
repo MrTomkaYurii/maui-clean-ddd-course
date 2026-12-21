@@ -11,6 +11,8 @@
 | [0002](0002-dotnet-11.md) | Цільова платформа .NET 11 і .NET MAUI 11 | прийнято |
 | [0003](0003-no-commercial-libraries.md) | Без MediatR, AutoMapper і FluentAssertions | прийнято |
 | [0004](0004-xunit-v3-mtp.md) | xUnit v3 на Microsoft.Testing.Platform | прийнято |
+| [0005](0005-contexts-as-namespaces.md) | Обмежені контексти як простори імен усередині шарів | прийнято |
+| [0006](0006-membership-acl.md) | Шар захисту між розкладом і абонементами | прийнято |
 
 ## Шаблон
 
