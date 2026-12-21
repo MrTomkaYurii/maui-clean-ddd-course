@@ -54,6 +54,7 @@ public sealed class ScheduleViewModelTests
         vm.State.ShouldBe(PageState.Content);
         var card = vm.Sessions.ShouldHaveSingleItem();
         card.TimeRange.ShouldBe("18:00–19:00");
+        card.EndTime.ShouldBe("до 19:00");
         card.Badge.ShouldBe(SessionBadge.Open);
         card.BadgeText.ShouldBe("Вільно: 7 місць");
         card.FillRatio.ShouldBe(0.3, tolerance: 0.001);

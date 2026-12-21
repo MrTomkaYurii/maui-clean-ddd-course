@@ -27,6 +27,7 @@ public sealed class SessionCardViewModel
         Title = dto.Title;
         TimeRange = time.TimeRange(dto.Start, dto.End);
         StartTime = time.ToStudio(dto.Start).ToString("HH:mm", StudioFormat.Culture);
+        EndTime = "до " + time.ToStudio(dto.End).ToString("HH:mm", StudioFormat.Culture);
         Details = $"{dto.TrainerName} · {dto.HallName}";
         Occupancy = $"{dto.Occupied} з {dto.Capacity}";
         FillRatio = dto.Capacity == 0 ? 0 : Math.Clamp((double)dto.Occupied / dto.Capacity, 0, 1);
@@ -50,6 +51,11 @@ public sealed class SessionCardViewModel
     public string TimeRange { get; }
 
     public string StartTime { get; }
+
+
+    /// <summary>«до 19:00»: вміщується у вузьку колонку часу картки, де «18:00–19:00» переносилося б.</summary>
+
+    public string EndTime { get; }
 
     /// <summary>«Олена Коваль · Зал 1».</summary>
     public string Details { get; }

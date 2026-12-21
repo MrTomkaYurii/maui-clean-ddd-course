@@ -119,7 +119,7 @@
                                         <ProgressBar Progress="{Binding FillRatio}" VerticalOptions="Center" />
                                         <Label Grid.Column="1" Text="{Binding Occupancy}" Style="{StaticResource Caption}" />
                                     </Grid>
-                                    <Label Grid.Row="2" Text="{Binding TimeRange}" Style="{StaticResource Caption}" />
+                                    <Label Grid.Row="2" Text="{Binding EndTime}" Style="{StaticResource Caption}" />
                                 </Grid>
                             </Border>
                         </DataTemplate>
