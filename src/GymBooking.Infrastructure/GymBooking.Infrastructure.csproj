@@ -12,5 +12,11 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+    <!-- Інструменти міграцій потрібні лише під час розробки і не потрапляють у застосунок. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Тести інфраструктури бачать внутрішні класи (репозиторії, одиницю роботи), як і контейнер. -->
+    <InternalsVisibleTo Include="GymBooking.Infrastructure.Tests" />
   </ItemGroup>
 </Project>

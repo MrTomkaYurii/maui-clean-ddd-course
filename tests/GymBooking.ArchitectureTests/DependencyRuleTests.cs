@@ -69,6 +69,23 @@ public sealed class DependencyRuleTests
         AssertSuccess(result);
     }
 
+    /// <summary>
+    /// Адаптери EF Core (репозиторії, одиниця роботи, моделі читання) закриті модифікатором internal.
+    /// Решта рішення бачить лише порти, тож обійти репозиторій чи одиницю роботи неможливо навіть випадково.
+    /// </summary>
+    [Fact]
+    public void Persistence_adapters_are_hidden_behind_ports()
+    {
+        var result = Types.InAssembly(InfrastructureAssembly.Reference)
+            .That().ResideInNamespace("GymBooking.Infrastructure.Persistence.Repositories")
+            .Or().ResideInNamespace("GymBooking.Infrastructure.Persistence.Queries")
+            .Or().HaveName("EfUnitOfWork")
+            .ShouldNot().BePublic()
+            .GetResult();
+
+        AssertSuccess(result);
+    }
+
     private static void AssertSuccess(NetArchTest.Rules.TestResult result)
     {
         var offenders = result.FailingTypeNames ?? [];

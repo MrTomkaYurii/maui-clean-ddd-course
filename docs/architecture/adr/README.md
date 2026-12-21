@@ -13,6 +13,7 @@
 | [0004](0004-xunit-v3-mtp.md) | xUnit v3 на Microsoft.Testing.Platform | прийнято |
 | [0005](0005-contexts-as-namespaces.md) | Обмежені контексти як простори імен усередині шарів | прийнято |
 | [0006](0006-membership-acl.md) | Шар захисту між розкладом і абонементами | прийнято |
+| [0007](0007-persistence-ef-core-sqlite-outbox.md) | Збереження агрегатів: EF Core, одна локальна база SQLite і outbox | прийнято |
 
 ## Шаблон
 

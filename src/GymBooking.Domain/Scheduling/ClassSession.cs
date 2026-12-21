@@ -31,6 +31,17 @@ public sealed class ClassSession : AggregateRoot<ClassSessionId>
         Capacity = capacity;
     }
 
+    /// <summary>
+    /// Конструктор для EF Core. Він лише відновлює (reconstitution) заняття, яке колись створила фабрика
+    /// <see cref="Schedule"/>, тому інваріанти тут не перевіряються (лекція 3, розділ 2.7; лекція 5, розділ 1.4).
+    /// Закритий модифікатор не дає викликати його ні з якого іншого коду.
+    /// </summary>
+#pragma warning disable CS8618 // Властивості заповнить EF Core одразу після створення об'єкта.
+    private ClassSession() : base(default)
+    {
+    }
+#pragma warning restore CS8618
+
     public SessionTitle Title { get; private set; }
 
     public TrainerId TrainerId { get; private set; }
@@ -93,11 +104,20 @@ public sealed class ClassSession : AggregateRoot<ClassSessionId>
     }
 
     /// <summary>Фаза заняття на момент <paramref name="now"/>.</summary>
-    public SessionPhase PhaseAt(DateTimeOffset now) =>
-        IsCancelled ? SessionPhase.Cancelled
-        : now < Slot.Start ? SessionPhase.Scheduled
-        : now < Slot.End ? SessionPhase.InProgress
-        : SessionPhase.Completed;
+    public SessionPhase PhaseAt(DateTimeOffset now) => PhaseOf(IsCancelled, Slot, now);
+
+    /// <summary>
+    /// Те саме правило без екземпляра агрегата. Ним користуються моделі читання, які отримують
+    /// з бази лише кілька колонок заняття (лекція 5, розділ 2.5): правило лишається в домені в одному місці.
+    /// </summary>
+    public static SessionPhase PhaseOf(bool isCancelled, TimeSlot slot, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(slot);
+        return isCancelled ? SessionPhase.Cancelled
+            : now < slot.Start ? SessionPhase.Scheduled
+            : now < slot.End ? SessionPhase.InProgress
+            : SessionPhase.Completed;
+    }
 
     /// <summary>
     /// Записати клієнта. Якщо є місце — запис (I1), якщо ні — лист очікування.

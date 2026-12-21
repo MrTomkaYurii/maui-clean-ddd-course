@@ -29,6 +29,13 @@ public sealed class Membership : AggregateRoot<MembershipId>
         RemainingVisits = plan.Visits;
     }
 
+    /// <summary>Конструктор для EF Core: відновлення абонемента з бази, без перевірок (лекція 5, розділ 1.4).</summary>
+#pragma warning disable CS8618 // Властивості заповнить EF Core одразу після створення об'єкта.
+    private Membership() : base(default)
+    {
+    }
+#pragma warning restore CS8618
+
     public MemberId MemberId { get; }
 
     public MembershipPlan Plan { get; }

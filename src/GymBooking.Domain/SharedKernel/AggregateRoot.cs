@@ -5,7 +5,7 @@ namespace GymBooking.Domain.SharedKernel;
 /// Корінь накопичує доменні події, а шар Application забирає їх після збереження
 /// і передає диспетчеру (лекція 5).
 /// </summary>
-public abstract class AggregateRoot<TId> : Entity<TId>
+public abstract class AggregateRoot<TId> : Entity<TId>, IHasDomainEvents
     where TId : struct, IEquatable<TId>
 {
     private readonly List<IDomainEvent> _domainEvents = [];

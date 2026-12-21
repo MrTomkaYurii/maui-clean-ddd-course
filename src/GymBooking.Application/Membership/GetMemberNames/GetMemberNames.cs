@@ -15,9 +15,13 @@ public sealed class GetMemberNamesHandler(IMemberRepository members)
         GetMemberNames query, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(query);
-        var wanted = query.MemberIds.ToHashSet();
-        IReadOnlyDictionary<MemberId, string> names = (await members.ListAsync(cancellationToken))
-            .Where(m => wanted.Contains(m.Id))
+        if (query.MemberIds.Count == 0)
+        {
+            return Result.Success<IReadOnlyDictionary<MemberId, string>>(new Dictionary<MemberId, string>());
+        }
+
+        // Відбір за переліком виконує сховище (лекція 5): обробник не завантажує всіх клієнтів студії.
+        IReadOnlyDictionary<MemberId, string> names = (await members.ListByIdsAsync(query.MemberIds, cancellationToken))
             .ToDictionary(m => m.Id, m => m.Name.Value);
         return Result.Success(names);
     }

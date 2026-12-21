@@ -6,8 +6,12 @@ using GymBooking.Domain.SharedKernel;
 
 namespace GymBooking.Application.Scheduling.GetSchedule;
 
-/// <summary>Розклад за період включно з обома кінцями.</summary>
-public sealed record GetSchedule(DateOnly From, DateOnly To) : IQuery<IReadOnlyList<SessionSummaryDto>>;
+/// <summary>
+/// Розклад за період включно з обома кінцями. Прапорець <paramref name="OnlyOpenForBooking"/> залишає
+/// лише заняття, на які ще можна записатися (специфікація <see cref="SessionOpenForBooking"/>, лекція 5).
+/// </summary>
+public sealed record GetSchedule(DateOnly From, DateOnly To, bool OnlyOpenForBooking = false)
+    : IQuery<IReadOnlyList<SessionSummaryDto>>;
 
 /// <summary>Стан заняття для екрана. Власний тип замість доменного SessionPhase: DTO не тягне домен у UI.</summary>
 public enum SessionStatus
@@ -51,7 +55,8 @@ public sealed class GetScheduleValidator : IValidator<GetSchedule>
 
 /// <summary>
 /// Обробник запиту читає агрегати через репозиторії і вручну перетворює їх на DTO.
-/// Це найпростіший варіант; у лекції 5 той самий запит отримає проєкцію просто в SQL.
+/// Це найпростіший варіант (CQRS рівня 0). У застосунку його заміняє <c>EfGetScheduleHandler</c>
+/// з проєкцією просто в SQL (лекція 5); цей обробник лишається еталоном для контрактних тестів.
 /// </summary>
 public sealed class GetScheduleHandler(
     IClassSessionRepository sessions,
@@ -69,8 +74,10 @@ public sealed class GetScheduleHandler(
         var trainerNames = (await trainers.ListAsync(cancellationToken)).ToDictionary(t => t.Id, t => t.Name.Value);
         var hallNames = (await halls.ListAsync(cancellationToken)).ToDictionary(h => h.Id, h => h.Name.Value);
         var now = time.GetUtcNow();
+        var openForBooking = new SessionOpenForBooking(now);
 
         IReadOnlyList<SessionSummaryDto> rows = found
+            .Where(s => !query.OnlyOpenForBooking || openForBooking.IsSatisfiedBy(s))
             .OrderBy(s => s.Slot.Start)
             .Select(s => s.ToSummary(trainerNames, hallNames, now))
             .ToList();

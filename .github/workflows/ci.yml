@@ -18,11 +18,14 @@ jobs:
         run: |
           dotnet restore tests/GymBooking.Domain.Tests/GymBooking.Domain.Tests.csproj
           dotnet restore tests/GymBooking.Application.Tests/GymBooking.Application.Tests.csproj
+          dotnet restore tests/GymBooking.Infrastructure.Tests/GymBooking.Infrastructure.Tests.csproj
           dotnet restore tests/GymBooking.ArchitectureTests/GymBooking.ArchitectureTests.csproj
       - name: Domain tests
         run: dotnet test --project tests/GymBooking.Domain.Tests/GymBooking.Domain.Tests.csproj --no-restore
       - name: Application tests
         run: dotnet test --project tests/GymBooking.Application.Tests/GymBooking.Application.Tests.csproj --no-restore
+      - name: Infrastructure tests (EF Core + SQLite)
+        run: dotnet test --project tests/GymBooking.Infrastructure.Tests/GymBooking.Infrastructure.Tests.csproj --no-restore
       - name: Architecture tests
         run: dotnet test --project tests/GymBooking.ArchitectureTests/GymBooking.ArchitectureTests.csproj --no-restore
 

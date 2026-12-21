@@ -1,18 +1,62 @@
+using GymBooking.Application;
+using GymBooking.Application.Abstractions.Persistence;
+using GymBooking.Application.Scheduling.GetSchedule;
 using GymBooking.Application.Scheduling.Ports;
+using GymBooking.Domain.Membership;
+using GymBooking.Domain.Scheduling;
+using GymBooking.Infrastructure.Persistence;
+using GymBooking.Infrastructure.Persistence.Outbox;
+using GymBooking.Infrastructure.Persistence.Queries;
+using GymBooking.Infrastructure.Persistence.Repositories;
 using GymBooking.Infrastructure.Scheduling;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace GymBooking.Infrastructure;
 
 /// <summary>
-/// Реєстрація адаптерів інфраструктури. Шари захисту між контекстами — з лекції 4;
-/// DbContext, репозиторії та одиниця роботи з'являться в лекції 5.
+/// Реєстрація адаптерів інфраструктури: база SQLite через EF Core і шари захисту між контекстами.
+/// Викликати після <c>AddApplication()</c>: обробник розкладу з проєкцією в SQL
+/// заміняє обробник шару застосунку, а заміна працює, лише якщо реєстрація йде пізніше.
 /// </summary>
 public static class DependencyInjection
 {
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services)
+    /// <param name="connectionString">Рядок підключення SQLite, наприклад «Data Source=/шлях/gymbooking.db3».</param>
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, string connectionString)
     {
-        services.AddContextIntegration();
+        ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
+        return services
+            .AddPersistence(options => options.UseSqlite(connectionString))
+            .AddContextIntegration();
+    }
+
+    /// <summary>
+    /// DbContext, репозиторії, одиниця роботи, outbox і моделі читання. Параметр дає тестам
+    /// підставити власне підключення (наприклад, базу SQLite в оперативній пам'яті).
+    /// Усе зареєстровано як scoped: одна операція — один DbContext і одна транзакція (лекція 4, таблиця 4.12).
+    /// </summary>
+    public static IServiceCollection AddPersistence(
+        this IServiceCollection services, Action<DbContextOptionsBuilder> configureDatabase)
+    {
+        services.AddDbContext<GymBookingDbContext>(configureDatabase);
+
+        services.AddScoped<IClassSessionRepository, EfClassSessionRepository>();
+        services.AddScoped<ITrainerRepository, EfTrainerRepository>();
+        services.AddScoped<IHallRepository, EfHallRepository>();
+        services.AddScoped<IMemberRepository, EfMemberRepository>();
+        services.AddScoped<IMembershipRepository, EfMembershipRepository>();
+        services.AddScoped<IUnitOfWork, EfUnitOfWork>();
+
+        services.AddScoped<OutboxDispatcher>();
+        services.AddScoped<OutboxProcessor>(sp => new OutboxProcessor(
+            sp.GetRequiredService<GymBookingDbContext>(), sp.GetRequiredService<OutboxDispatcher>()));
+        services.AddScoped<DatabaseInitializer>(sp => new DatabaseInitializer(
+            sp.GetRequiredService<GymBookingDbContext>(),
+            sp.GetRequiredService<OutboxProcessor>(),
+            sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<DatabaseInitializer>>()));
+
+        // CQRS рівня 1: запит розкладу читає проєкцію просто з бази (лекція 5, розділ 2.5).
+        services.AddQueryHandler<GetSchedule, IReadOnlyList<SessionSummaryDto>, EfGetScheduleHandler>();
         return services;
     }
 

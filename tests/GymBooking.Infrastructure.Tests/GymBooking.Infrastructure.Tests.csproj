@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Інтеграційні тести інфраструктури: справжній EF Core і справжній SQLite,
+    але база живе в оперативній пам'яті і зникає після тесту. Тести перевіряють те,
+    чого не бачать фейки: відображення на таблиці, перетворення значень, індекси,
+    паралельний доступ, outbox і переклад запитів у SQL.
+  -->
+  <PropertyGroup>
+    <TargetFramework>$(NetVersion)</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\GymBooking.Infrastructure\GymBooking.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="Shouldly" />
+    <Using Include="GymBooking.Domain.SharedKernel" />
+  </ItemGroup>
+</Project>

@@ -18,9 +18,15 @@ public static class MauiProgram
         var builder = MauiApp.CreateBuilder();
         builder.UseMauiApp<App>();
 
+        // Файл бази лежить у закритій теці застосунку: її не бачать інші застосунки,
+        // і система видаляє її разом із застосунком (лекція 5, розділ 2.6).
+        var databasePath = Path.Combine(FileSystem.AppDataDirectory, "gymbooking.db3");
+
+        // Порядок важливий: AddInfrastructure заміняє обробник розкладу з AddApplication
+        // на модель читання з проєкцією в SQL, тож іде після нього.
         builder.Services
             .AddApplication()
-            .AddInfrastructure()
+            .AddInfrastructure($"Data Source={databasePath}")
             .AddPresentation();
 
         // Сторінки теж беруться з контейнера, щоб отримувати свої ViewModels через конструктор.

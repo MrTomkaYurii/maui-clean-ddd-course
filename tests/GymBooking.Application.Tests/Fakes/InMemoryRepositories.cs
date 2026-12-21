@@ -50,6 +50,10 @@ public sealed class InMemoryMemberRepository(InMemoryStore store) : IMemberRepos
     public Task<IReadOnlyList<Member>> ListAsync(CancellationToken cancellationToken = default) =>
         Task.FromResult<IReadOnlyList<Member>>(store.Members.ToList());
 
+    public Task<IReadOnlyList<Member>> ListByIdsAsync(
+        IReadOnlyCollection<MemberId> ids, CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<Member>>(store.Members.Where(m => ids.Contains(m.Id)).ToList());
+
     public void Add(Member member) => store.Members.Add(member);
 }
 
