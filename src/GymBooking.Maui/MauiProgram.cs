@@ -1,5 +1,6 @@
 using GymBooking.Application;
 using GymBooking.Infrastructure;
+using GymBooking.Maui.Handlers;
 using GymBooking.Maui.Services;
 using GymBooking.Maui.Views.Members;
 using GymBooking.Maui.Views.Schedule;
@@ -21,7 +22,7 @@ public static class MauiProgram
     public static MauiApp CreateMauiApp()
     {
         var builder = MauiApp.CreateBuilder();
-        builder.UseMauiApp<App>();
+        builder.UseMauiApp<App>().UseFlatInputs();
 
         // Файл бази лежить у закритій теці застосунку (лекція 5, розділ 2.6).
         var databasePath = Path.Combine(FileSystem.AppDataDirectory, "gymbooking.db3");
