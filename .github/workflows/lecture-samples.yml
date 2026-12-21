@@ -28,15 +28,23 @@ jobs:
         with:
           distribution: microsoft
           java-version: '17'
-      - name: Basics
-        run: dotnet run --project basics
+      - name: Lab tests
+        run: dotnet test --project lab
       - name: Domain tests
-        run: dotnet run --project clean/tests/GymBooking.Domain.Tests
+        run: dotnet test --project clean/tests/GymBooking.Domain.Tests
+      - name: Application tests
+        run: dotnet test --project clean/tests/GymBooking.Application.Tests
+      - name: Presentation tests
+        run: dotnet test --project clean/tests/GymBooking.Presentation.Tests
       - name: Architecture tests
-        run: dotnet run --project clean/tests/GymBooking.ArchitectureTests
+        run: dotnet test --project clean/tests/GymBooking.ArchitectureTests
       - name: Install MAUI Android workload
         run: dotnet workload install maui-android
-      - name: Build quick version
-        run: dotnet build quick
+      - name: Build quick version, first evening
+        run: dotnet build quick-1-first-evening -f net11.0-android
+      - name: Build quick version, a week later
+        run: dotnet build quick-2-week-later -f net11.0-android
+      - name: Build quick version, after two changes
+        run: dotnet build quick-3-two-changes -f net11.0-android
       - name: Build clean version
-        run: dotnet build clean/src/GymBooking.Maui
+        run: dotnet build clean/src/GymBooking.Maui -f net11.0-android

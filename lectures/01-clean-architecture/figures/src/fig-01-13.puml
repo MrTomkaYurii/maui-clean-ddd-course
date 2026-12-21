@@ -1,34 +1,24 @@
 @startuml
 !include ../../../diagrams/theme.puml
-skinparam activity {
- BorderColor #1F2937
- BackgroundColor white
- DiamondBorderColor #1F2937
- DiamondBackgroundColor white
- StartColor #1F2937
- EndColor #1F2937
+skinparam componentStyle uml2
+skinparam nodesep 30
+skinparam ranksep 45
+package "а) сильне зачеплення" as X {
+ component "SchedulePage" as S1
+ component "MemberPage" as M1
+ database "Sessions, Bookings" as D1
+ S1 ..> D1 : <U+00A0>SQL,\n<U+00A0>місткість,\n<U+00A0>правило
+ M1 ..> D1 : <U+00A0>SQL,\n<U+00A0>місткість,\n<U+00A0>правило
 }
-skinparam roundCorner 14
-start
-:Розробник надсилає коміт;
-:Збирання проєктів;
-if (компілюється?) then (так)
- :Модульні тести правил;
- if (зелені?) then (так)
-  :Архітектурні тести; <<#DCE6F2>>
-  if (правило залежностей\nдотримано?) then (так)
-   :Збирання пакета Android;
-   stop
-  else (ні)
-   :Звіт із назвами\nтипів-порушників;
-   stop
-  endif
- else (ні)
-  :Звіт про тест;
-  stop
- endif
-else (ні)
- :Помилка компілятора;
- stop
-endif
+package "б) слабке зачеплення" as Y {
+ component "SchedulePage" as S2
+ component "MemberPage" as M2
+ component "Правила запису" as R $focus
+ component "Доступ до даних" as Q
+ database "Sessions, Bookings" as D2
+ S2 ..> R
+ M2 ..> R
+ R ..> Q
+ Q ..> D2 : <U+00A0>SQL
+}
 @enduml

@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/GymBooking.Application/GymBooking.Application.csproj" />
+    <Project Path="src/GymBooking.Domain/GymBooking.Domain.csproj" />
+    <Project Path="src/GymBooking.Infrastructure/GymBooking.Infrastructure.csproj" />
+    <Project Path="src/GymBooking.Maui/GymBooking.Maui.csproj" />
+    <Project Path="src/GymBooking.Presentation/GymBooking.Presentation.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/GymBooking.Application.Tests/GymBooking.Application.Tests.csproj" />
+    <Project Path="tests/GymBooking.ArchitectureTests/GymBooking.ArchitectureTests.csproj" />
+    <Project Path="tests/GymBooking.Domain.Tests/GymBooking.Domain.Tests.csproj" />
+    <Project Path="tests/GymBooking.Presentation.Tests/GymBooking.Presentation.Tests.csproj" />
+  </Folder>
+</Solution>

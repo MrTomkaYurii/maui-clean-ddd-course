@@ -5,5 +5,7 @@ namespace GymBooking.Application;
 public static class DependencyInjection
 {
     public static IServiceCollection AddApplication(this IServiceCollection services) =>
-        services.AddTransient<BookSession>();
+        services
+            .AddTransient<BookSession>()
+            .AddTransient<CancelBooking>();
 }

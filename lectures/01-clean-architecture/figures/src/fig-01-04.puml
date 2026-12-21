@@ -1,24 +1,16 @@
 @startuml
 !include ../../../diagrams/theme.puml
-skinparam componentStyle uml2
-skinparam nodesep 30
-skinparam ranksep 45
-package "а) сильне зачеплення" as X {
- component "SchedulePage" as S1
- component "MemberPage" as M1
- database "Sessions, Bookings" as D1
- S1 ..> D1 : <U+00A0>SQL,\n<U+00A0>місткість,\n<U+00A0>правило
- M1 ..> D1 : <U+00A0>SQL,\n<U+00A0>місткість,\n<U+00A0>правило
+skinparam nodesep 60
+skinparam ranksep 55
+skinparam rectangle {
+ BorderColor #1F2937
+ BackgroundColor white
 }
-package "б) слабке зачеплення" as Y {
- component "SchedulePage" as S2
- component "MemberPage" as M2
- component "Правила запису" as R $focus
- component "Доступ до даних" as Q
- database "Sessions, Bookings" as D2
- S2 ..> R
- M2 ..> R
- R ..> Q
- Q ..> D2 : <U+00A0>SQL
+rectangle "**Адміністратор**\n<size:11>людина</size>" as A
+rectangle "Планшет на рецепції" #line.dashed {
+ rectangle "**Застосунок**\n<size:11>[.NET MAUI, C#]</size>\n<size:11>екрани, сценарії, правила</size>" as S $focus
+ database "**База даних**\n<size:11>[SQLite, один файл]</size>\n<size:11>розклад, записи, абонементи</size>" as D
 }
+A --> S : <U+00A0>дотики, текст
+S -right-> D : читає\nі пише
 @enduml

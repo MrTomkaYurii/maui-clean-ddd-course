@@ -1,11 +1,3 @@
 <Project>
-  <!-- Навчальні приклади лекції 1. Файл зупиняє пошук вище, тож налаштування основного рішення сюди не потрапляють. -->
-  <PropertyGroup>
-    <NetVersion Condition="'$(NetVersion)' == ''">net11.0</NetVersion>
-    <PackageBand Condition="'$(PackageBand)' == ''">11.0.1</PackageBand>
-    <MauiBand Condition="'$(MauiBand)' == ''">11.0.20</MauiBand>
-    <LangVersion>latest</LangVersion>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
-  </PropertyGroup>
+  <!-- Порожній файл: зупиняє пошук вище, щоб налаштування основного рішення не потрапили в навчальні приклади. -->
 </Project>

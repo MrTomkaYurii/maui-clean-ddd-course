@@ -1,20 +1,18 @@
 @startuml
 !include ../../../diagrams/theme.puml
-hide footbox
-actor "Адміністратор" as A
-participant "SchedulePage\n(сторінка)" as P $focus
-database "quick-v1.db3\n(SQLite)" as D
-A -> P : натискає «Записати»
-activate P
-P -> A : запитує прізвище
-A --> P : «Коваль»
-P -> D : SELECT COUNT(*) ...
-D --> P : 19
-P -> P : 19 < 20: місце є
-note right: правило студії живе\nв методі натискання
-P -> D : INSERT INTO Bookings ...
-P -> D : SELECT ... (оновлення)
-D --> P : рядки розкладу
-P --> A : «вільно 0 з 20»
-deactivate P
+skinparam nodesep 70
+skinparam ranksep 55
+skinparam rectangle {
+ BorderColor #1F2937
+ BackgroundColor white
+}
+rectangle "**Адміністратор**\n<size:11>записує, скасовує,</size>\n<size:11>відмічає відвідування</size>" as A
+rectangle "**Власниця**\n<size:11>планує розклад</size>" as O
+rectangle "**Запис до спортзалу**\n<size:11>[застосунок .NET MAUI на планшеті]</size>\n<size:11>розклад, записи, абонементи;</size>\n<size:11>дані лежать на самому планшеті</size>" as S $focus
+rectangle "**Клієнт**\n<size:11>не користується версією 1</size>" as C #line.dashed
+rectangle "**Сервер студії**\n<size:11>можливий розвиток</size>" as V #line.dashed
+A --> S : <U+00A0>користується щодня
+O --> S : <U+00A0>користується щотижня
+C ..> A : <U+00A0>просить записати
+S ..> V : <U+00A0>синхронізація\n<U+00A0>(не у версії 1)
 @enduml

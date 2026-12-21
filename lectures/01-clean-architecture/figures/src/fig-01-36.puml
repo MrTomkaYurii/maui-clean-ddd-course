@@ -1,0 +1,23 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam nodesep 40
+skinparam ranksep 40
+left to right direction
+skinparam rectangle {
+ BorderColor #1F2937
+ BackgroundColor white
+}
+rectangle "коміт\nу main" as C
+rectangle "Завдання build-and-test\n<size:11>Linux, без MAUI</size>" as J1 {
+ rectangle "тести Domain,\nApplication" as T1
+ rectangle "тести\nPresentation" as T2
+ rectangle "архітектурні\nтести" as T3 $focus
+}
+rectangle "Завдання android\n<size:11>workload MAUI, JDK</size>" as J2 {
+ rectangle "збирання\nпакета" as B
+}
+C --> T1
+T1 --> T2
+T2 --> T3
+T3 --> B : <U+00A0>лише коли\n<U+00A0>все зелене
+@enduml

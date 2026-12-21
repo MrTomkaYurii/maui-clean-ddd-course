@@ -1,0 +1,36 @@
+@startuml
+!include ../../../diagrams/theme.puml
+hide footbox
+actor "Адміністратор" as A
+box "Maui" #F9FAFB
+participant "SchedulePage" as P
+end box
+box "Presentation" #F9FAFB
+participant "ScheduleViewModel" as V
+end box
+box "Application" #F9FAFB
+participant "BookSession" as S $focus
+end box
+box "Domain" #F9FAFB
+participant "BookingRules" as R
+end box
+box "Infrastructure" #F9FAFB
+participant "InMemory\nScheduleSource" as I
+end box
+A -> P : «Записати»
+P -> V : BookCommand
+activate V
+V -> S : ExecuteAsync(2, «Коваль»)
+activate S
+S -> I : FindAsync(2)
+I --> S : заняття
+S -> R : HasFreePlace(заняття)
+R --> S : так
+S -> I : SaveAsync(заняття)
+S --> V : Booked
+deactivate S
+V -> V : Message = «запис є»
+V --> P : властивість змінилася
+deactivate V
+P --> A : новий текст на екрані
+@enduml

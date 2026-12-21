@@ -1,6 +1,6 @@
 namespace GymBooking.Domain;
 
-/// <summary>Заняття в розкладі. Поки що це прості дані; правила зберуться всередині класу в лекції 3.</summary>
+/// <summary>Заняття в розкладі. Поки що прості дані; у лекції 3 правила переїдуть усередину класу.</summary>
 public class ClassSession
 {
     public long Id { get; set; }

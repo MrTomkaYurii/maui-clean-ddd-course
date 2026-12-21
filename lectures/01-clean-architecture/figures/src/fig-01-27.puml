@@ -1,0 +1,20 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam componentStyle uml2
+skinparam nodesep 45
+skinparam ranksep 45
+component "GymBooking.Maui\n<size:11><plain>сторінки, корінь композиції</plain></size>" as M
+component "GymBooking.Presentation\n<size:11><plain>ScheduleViewModel</plain></size>" as P
+component "GymBooking.Infrastructure\n<size:11><plain>InMemoryScheduleSource</plain></size>" as I
+component "GymBooking.Application\n<size:11><plain>BookSession, CancelBooking,</plain></size>\n<size:11><plain>IScheduleSource</plain></size>" as A
+component "GymBooking.Domain\n<size:11><plain>ClassSession, BookingRules</plain></size>" as D $focus
+M ..> P
+M ..> I : <U+00A0>лише реєстрація\n<U+00A0>в контейнері
+P ..> A
+I ..> A : <U+00A0>реалізує порт
+A ..> D
+note right of D
+Не посилається
+ні на що
+end note
+@enduml

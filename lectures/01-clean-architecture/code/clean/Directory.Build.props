@@ -1,0 +1,8 @@
+<Project>
+  <PropertyGroup>
+    <!-- Одна версія .NET для всього рішення. Кожен проєкт складає з неї свою ціль. -->
+    <NetVersion>net11.0</NetVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+</Project>

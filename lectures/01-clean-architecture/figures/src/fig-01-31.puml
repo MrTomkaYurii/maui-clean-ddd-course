@@ -1,0 +1,20 @@
+@startuml
+!include ../../../diagrams/theme.puml
+hide footbox
+participant "Shell" as S
+participant "Контейнер" as C $focus
+participant "InMemory\nScheduleSource" as I
+participant "BookSession" as B
+participant "ScheduleViewModel" as V
+participant "SchedulePage" as P
+S -> C : дай SchedulePage
+activate C
+C -> C : конструктор просить\nScheduleViewModel
+C -> C : той просить IScheduleSource,\nBookSession, CancelBooking,\nTimeProvider
+C -> I ** : new() один раз
+C -> B ** : new(source)
+C -> V ** : new(source, bookSession, ...)
+C -> P ** : new(viewModel)
+C --> S : готова сторінка
+deactivate C
+@enduml

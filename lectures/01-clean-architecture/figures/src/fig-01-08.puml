@@ -1,26 +1,21 @@
 @startuml
 !include ../../../diagrams/theme.puml
-skinparam nodesep 40
-skinparam ranksep 45
-class "ScheduleViewModel" as V
-class "Тест" as T
-package "Ядро: Application і Domain" {
- class "BookSession" as B {
-  +ExecuteAsync(sessionId, member)
- }
- interface "IScheduleSource" as P $focus {
-  +GetDayAsync(day)
-  +FindAsync(sessionId)
-  +SaveAsync(session)
- }
- B .right.> P : потребує
+hide circle
+skinparam linetype ortho
+skinparam nodesep 120
+entity "Sessions" as S {
+ * **Id** : INTEGER <<PK>>
+ --
+ * Title : TEXT
+ * StartsAt : TEXT
 }
-class "InMemoryScheduleSource" as M <<адаптер: пам'ять>>
-class "EfScheduleSource" as E <<адаптер: база>> #line.dashed
-class "EmptyScheduleSource" as Z <<адаптер: для тесту>>
-V ..> B : <U+00A0>викликає
-T ..> B : <U+00A0>викликає
-M .up.|> P
-E .up.|> P
-Z .up.|> P
+entity "Bookings" as B {
+ * SessionId : INTEGER
+ * Member : TEXT
+}
+S ||..o{ B : <U+00A0>на заняття записано<U+00A0>
+note bottom of B
+Зв'язок є лише в наших головах:
+зовнішнього ключа в таблиці немає
+end note
 @enduml
