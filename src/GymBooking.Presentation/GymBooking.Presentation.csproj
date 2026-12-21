@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Презентаційна логіка: ViewModels за патерном MVVM.
+    Свідомо НЕ залежить від MAUI, тому ViewModels тестуються на будь-якій ОС
+    і могли б працювати з іншим UI-фреймворком.
+  -->
+  <PropertyGroup>
+    <TargetFramework>$(NetVersion)</TargetFramework>
+    <RootNamespace>GymBooking.Presentation</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\GymBooking.Application\GymBooking.Application.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+</Project>

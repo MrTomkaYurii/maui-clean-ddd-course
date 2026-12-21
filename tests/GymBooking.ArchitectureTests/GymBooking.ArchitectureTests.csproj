@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Архітектурні тести: перевіряють правило залежностей між шарами.
+    Посилаються на всі шари, крім MAUI (UI-проєкт збирається лише під мобільні/десктопні платформи).
+  -->
+  <PropertyGroup>
+    <TargetFramework>$(NetVersion)</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="NetArchTest.Rules" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\GymBooking.Domain\GymBooking.Domain.csproj" />
+    <ProjectReference Include="..\..\src\GymBooking.Application\GymBooking.Application.csproj" />
+    <ProjectReference Include="..\..\src\GymBooking.Infrastructure\GymBooking.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\GymBooking.Presentation\GymBooking.Presentation.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="Shouldly" />
+  </ItemGroup>
+</Project>
