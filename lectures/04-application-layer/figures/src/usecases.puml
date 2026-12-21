@@ -1,0 +1,40 @@
+@startuml
+!include ../../../diagrams/theme.puml
+left to right direction
+skinparam usecase {
+ BorderColor #1F2937
+ BackgroundColor white
+}
+skinparam actorBorderColor #1F2937
+skinparam actorBackgroundColor white
+skinparam nodesep 14
+actor "Адміністратор" as A
+rectangle "Застосунок студії" {
+ usecase "Записати клієнта\nBookSession" as B #DCE6F2
+ usecase "Скасувати запис\nCancelBooking" as C
+ usecase "Вийти з черги\nLeaveWaitlist" as L
+ usecase "Відмітити відвідування\nMarkAttendance, RecordNoShow" as M
+ usecase "Зареєструвати клієнта\nRegisterMember" as R
+ usecase "Оформити абонемент\nPurchaseMembership" as P
+ usecase "Заморозити абонемент\nFreezeMembership" as F
+ usecase "Переглянути розклад\nGetSchedule" as G
+ usecase "Скасувати заняття\nCancelSession" as X
+ usecase "Запланувати заняття\nScheduleSession" as S
+ usecase "Зафіксувати неявки\nRecordOverdueNoShows" as N
+}
+actor "Власниця" as O
+actor "Час" as T
+A --> B
+A --> C
+A --> L
+A --> M
+A --> R
+A --> P
+A --> F
+A --> G
+A --> X
+G <-- O
+X <-- O
+S <-- O
+N <-- T
+@enduml

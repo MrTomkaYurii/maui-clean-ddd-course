@@ -1,0 +1,20 @@
+@startuml
+!include ../../../diagrams/theme.puml
+participant "SessionCard\n(екран)" as V
+participant "BookSessionHandler\n(сценарій)" as H #DCE6F2
+participant Studio as S
+participant "session: ClassSession" as C
+[-> V : натиснуто «Записати»
+activate V
+V -> H : Handle(заняття, клієнт)
+activate H
+H -> S : знайти заняття
+H -> S : абонементи клієнта
+H -> C : Book(member, now)
+C --> H : BookingOutcome
+H --> V : Result<BookingOutcome>
+deactivate H
+V -> V : скласти повідомлення
+[<-- V
+deactivate V
+@enduml

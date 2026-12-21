@@ -1,0 +1,23 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam ActivityBackgroundColor white
+skinparam ActivityBorderColor #1F2937
+skinparam ActivityDiamondBackgroundColor white
+skinparam ActivityDiamondBorderColor #1F2937
+start
+:Команда ScheduleSession;
+if (**Форма:** час початку вибрано?) then (ні)
+ :Validation;
+ stop
+endif
+if (**Значення:** місткість від 1 до 50?) then (ні)
+ :BR-14;
+ stop
+endif
+if (**Стан студії:** тренер вільний о цій годині?) then (ні)
+ :BR-06;
+ stop
+endif
+:Додати до розкладу;
+stop
+@enduml

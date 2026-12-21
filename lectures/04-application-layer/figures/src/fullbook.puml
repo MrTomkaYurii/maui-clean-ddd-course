@@ -1,0 +1,24 @@
+@startuml
+!include ../../../diagrams/theme.puml
+participant "ViewModel" as V
+participant "Validating…" as W
+participant "BookSessionHandler" as H #DCE6F2
+participant "репозиторій\nзанять" as R
+participant "Membership\nGateway" as G
+participant "CheckVisit\nAllowanceHandler" as Q
+participant "session" as C
+participant "IUnitOfWork" as U
+V -> W : BookSession
+W -> W : ідентифікатори є?
+W -> H : HandleAsync
+H -> R : GetByIdAsync
+R --> H : session
+H -> G : CheckEligibilityAsync(клієнт, дата)
+G -> Q : CheckVisitAllowance
+Q --> G : Allowed
+G --> H : CanAttend = true
+H -> C : Book(member, now)
+C --> H : Booked
+H -> U : SaveChangesAsync
+H --> V : Result.Success(Booked)
+@enduml

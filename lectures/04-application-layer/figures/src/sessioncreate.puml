@@ -1,0 +1,19 @@
+@startuml
+!include ../../../diagrams/theme.puml
+participant "ScheduleSessionHandler" as H #DCE6F2
+participant "Репозиторії" as R
+participant "ScheduleConflict\nChecker" as K
+participant "ClassSession" as C
+participant "IUnitOfWork" as U
+H -> H : (1) SessionTitle, TimeSlot, Capacity
+H -> R : (2) тренер, зал
+H -> R : (3) заняття у вікні конфлікту
+R --> H : кандидати
+H -> K : (4) EnsureNoConflicts
+K --> H : BR-06 або успіх
+H -> C : (5) Schedule(…, now)
+C --> H : нове заняття
+H -> R : (6) Add
+H -> U : SaveChangesAsync
+H --> H : (7) повернути Id
+@enduml

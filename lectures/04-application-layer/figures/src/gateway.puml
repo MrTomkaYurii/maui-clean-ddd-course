@@ -1,0 +1,30 @@
+@startuml
+!include ../../../diagrams/theme.puml
+set separator none
+left to right direction
+skinparam nodesep 30
+skinparam ranksep 60
+package "Application.Scheduling" {
+ class BookSessionHandler
+ interface IMembershipGateway {
+  CheckEligibilityAsync(memberId, date)
+ }
+}
+package "Infrastructure.Scheduling" {
+ class MembershipGateway <<перекладач>> #DCE6F2
+}
+package "Application.Membership" {
+ class CheckVisitAllowance <<опублікований запит>>
+ enum VisitAllowance {
+  Allowed
+  MemberNotFound
+  NoValidMembership
+  Frozen
+  VisitsExhausted
+ }
+}
+BookSessionHandler --> IMembershipGateway
+IMembershipGateway <|.. MembershipGateway
+MembershipGateway ..> CheckVisitAllowance
+MembershipGateway ..> VisitAllowance
+@enduml

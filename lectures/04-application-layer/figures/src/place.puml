@@ -1,0 +1,17 @@
+@startuml
+!include ../../../diagrams/theme.puml
+left to right direction
+skinparam nodesep 25
+skinparam ranksep 45
+[Maui\n//екрани//] as M
+[Presentation\n//ViewModel//] as P
+[Application\n//сценарії, порти//] as A #DCE6F2
+[Domain\n//правила//] as D
+[Infrastructure\n//база, годинник, перекладачі//] as I
+M --> P
+P --> A
+A --> D
+I --> A : реалізує\nпорти
+I --> D
+M ..> I : лише корінь\nкомпозиції
+@enduml

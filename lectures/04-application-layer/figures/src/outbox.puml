@@ -1,0 +1,11 @@
+@startuml
+!include ../../../diagrams/theme.puml
+participant "Одиниця роботи" as U
+database "Файл бази" as D
+participant "Публікатор" as P
+participant "Політика P2" as C
+U -> D : відмітка
+note over U,P #F3F4F6 : тут сів акумулятор планшета
+U -[#6B7280]-x P : подія жила лише в пам'яті
+P -[#6B7280]->x C : візит не списано
+@enduml

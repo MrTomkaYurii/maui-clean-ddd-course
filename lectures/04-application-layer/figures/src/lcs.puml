@@ -1,0 +1,26 @@
+@startuml
+!include ../../../diagrams/theme.puml
+participant "BookSessionHandler" as H
+participant "IClassSessionRepository" as R
+participant "session: ClassSession" as C
+participant "IUnitOfWork" as U
+[-> H : HandleAsync(…)
+activate H
+group завантажити
+H -> R : GetByIdAsync(id)
+R --> H : session
+end
+group змінити
+H -> C : Book(member, now)
+C --> H : Result<BookingOutcome>
+end
+alt успіх
+group зберегти
+H -> U : SaveChangesAsync()
+end
+[<-- H : outcome
+else відмова
+[<-- H : помилка, збереження немає
+end
+deactivate H
+@enduml

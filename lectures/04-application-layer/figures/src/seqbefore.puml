@@ -1,0 +1,17 @@
+@startuml
+!include ../../../diagrams/theme.puml
+participant "SessionCardBefore\n(екран)" as V #DCE6F2
+participant Studio as S
+participant "session: ClassSession" as C
+[-> V : натиснуто «Записати»
+activate V
+V -> S : знайти заняття
+V -> V : заняття є?
+V -> S : абонементи клієнта
+V -> V : чи чинний на дату?
+V -> C : Book(member, now)
+C --> V : BookingOutcome
+V -> V : скласти повідомлення
+[<-- V
+deactivate V
+@enduml

@@ -1,0 +1,26 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam ActivityBackgroundColor white
+skinparam ActivityBorderColor #1F2937
+skinparam ActivityDiamondBackgroundColor white
+skinparam ActivityDiamondBorderColor #1F2937
+start
+:Застосунок запущено
+або минула година;
+:Вибрати заняття, що почалися
+від 31 доби до 24 годин тому;
+while (є ще заняття?) is (так)
+ if (після закінчення минуло 24 години?) then (так)
+  :Невідмічені записи
+  стають неявками; <<#DCE6F2>>
+  if (хоч одна неявка?) then (так)
+   :Зберегти це заняття;
+   :P2 списує візити;
+  else (ні)
+  endif
+ else (ні)
+ endif
+endwhile (ні)
+:Повернути кількість неявок;
+stop
+@enduml

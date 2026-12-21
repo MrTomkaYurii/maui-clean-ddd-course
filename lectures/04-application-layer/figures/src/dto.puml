@@ -1,0 +1,42 @@
+@startuml
+!include ../../../diagrams/theme.puml
+left to right direction
+skinparam nodesep 20
+class SessionDetailsDto #DCE6F2 {
+ Summary
+ CancellationReason
+ CancellationWouldBeLate
+ Bookings
+ Waitlist
+}
+class SessionSummaryDto {
+ Title, Start, End
+ TrainerName, HallName
+ Capacity, Occupied, Waitlisted
+ Status
+}
+class AttendeeDto {
+ MemberId
+ MemberName
+ Status
+}
+class WaitlistItemDto {
+ Position
+ MemberName
+}
+SessionDetailsDto *-- "1" SessionSummaryDto
+SessionDetailsDto *-- "0..*" AttendeeDto
+SessionDetailsDto *-- "0..*" WaitlistItemDto
+package "Розклад" #F3F4F6 {
+ class ClassSession
+ class "Trainer, Hall" as TH
+}
+package "Абонементи" #F3F4F6 {
+ class Member
+}
+SessionSummaryDto <.. ClassSession
+SessionSummaryDto <.. TH
+AttendeeDto <.. ClassSession : стан
+AttendeeDto <.. Member : ім'я
+WaitlistItemDto <.. Member : ім'я
+@enduml

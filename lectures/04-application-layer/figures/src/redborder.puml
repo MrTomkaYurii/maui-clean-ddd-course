@@ -1,0 +1,18 @@
+@startuml
+!include ../../../diagrams/theme.puml
+set separator none
+left to right direction
+skinparam nodesep 30
+skinparam ranksep 110
+package "Application.Scheduling" {
+ class BookSessionHandler
+}
+package "Domain.Scheduling" {
+ class ClassSession
+}
+package "Domain.Membership" {
+ interface IMembershipRepository
+}
+BookSessionHandler --> ClassSession : дозволено
+BookSessionHandler ..> IMembershipRepository : заборонено:\nтест межі червоний
+@enduml

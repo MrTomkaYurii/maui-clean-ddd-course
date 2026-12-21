@@ -1,0 +1,21 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam nodesep 40
+interface IClassSessionRepository
+interface "IBookingRepository" as X #line.dashed
+package "Агрегат «Заняття»" #F3F4F6 {
+ class ClassSession <<корінь>> #DCE6F2 {
+  FreePlaces
+  Book()
+  CancelBooking()
+ }
+ class Booking {
+  Status
+ }
+ class WaitlistEntry
+ ClassSession *-- "0..*" Booking
+ ClassSession *-- "0..*" WaitlistEntry
+}
+IClassSessionRepository ..> ClassSession : віддає цілком
+X ..> Booking : повз корінь:\nзаборонено
+@enduml

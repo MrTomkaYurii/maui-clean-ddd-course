@@ -1,0 +1,9 @@
+@startuml
+!include ../../../diagrams/theme.puml
+left to right direction
+skinparam ranksep 150
+rectangle "**Розклад і запис**\nзаняття, запис, черга" as S #DCE6F2
+rectangle "**Абонементи**\nклієнт, план, візит" as M
+S --> M : запит через перекладач:\nчи може відвідати, як звати
+S ..> M : події: прийшов, не прийшов,\nскасував пізно
+@enduml

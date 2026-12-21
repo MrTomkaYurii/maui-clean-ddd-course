@@ -1,0 +1,31 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam nodesep 20
+interface IDomainEvent
+class AttendanceMarked
+class NoShowRecorded
+class LateCancellationRecorded
+IDomainEvent <|.. AttendanceMarked
+IDomainEvent <|.. NoShowRecorded
+IDomainEvent <|.. LateCancellationRecorded
+interface "IDomainEventHandler<TEvent>" as IH {
+ HandleAsync(domainEvent): Task<Result>
+}
+class ConsumeVisitPolicy <<політика P2>> #DCE6F2
+IH <|.. ConsumeVisitPolicy : тричі
+AttendanceMarked <.. ConsumeVisitPolicy
+NoShowRecorded <.. ConsumeVisitPolicy
+LateCancellationRecorded <.. ConsumeVisitPolicy
+interface IDomainEventSubscription {
+ CanHandle(event): bool
+ HandleAsync(event)
+}
+class "DomainEventSubscription<TEvent>" as DS
+class DomainEventPublisher {
+ PublishAsync(events)
+}
+IDomainEventSubscription <|.. DS
+DS --> IH
+DomainEventPublisher o--> "0..*" IDomainEventSubscription
+IH -[hidden]-> IDomainEventSubscription
+@enduml

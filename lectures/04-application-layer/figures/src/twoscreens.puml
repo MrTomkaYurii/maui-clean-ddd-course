@@ -1,0 +1,27 @@
+@startuml
+!include ../../../diagrams/theme.puml
+class SessionCardBefore <<екран>> #DCE6F2 {
+  Book(заняття, клієнт)
+  ..
+  знайти заняття
+  **перевірити абонемент**
+  записати
+}
+class PhoneSearchBefore <<екран>> {
+  Book(заняття, клієнт)
+  ..
+  знайти заняття
+  записати
+}
+class Studio {
+  Sessions
+  Memberships
+}
+class ClassSession <<агрегат>> {
+  Book(member, now)
+}
+SessionCardBefore ..> Studio
+PhoneSearchBefore ..> Studio
+SessionCardBefore ..> ClassSession
+PhoneSearchBefore ..> ClassSession
+@enduml

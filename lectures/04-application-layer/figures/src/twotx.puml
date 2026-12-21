@@ -1,0 +1,25 @@
+@startuml
+!include ../../../diagrams/theme.puml
+participant "MarkAttendanceHandler" as H
+participant "session" as S
+participant "IUnitOfWork" as U
+participant "Публікатор" as P
+participant "ConsumeVisitPolicy" as C #DCE6F2
+participant "membership" as M
+group транзакція 1: відмітка
+H -> S : MarkAttendance
+S -> S : подія AttendanceMarked
+H -> U : SaveChangesAsync
+U -> U : записати
+end
+note over U : проміжок: клієнта відмічено,\nвізит іще не списано
+U -> P : PublishAsync(події)
+P -> C : HandleAsync(AttendanceMarked)
+group транзакція 2: списання
+C -> M : ConsumeVisit(запис, дата)
+C -> U : SaveChangesAsync
+end
+C --> P : Result
+P --> U : список помилок
+U --> H
+@enduml

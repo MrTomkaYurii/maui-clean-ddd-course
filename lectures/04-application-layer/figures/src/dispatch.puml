@@ -1,0 +1,28 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam nodesep 25
+interface "ICommand<TResult>" as IC
+interface "ICommandHandler<TCommand, TResult>" as IH {
+ HandleAsync(command): Task<Result<TResult>>
+}
+interface IDispatcher {
+ SendAsync<TCommand, TResult>(command)
+ QueryAsync<TQuery, TResult>(query)
+}
+class BookSession <<record>> {
+ SessionId
+ MemberId
+}
+class BookSessionHandler
+class Dispatcher #DCE6F2 {
+ services: IServiceProvider
+}
+class SessionCardViewModel
+IC <|.. BookSession
+IH <|.. BookSessionHandler
+IDispatcher <|.. Dispatcher
+IH ..> IC : TCommand : ICommand<TResult>
+SessionCardViewModel --> IDispatcher
+SessionCardViewModel ..> BookSession : створює
+Dispatcher ..> IH : знаходить\nза типом
+@enduml

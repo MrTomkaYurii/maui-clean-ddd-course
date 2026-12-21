@@ -1,0 +1,28 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam nodesep 20
+abstract class ClassSessionRepositoryContract #DCE6F2 {
+ # {abstract} Create(): IClassSessionRepository
+ Added_session_is_found_by_id()
+ Unknown_id_gives_null()
+ Lower_bound_is_included_and_upper_bound_is_not()
+}
+class DictionarySessionsContract {
+ # Create()
+}
+class InMemorySessionsContract {
+ # Create()
+}
+class EfSessionsContract <<лекція 5>> #line.dashed {
+ # Create()
+}
+class DictionarySessions
+class InMemoryClassSessionRepository
+class EfClassSessionRepository #line.dashed
+ClassSessionRepositoryContract <|-- DictionarySessionsContract
+ClassSessionRepositoryContract <|-- InMemorySessionsContract
+ClassSessionRepositoryContract <|-- EfSessionsContract
+DictionarySessionsContract ..> DictionarySessions
+InMemorySessionsContract ..> InMemoryClassSessionRepository
+EfSessionsContract ..> EfClassSessionRepository
+@enduml

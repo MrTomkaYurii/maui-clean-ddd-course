@@ -1,0 +1,24 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam nodesep 40
+interface "ICommandHandler<TCommand, TResult>" as I {
+ HandleAsync(command)
+}
+class "ValidatingCommandHandler<TCommand, TResult>" as V <<декоратор>> #DCE6F2 {
+ inner
+ validators
+ HandleAsync(command)
+}
+class BookSessionHandler {
+ HandleAsync(command)
+}
+interface "IValidator<TCommand>" as W {
+ Validate(request): IEnumerable<Error>
+}
+class BookSessionValidator
+I <|.. V
+I <|.. BookSessionHandler
+V o--> "1" I : inner
+V --> "0..*" W
+W <|.. BookSessionValidator
+@enduml
