@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 
 namespace GymBooking.Infrastructure.Diagnostics;
 
-/// <summary>Налаштування журналу на пристрої (лекція 7, розділ 2.6).</summary>
+/// <summary>Налаштування журналу на пристрої (лекція 7, розділ 2.8).</summary>
 public sealed record FileLogOptions(string Directory)
 {
     /// <summary>У релізі пишемо попередження і помилки: інформаційні записи заповнили б пам'ять без користі.</summary>
