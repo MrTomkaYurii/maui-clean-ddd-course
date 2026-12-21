@@ -23,6 +23,18 @@ public sealed class ClassSessionBookingTests
     }
 
     [Fact]
+    public void Bookings_collection_cannot_be_changed_from_outside()
+    {
+        var session = new SessionBuilder().Build();
+        session.Book(MemberId.New(), Now).ShouldSucceed();
+
+        // Зовнішній код бачить обгортку ReadOnlyCollection, а не внутрішній List<Booking>.
+        session.Bookings.ShouldNotBeOfType<List<Booking>>();
+        Should.Throw<NotSupportedException>(() => ((IList<Booking>)session.Bookings).Clear());
+        session.Bookings.Count.ShouldBe(1);
+    }
+
+    [Fact]
     public void Booking_full_session_puts_member_on_waitlist()   // I1, BR-01
     {
         var session = new SessionBuilder().WithCapacity(1).Build();

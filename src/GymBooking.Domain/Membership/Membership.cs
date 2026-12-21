@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using GymBooking.Domain.Membership.Events;
 using GymBooking.Domain.SharedKernel;
 
@@ -45,7 +46,11 @@ public sealed class Membership : AggregateRoot<MembershipId>
 
     public bool IsExhausted => RemainingVisits == 0;
 
-    public IReadOnlyCollection<Guid> ConsumedBookings => _consumedBookings;
+    /// <summary>
+    /// Записи, за які списано візит. Обгортка ReadOnlySet не дає привести колекцію назад до HashSet
+    /// і змінити її в обхід ConsumeVisit (лекція 3, розділ 2.4).
+    /// </summary>
+    public IReadOnlySet<Guid> ConsumedBookings => new ReadOnlySet<Guid>(_consumedBookings);
 
     /// <summary>
     /// Оформити абонемент. Правило BR-10 «абонементи клієнта не перетинаються» охоплює

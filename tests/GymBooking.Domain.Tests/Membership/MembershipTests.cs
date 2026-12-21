@@ -33,6 +33,18 @@ public sealed class MembershipTests
     }
 
     [Fact]
+    public void Consumed_bookings_cannot_be_changed_from_outside()
+    {
+        var membership = Purchase(EightVisits);
+        membership.ConsumeVisit(Guid.NewGuid(), Feb1.AddDays(3)).ShouldSucceed();
+
+        // Колекцію можна лише читати: обгортка не приводиться до HashSet, а її ISet-методи кидають виняток.
+        membership.ConsumedBookings.ShouldNotBeOfType<HashSet<Guid>>();
+        Should.Throw<NotSupportedException>(() => ((ISet<Guid>)membership.ConsumedBookings).Add(Guid.NewGuid()));
+        membership.ConsumedBookings.Count.ShouldBe(1);
+    }
+
+    [Fact]
     public void Consuming_visit_decrements_remaining()
     {
         var membership = Purchase(EightVisits);
