@@ -13,14 +13,16 @@ public sealed class AttendeeItemViewModel
         Name = dto.MemberName;
         Initials = InitialsOf(dto.MemberName);
         Status = dto.Status;
+        // Статуси сформульовано безособово («Записано», а не «Записаний»): застосунок не знає
+        // і не повинен вгадувати граматичний рід клієнта.
         StatusText = dto.Status switch
         {
-            AttendeeStatus.Booked => "Записаний",
-            AttendeeStatus.Cancelled => "Скасував запис",
+            AttendeeStatus.Booked => "Записано",
+            AttendeeStatus.Cancelled => "Запис скасовано",
             AttendeeStatus.CancelledLate => "Пізнє скасування",
             AttendeeStatus.CancelledByStudio => "Скасовано студією",
-            AttendeeStatus.Attended => "Був на занятті",
-            AttendeeStatus.NoShow => "Не прийшов",
+            AttendeeStatus.Attended => "Візит відмічено",
+            AttendeeStatus.NoShow => "Неявка",
             _ => string.Empty,
         };
 
