@@ -89,7 +89,7 @@ public sealed partial class SessionDetailsViewModel(
     {
         ArgumentNullException.ThrowIfNull(attendee);
         var message = CancellationWouldBeLate
-            ? $"До початку менше двох годин, тож скасування буде пізнім: з абонемента клієнта {attendee.Name} спишеться візит."
+            ? $"Скасування буде пізнім: з абонемента клієнта {attendee.Name} спишеться візит."
             : "Місце звільниться, і його автоматично отримає перший у листі очікування.";
         if (!await Dialogs.ConfirmAsync("Скасувати запис?", message, "Скасувати запис", "Залишити"))
         {
