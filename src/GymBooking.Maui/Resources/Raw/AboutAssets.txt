@@ -1,0 +1,2 @@
+Файли з цієї теки потрапляють у пакет застосунку як є (MauiAsset).
+Прочитати їх можна так:  await FileSystem.OpenAppPackageFileAsync("AboutAssets.txt");
