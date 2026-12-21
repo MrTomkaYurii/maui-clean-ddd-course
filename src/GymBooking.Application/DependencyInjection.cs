@@ -28,6 +28,7 @@ using GymBooking.Domain.Membership;
 using GymBooking.Domain.Scheduling;
 using GymBooking.Domain.Scheduling.Events;
 using GymBooking.Domain.SharedKernel;
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -102,12 +103,17 @@ public static class DependencyInjection
         return services;
     }
 
+    // Атрибут DynamicallyAccessedMembers на параметрах типу каже інструменту trimming, що конструктори
+    // обробника потрібні контейнеру під час виконання (лекція 7, розділ 2.4). Без нього збирання Release
+    // попереджає IL2091. Зараз наші збірки trimming не обрізає, але в режимі full, де обрізається все,
+    // контейнер міг би не знайти конструктора обробника.
+
     /// <summary>
     /// Реєструє обробник команди без результату, загорнутий у декоратор валідації.
     /// Контейнер видає за інтерфейсом уже декорований обробник; сам клас обробника
     /// доступний лише за власним типом.
     /// </summary>
-    public static IServiceCollection AddCommandHandler<TCommand, THandler>(this IServiceCollection services)
+    public static IServiceCollection AddCommandHandler<TCommand, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] THandler>(this IServiceCollection services)
         where TCommand : ICommand
         where THandler : class, ICommandHandler<TCommand>
     {
@@ -118,7 +124,7 @@ public static class DependencyInjection
     }
 
     /// <summary>Те саме для команди з результатом.</summary>
-    public static IServiceCollection AddCommandHandler<TCommand, TResult, THandler>(this IServiceCollection services)
+    public static IServiceCollection AddCommandHandler<TCommand, TResult, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] THandler>(this IServiceCollection services)
         where TCommand : ICommand<TResult>
         where THandler : class, ICommandHandler<TCommand, TResult>
     {
@@ -129,7 +135,7 @@ public static class DependencyInjection
     }
 
     /// <summary>Те саме для запиту.</summary>
-    public static IServiceCollection AddQueryHandler<TQuery, TResult, THandler>(this IServiceCollection services)
+    public static IServiceCollection AddQueryHandler<TQuery, TResult, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] THandler>(this IServiceCollection services)
         where TQuery : IQuery<TResult>
         where THandler : class, IQueryHandler<TQuery, TResult>
     {
@@ -140,7 +146,7 @@ public static class DependencyInjection
     }
 
     /// <summary>Додає валідатор до команди або запиту. Валідаторів може бути кілька.</summary>
-    public static IServiceCollection AddValidator<T, TValidator>(this IServiceCollection services)
+    public static IServiceCollection AddValidator<T, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TValidator>(this IServiceCollection services)
         where TValidator : class, IValidator<T>
     {
         services.AddSingleton<IValidator<T>, TValidator>();
@@ -151,7 +157,7 @@ public static class DependencyInjection
     /// Підписує обробник на тип події. Обробник реєструється окремо за власним типом,
     /// щоб один клас міг підписатися на кілька подій і отримати той самий екземпляр.
     /// </summary>
-    public static IServiceCollection AddEventHandler<TEvent, THandler>(this IServiceCollection services)
+    public static IServiceCollection AddEventHandler<TEvent, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] THandler>(this IServiceCollection services)
         where TEvent : IDomainEvent
         where THandler : class, IDomainEventHandler<TEvent>
     {

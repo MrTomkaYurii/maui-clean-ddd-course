@@ -8,6 +8,7 @@
                      xmlns:views="clr-namespace:GymBooking.Maui.Views"
                      xmlns:controls="clr-namespace:GymBooking.Maui.Controls"
                      xmlns:vm="clr-namespace:GymBooking.Presentation.ViewModels.Studio;assembly=GymBooking.Presentation"
+                     xmlns:domain="clr-namespace:GymBooking.Domain.Scheduling;assembly=GymBooking.Domain"
                      x:Class="GymBooking.Maui.Views.Studio.NewHallPage"
                      x:DataType="vm:NewHallViewModel"
                      Title="{Binding Title}">
@@ -22,8 +23,8 @@
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                     <Label Text="{Binding CapacityText}" VerticalOptions="Center" FontSize="18"
                            SemanticProperties.Description="{Binding Capacity, StringFormat='Місткість залу: {0}'}" />
-                    <Stepper Grid.Column="1" Value="{Binding Capacity}" Minimum="{Binding MinCapacity}"
-                             Maximum="{Binding MaxCapacity}" Increment="1" VerticalOptions="Center"
+                    <Stepper Grid.Column="1" Value="{Binding Capacity}" Minimum="{x:Static domain:Capacity.Min}"
+                             Maximum="{x:Static domain:Capacity.Max}" Increment="1" VerticalOptions="Center"
                              SemanticProperties.Description="Змінити місткість залу" />
                 </Grid>
             </controls:FormField>

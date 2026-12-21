@@ -83,10 +83,6 @@ public sealed partial class NewHallViewModel : ViewModelBase
 
     public string CapacityText => "до " + Formatting.StudioFormat.Plural(Capacity, "людини", "людей", "людей");
 
-    public int MinCapacity => Domain.Scheduling.Capacity.Min;
-
-    public int MaxCapacity => Domain.Scheduling.Capacity.Max;
-
     partial void OnNameChanged(string value) => NameError = null;
 
     partial void OnCapacityChanged(int value) => CapacityError = null;

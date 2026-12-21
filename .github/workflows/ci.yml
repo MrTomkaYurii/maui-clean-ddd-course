@@ -84,9 +84,13 @@ jobs:
         run: dotnet workload install maui-android
       - name: Restore signing key
         if: env.ANDROID_KEYSTORE_BASE64 != ''
+        # Паролі передаємо через файли (префікс file:), а не в командному рядку: так їх немає в журналі
+        # збирання. Префікс env: тут не годиться, бо документація MAUI каже, що для AAB він не підтримується.
         run: |
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/gymbooking.keystore"
-          echo "SIGNING_ARGS=-p:AndroidKeyStore=true -p:AndroidSigningKeyStore=$RUNNER_TEMP/gymbooking.keystore -p:AndroidSigningKeyAlias=$ANDROID_KEY_ALIAS -p:AndroidSigningKeyPass=env:ANDROID_KEY_PASSWORD -p:AndroidSigningStorePass=env:ANDROID_STORE_PASSWORD" >> "$GITHUB_ENV"
+          printf '%s' "$ANDROID_KEY_PASSWORD" > "$RUNNER_TEMP/key.pass"
+          printf '%s' "$ANDROID_STORE_PASSWORD" > "$RUNNER_TEMP/store.pass"
+          echo "SIGNING_ARGS=-p:AndroidKeyStore=true -p:AndroidSigningKeyStore=$RUNNER_TEMP/gymbooking.keystore -p:AndroidSigningKeyAlias=$ANDROID_KEY_ALIAS -p:AndroidSigningKeyPass=file:$RUNNER_TEMP/key.pass -p:AndroidSigningStorePass=file:$RUNNER_TEMP/store.pass" >> "$GITHUB_ENV"
       - name: Publish (Release, trimmed, versionCode = run number)
         # SuppressTrimAnalysisWarnings=false показує попередження trimming, які Android за замовчуванням ховає.
         run: >
@@ -95,14 +99,16 @@ jobs:
           -p:SuppressTrimAnalysisWarnings=false
           $SIGNING_ARGS
           -o artifacts/android
+      - name: Package sizes
+        run: ls -l artifacts/android
       - name: Remove signing key
         if: always()
-        run: rm -f "$RUNNER_TEMP/gymbooking.keystore"
+        run: rm -f "$RUNNER_TEMP/gymbooking.keystore" "$RUNNER_TEMP/key.pass" "$RUNNER_TEMP/store.pass"
       - name: Upload package
         uses: actions/upload-artifact@v5
         with:
           name: gymbooking-android-${{ github.run_number }}
           path: |
             artifacts/android/*.aab
-            artifacts/android/*-Signed.apk
+            artifacts/android/*.apk
           if-no-files-found: error

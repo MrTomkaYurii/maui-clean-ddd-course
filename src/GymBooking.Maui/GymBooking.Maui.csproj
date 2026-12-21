@@ -43,14 +43,27 @@
   </PropertyGroup>
 
   <!--
-    Релізний пакет для Android (лекція 7, розділ 2.3). AAB завантажують у Google Play,
-    APK встановлюють вручну на планшет рецепції. Підпис налаштовується параметрами командного рядка
+    Релізний пакет для Android (лекція 7, розділ 2.4). AAB завантажують у Google Play,
+    APK встановлюють вручну на планшет рецепції. Для Release це й так типове значення;
+    записуємо його явно, щоб рішення було видно в проєкті, а не лише в документації. Підпис налаштовується параметрами командного рядка
     в CI (AndroidKeyStore, AndroidSigningKeyStore тощо), а не тут: ключ і паролі не мають потрапити в репозиторій.
     Trimming у Release увімкнено за замовчуванням (TrimMode=partial): обрізаються лише збірки, позначені як безпечні.
   -->
   <PropertyGroup Condition="'$(Configuration)' == 'Release' and $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
     <AndroidPackageFormats>aab;apk</AndroidPackageFormats>
   </PropertyGroup>
+
+  <!--
+    EF Core попереджає, що не повністю сумісний з trimming (IL2026 «EF Core isn't fully compatible
+    with trimming»), і trimming обрізає його збірки, бо вони позначені як безпечні для обрізання.
+    Поки застосунок не перевірено в релізі на пристрої, збірки EF Core зберігаємо повністю:
+    пакет більший, зате модель і запити не зламаються під час виконання (лекція 7, розділ 2.4).
+  -->
+  <ItemGroup>
+    <TrimmerRootAssembly Include="Microsoft.EntityFrameworkCore" />
+    <TrimmerRootAssembly Include="Microsoft.EntityFrameworkCore.Relational" />
+    <TrimmerRootAssembly Include="Microsoft.EntityFrameworkCore.Sqlite" />
+  </ItemGroup>
 
   <ItemGroup>
     <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#1F6F5C" />
