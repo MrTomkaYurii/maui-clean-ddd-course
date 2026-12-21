@@ -80,4 +80,19 @@ public sealed class ScheduleQueryTests
         details.Value.Bookings.ShouldHaveSingleItem().MemberName.ShouldBe("Олена Шевчук");
         details.Value.Waitlist.ShouldHaveSingleItem().ShouldBe(new WaitlistItemDto(1, ihor.Id.Value, "Ігор Мельник"));
     }
+
+    [Theory]
+    [InlineData(3, false)]
+    [InlineData(1, true)]
+    public async Task Session_details_tell_whether_cancelling_now_would_be_late(int hoursBeforeStart, bool expectedLate)
+    {
+        using var app = new TestApp();
+        var session = app.AddSession(app.AddTrainer(), app.AddHall(), Tuesday18);
+        app.Clock.SetNow(Tuesday18.AddHours(-hoursBeforeStart));
+
+        var details = await app.Dispatcher.QueryAsync<GetSessionDetails, SessionDetailsDto>(
+            new GetSessionDetails(session.Id.Value));
+
+        details.Value.CancellationWouldBeLate.ShouldBe(expectedLate);
+    }
 }

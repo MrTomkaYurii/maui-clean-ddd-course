@@ -145,7 +145,7 @@ public sealed class ClassSession : AggregateRoot<ClassSessionId>
             return SchedulingErrors.NoActiveBooking;
         }
 
-        var isLate = Slot.Start - now < LateCancellationWindow;
+        var isLate = IsLateCancellationAt(now);
         booking.Cancel(isLate, now);
 
         Raise(isLate
@@ -155,6 +155,12 @@ public sealed class ClassSession : AggregateRoot<ClassSessionId>
         PromoteFromWaitlist(now);
         return Result.Success();
     }
+
+    /// <summary>
+    /// Чи буде скасування в момент <paramref name="now"/> пізнім (BR-04). Правило живе тут,
+    /// а екран лише показує попередження за результатом запиту, не рахуючи години сам.
+    /// </summary>
+    public bool IsLateCancellationAt(DateTimeOffset now) => Slot.Start - now < LateCancellationWindow;
 
     /// <summary>Вийти з листа очікування. Подія не потрібна: на це ніхто не реагує.</summary>
     public Result LeaveWaitlist(MemberId memberId)

@@ -15,9 +15,13 @@ public sealed record AttendeeDto(Guid MemberId, string MemberName, string Status
 
 public sealed record WaitlistItemDto(int Position, Guid MemberId, string MemberName);
 
+/// <param name="CancellationWouldBeLate">
+/// Скасування запису зараз буде пізнім (BR-04): екран попереджає «Буде списано візит» (UC-04, 3а).
+/// </param>
 public sealed record SessionDetailsDto(
     SessionSummaryDto Summary,
     string? CancellationReason,
+    bool CancellationWouldBeLate,
     IReadOnlyList<AttendeeDto> Bookings,
     IReadOnlyList<WaitlistItemDto> Waitlist);
 
@@ -59,10 +63,11 @@ public sealed class GetSessionDetailsHandler(
             .ToList();
         var names = await memberDirectory.GetNamesAsync(memberIds, cancellationToken);
 
+        var now = time.GetUtcNow();
         var summary = session.ToSummary(
             trainer is null ? new Dictionary<TrainerId, string>() : new() { [trainer.Id] = trainer.Name.Value },
             hall is null ? new Dictionary<HallId, string>() : new() { [hall.Id] = hall.Name.Value },
-            time.GetUtcNow());
+            now);
 
         var bookings = session.Bookings
             .OrderBy(b => b.BookedAt)
@@ -72,7 +77,8 @@ public sealed class GetSessionDetailsHandler(
             .Select((w, i) => new WaitlistItemDto(i + 1, w.MemberId.Value, NameOf(w.MemberId)))
             .ToList();
 
-        return new SessionDetailsDto(summary, session.CancellationReason, bookings, waitlist);
+        return new SessionDetailsDto(
+            summary, session.CancellationReason, session.IsLateCancellationAt(now), bookings, waitlist);
 
         string NameOf(MemberId id) => names.GetValueOrDefault(id, "?");
     }
