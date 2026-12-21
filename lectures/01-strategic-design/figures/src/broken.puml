@@ -1,0 +1,14 @@
+@startuml
+!include ../../../diagrams/theme.puml
+hide footbox
+actor "Адміністратор" as A
+participant "Заняття\n(один контекст)" as S
+participant "Лист очікування\n(інший контекст)" as W
+A -> S : скасувати запис Олени
+S -->> W : повідомлення «запис скасовано»
+note right of W : ще в дорозі
+A -> S : записати Коваль
+S --> A : записано
+W -> S : чи є вільне місце для Ігоря?
+S --> W : ні
+@enduml

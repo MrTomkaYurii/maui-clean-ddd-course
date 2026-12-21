@@ -1,0 +1,33 @@
+@startuml
+!include ../../../diagrams/theme.puml
+allowmixing
+skinparam nodesep 40
+skinparam ranksep 40
+rectangle "Записати клієнта" as c1 #CFE0F3
+rectangle "Скасувати запис" as c2 #CFE0F3
+rectangle "Чи може прийти\nцього дня?" as c3 #F5D6DF
+class ClassSession $focus {
+ Title, StartsAt
+ Capacity : int
+ Booked : MemberId[]
+ Waitlist : MemberId[]
+ --
+ Book(member) : BookingResult
+ Cancel(member)
+}
+class Membership {
+ MemberId
+ ValidTo : DateOnly
+ VisitsLeft : int?
+ --
+ Covers(date) : bool
+}
+class Member {
+ Id : MemberId
+ Name, Phone
+}
+c1 ..> ClassSession : <U+00A0>Book
+c2 ..> ClassSession : <U+00A0>Cancel
+c3 ..> Membership : <U+00A0>Covers
+Membership .right.> Member : той самий\nідентифікатор
+@enduml

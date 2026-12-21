@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/GymBooking.Domain/GymBooking.Domain.csproj" />
+  <Project Path="src/GymBooking.Demo/GymBooking.Demo.csproj" />
+  <Project Path="tests/GymBooking.Domain.Tests/GymBooking.Domain.Tests.csproj" />
+</Solution>

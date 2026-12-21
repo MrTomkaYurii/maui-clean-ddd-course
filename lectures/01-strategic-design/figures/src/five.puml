@@ -1,0 +1,25 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam nodesep 60
+skinparam ranksep 45
+class "Заняття" as S $focus {
+ записані, черга
+ місткість, час
+}
+class "Зала" as H {
+ назва, місткість
+}
+class "Тренер" as T {
+ ім'я
+}
+class "Клієнт" as M {
+ ім'я, телефон
+}
+class "Абонемент" as P $focus {
+ строк, залишок візитів
+}
+S ..> H : <U+00A0>HallId
+S ..> T : <U+00A0>TrainerId
+S ..> M : <U+00A0>MemberId
+P ..> M : <U+00A0>MemberId
+@enduml

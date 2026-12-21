@@ -1,0 +1,38 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam roundCorner 16
+skinparam activity {
+ BackgroundColor white
+ BorderColor #1F2937
+ DiamondBackgroundColor white
+ DiamondBorderColor #1F2937
+ BarColor #1F2937
+}
+skinparam swimlane {
+ BorderColor #6B7280
+ TitleFontStyle bold
+}
+|Адміністратор|
+start
+:Відкрити картку заняття;
+:Записати клієнта;
+|Розклад і запис|
+:Запитати про право
+на відвідування;
+|Абонементи|
+:Перевірити абонемент
+на дату заняття; <<#DCE6F2>>
+|Розклад і запис|
+if (Має право?) then (ні)
+ :Відмовити;
+else (так)
+ if (Є вільне місце?) then (так)
+  :Зайняти місце;
+ else (ні)
+  :Поставити в чергу;
+ endif
+endif
+|Адміністратор|
+:Повідомити клієнта;
+stop
+@enduml

@@ -1,0 +1,25 @@
+@startuml
+!include ../../../diagrams/theme.puml
+hide footbox
+actor "Адміністратор" as A
+participant Reception as R
+box "Розклад" #F3F4F6
+participant ClassSession as S
+participant "IMembershipGateway" as G
+end box
+box "Переклад" #DCE6F2
+participant MembershipGateway as I
+end box
+box "Абонементи" #F3F4F6
+participant Membership as M
+end box
+A -> R : записати Олену на пілатес
+R -> G : CanAttend(1, 18.01)
+G -> I
+I -> M : Covers(18.01)
+M --> I : строк і візити гаразд
+I --> R : так
+R -> S : Book(1)
+S --> R : Booked
+R --> A : «записано»
+@enduml
