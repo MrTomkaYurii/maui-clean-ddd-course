@@ -1,0 +1,35 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam nodesep 70
+skinparam ranksep 50
+class "SchedulePage" as P <<View>> {
+ +BindingContext
+ #OnAppearing()
+}
+class "ScheduleViewModel" as V $focus {
+ +DayHeading: string
+ +Sessions: список карток
+ +State: PageState
+ +SelectDayCommand
+ +OpenSessionCommand
+}
+interface "INotifyPropertyChanged" as N {
+ +PropertyChanged
+}
+interface "ISender" as S {
+ +QueryAsync(запит)
+ +SendAsync(команда)
+}
+class "GetSchedule" as G <<запит>>
+class "SessionSummaryDto" as D <<DTO>>
+P ..> V : прив'язки
+V .up.|> N
+V --> S
+S ..> G : виконує сценарій
+G ..> D : повертає
+V ..> D : перетворює\nна картки
+note bottom of V
+Не знає ні про сторінку,
+ні про ClassSession
+end note
+@enduml

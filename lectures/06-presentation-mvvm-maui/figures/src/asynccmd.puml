@@ -1,0 +1,10 @@
+@startuml
+!include ../../../diagrams/theme.puml
+left to right direction
+state "Готова" as R : CanExecute = true\nIsRunning = false
+state "Виконується" as W $focus : CanExecute = false\nIsRunning = true
+[*] --> R
+R --> W : дотик / CanExecuteChanged
+W --> R : завдання завершено /\nCanExecuteChanged
+W --> W : другий дотик:\nнічого
+@enduml

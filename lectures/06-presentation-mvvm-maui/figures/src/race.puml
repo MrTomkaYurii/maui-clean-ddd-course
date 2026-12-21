@@ -1,0 +1,22 @@
+@startuml
+!include ../../../diagrams/theme.puml
+hide footbox
+actor "Адміністратор" as A
+participant "ScheduleViewModel" as V $focus
+participant "сценарій GetSchedule" as S
+A -> V : «Вт»
+V -> V : _loadVersion = 1
+V -> S : вівторок (версія 1)
+activate S
+A -> V : «Ср»
+V -> V : _loadVersion = 2
+V -> S : середа (версія 2)
+activate S #DCE6F2
+S --> V : заняття середи
+deactivate S
+V -> V : 2 == 2: показати
+S --> V : заняття вівторка
+deactivate S
+V -> V : 1 != 2: відкинути
+V --> A : під «Ср» заняття середи
+@enduml

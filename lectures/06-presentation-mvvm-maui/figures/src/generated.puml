@@ -1,0 +1,22 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam nodesep 80
+class "ObservableObject" as O <<бібліотека>> {
+ +PropertyChanged
+ #OnPropertyChanged(name)
+}
+class "CardGenerated" as A <<пишемо ми>> $focus {
+ +partial Free: int
+ +FreeText: string
+ -Book()
+ -HasFreePlace(): bool
+}
+class "CardGenerated" as B <<дописує генератор>> $muted {
+ +Free { get; set; } зі сповіщенням
+ +BookCommand: RelayCommand
+ -OnFreeChanging(value)
+ -OnFreeChanged(value)
+}
+O <|-- A
+A -right- B : той самий клас,\nдва файли
+@enduml

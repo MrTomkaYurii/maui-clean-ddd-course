@@ -1,0 +1,21 @@
+@startuml
+!include ../../../diagrams/theme.puml
+hide footbox
+actor "Адміністратор" as A
+participant "Кнопка" as B
+participant "Рушій прив'язок\n(MAUI)" as R $muted
+participant "ViewModel" as V $focus
+participant "Label" as L
+A -> B : дотик
+B -> R : подія
+R -> V : BookCommand.Execute()
+activate V
+V -> V : Free = 0
+V --> R : PropertyChanged(«Free»)
+V --> R : PropertyChanged(«FreeText»)
+deactivate V
+R -> V : прочитати FreeText
+V --> R : «Вільно: 0»
+R -> L : Text = «Вільно: 0»
+L --> A : новий напис
+@enduml

@@ -1,0 +1,28 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam ActivityBackgroundColor white
+skinparam ActivityDiamondBackgroundColor white
+skinparam roundCorner 16
+start
+:адміністратор натискає
+«Зареєструвати»;
+:ViewModel очищає старі помилки
+і надсилає RegisterMember;
+if (що повернув сценарій?) then (успіх)
+ :перейти до картки клієнта;
+ stop
+else (помилка з кодом)
+endif
+:FieldErrors шукає код у таблиці;
+if (код відомий формі?) then (BR-13)
+ :PhoneError = повідомлення; <<#DCE6F2>>
+ :FormField: рамка, текст,
+ підказка для читача екрана;
+else (новий код)
+ :FormError = повідомлення
+ над кнопкою;
+endif
+:людина виправляє поле,
+помилка зникає;
+stop
+@enduml

@@ -1,0 +1,22 @@
+@startuml
+!include ../../../diagrams/theme.puml
+hide footbox
+participant "Потік екрана" as U $focus
+participant "Фоновий потік" as W
+database "SQLite" as D
+== без Task.Run ==
+U -> D : ExecuteScalarAsync()
+activate U #D1D5DB
+note left: дотики чекають\nу черзі
+D --> U : відповідь
+deactivate U
+== з Task.Run ==
+U -> W : Task.Run(запит)
+activate W
+W -> D : ExecuteScalarAsync()
+U -> U : дотик, гортання,\nанімація
+D --> W : відповідь
+W --> U : продовження після await
+deactivate W
+U -> U : Sessions = ...
+@enduml

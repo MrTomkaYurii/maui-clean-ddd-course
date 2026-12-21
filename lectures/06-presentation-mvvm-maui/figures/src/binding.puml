@@ -1,0 +1,14 @@
+@startuml
+!include ../../../diagrams/theme.puml
+left to right direction
+object "Entry (ціль)" as E
+E : Text
+object "Binding" as B $muted
+B : Path = SessionTitle
+B : Mode = TwoWay
+B : Converter = немає
+object "NewSessionViewModel\n(джерело)" as V $focus
+V : SessionTitle
+E <--> B
+B <--> V : PropertyChanged ↔ введення
+@enduml

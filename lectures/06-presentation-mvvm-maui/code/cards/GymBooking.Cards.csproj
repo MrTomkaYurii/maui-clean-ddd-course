@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Перевірка розмітки прикладів без телефона: компілятор XAML перевіряє назви властивостей за x:DataType. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" Version="11.0.20" />
+    <ProjectReference Include="..\..\..\..\src\GymBooking.Presentation\GymBooking.Presentation.csproj" />
+    <Using Include="Microsoft.Maui.Controls" />
+  </ItemGroup>
+
+</Project>

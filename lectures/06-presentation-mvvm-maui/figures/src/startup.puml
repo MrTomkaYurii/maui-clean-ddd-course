@@ -1,0 +1,23 @@
+@startuml
+!include ../../../diagrams/theme.puml
+hide footbox
+participant "StartupPage" as P
+participant "StartupViewModel" as V $focus
+participant "IAppInitializer" as I
+database "SQLite" as D
+participant "INavigator" as N
+P -> V : StartCommand
+activate V
+V -> V : State = Loading
+V -> I : InitializeAsync()
+I -> D : міграції,\nнедоставлені події
+alt усе гаразд
+ I --> V : готово
+ V -> N : //main/schedule
+else виняток
+ I --> V : IOException
+ V -> V : State = Error
+ note right: людина бачить причину\nі кнопку повтору
+end
+deactivate V
+@enduml

@@ -1,0 +1,22 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam nodesep 40
+object "SchedulePage" as P $focus
+P : BindingContext = ScheduleViewModel
+object "Label" as L
+L : Text ← DayHeading
+object "CollectionView" as C
+C : ItemsSource ← Sessions
+object "картка 1 (шаблон)" as T $muted
+T : BindingContext = SessionCardViewModel
+object "Label у картці" as M
+M : Text ← Title
+object "дотик до картки" as G
+G : Command ← OpenSessionCommand
+P *-- L : успадкує контекст
+P *-- C
+C *-- T : новий контекст\nдля кожного рядка
+T *-- M
+T *-- G
+G .up.> P : RelativeSource:\nповернутися до сторінки
+@enduml

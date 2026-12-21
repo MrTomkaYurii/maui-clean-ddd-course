@@ -1,0 +1,30 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam ActivityBackgroundColor white
+skinparam ActivityDiamondBackgroundColor white
+skinparam roundCorner 16
+start
+if (дія вже триває?) then (так)
+ :нічого не робити;
+ stop
+else (ні)
+endif
+:IsBusy = true;
+:виконати сценарій;
+switch (чим закінчилося?)
+case (успіх)
+ :коротке повідомлення,
+ перечитати екран; <<#DCE6F2>>
+case (Result з помилкою)
+ :показати біля поля
+ або в діалозі;
+case (конфлікт версій)
+ :пояснити
+ й перечитати дані;
+case (виняток)
+ :подробиці в журнал,
+ людині загальний текст;
+endswitch
+:IsBusy = false;
+stop
+@enduml

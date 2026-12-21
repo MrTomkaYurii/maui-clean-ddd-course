@@ -1,0 +1,20 @@
+@startuml
+!include ../../../diagrams/theme.puml
+hide footbox
+actor "Адміністратор" as A
+participant "Кнопка «Візит»" as B
+participant "AsyncRelayCommand" as C $focus
+participant "сценарій" as S
+A -> B : дотик 1
+B -> C : Execute()
+C -> S : MarkAttendance
+activate S
+C --> B : CanExecuteChanged:\nне можна
+B -> B : сіра
+A -> B : дотик 2
+B -[#6B7280]-> A : <i>нічого не сталося</i>
+S --> C : готово
+deactivate S
+C --> B : CanExecuteChanged:\nможна
+B -> B : активна
+@enduml

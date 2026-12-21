@@ -1,0 +1,20 @@
+@startuml
+!include ../../../diagrams/theme.puml
+hide footbox
+actor "Адміністратор" as A
+participant "ScheduleViewModel" as V
+participant "ShellNavigator" as N
+participant "Shell" as S $muted
+participant "SessionDetailsPage" as P
+participant "SessionDetails\nViewModel" as D $focus
+A -> V : дотик до картки
+V -> N : GoToAsync(«session»,\nsessionId = Guid)
+N -> S : GoToAsync у потоці екрана
+S -> P ** : контейнер створює\nсторінку й ViewModel
+S -> P : ApplyQueryAttributes
+P -> D : ApplyParameters(sessionId)
+S -> P : OnAppearing
+P -> D : AppearingCommand
+D -> D : завантажити\nсвіжі дані за Id
+D --> A : картка заняття
+@enduml
