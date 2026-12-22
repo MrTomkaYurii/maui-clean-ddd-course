@@ -1,0 +1,43 @@
+== Таблиці агрегата
+CREATE TABLE "ClassSessions" (
+    "Id" TEXT NOT NULL CONSTRAINT "PK_ClassSessions" PRIMARY KEY,
+    "Title" TEXT NOT NULL,
+    "TrainerId" TEXT NOT NULL,
+    "HallId" TEXT NOT NULL,
+    "Capacity" INTEGER NOT NULL,
+    "IsCancelled" INTEGER NOT NULL,
+    "CancellationReason" TEXT NULL,
+    "Version" INTEGER NOT NULL,
+    "Duration" TEXT NOT NULL,
+    "Start" INTEGER NOT NULL,
+    CONSTRAINT "FK_ClassSessions_Halls_HallId" FOREIGN KEY ("HallId") REFERENCES "Halls" ("Id") ON DELETE RESTRICT,
+    CONSTRAINT "FK_ClassSessions_Trainers_TrainerId" FOREIGN KEY ("TrainerId") REFERENCES "Trainers" ("Id") ON DELETE RESTRICT
+);
+
+CREATE TABLE "Bookings" (
+    "Id" TEXT NOT NULL CONSTRAINT "PK_Bookings" PRIMARY KEY,
+    "MemberId" TEXT NOT NULL,
+    "BookedAt" INTEGER NOT NULL,
+    "Status" TEXT NOT NULL,
+    "ClosedAt" INTEGER NULL,
+    "ClassSessionId" TEXT NOT NULL,
+    CONSTRAINT "FK_Bookings_ClassSessions_ClassSessionId" FOREIGN KEY ("ClassSessionId") REFERENCES "ClassSessions" ("Id") ON DELETE CASCADE
+);
+
+CREATE TABLE "WaitlistEntries" (
+    "Id" TEXT NOT NULL CONSTRAINT "PK_WaitlistEntries" PRIMARY KEY,
+    "MemberId" TEXT NOT NULL,
+    "JoinedAt" INTEGER NOT NULL,
+    "ClassSessionId" TEXT NOT NULL,
+    "Position" INTEGER NOT NULL,
+    CONSTRAINT "FK_WaitlistEntries_ClassSessions_ClassSessionId" FOREIGN KEY ("ClassSessionId") REFERENCES "ClassSessions" ("Id") ON DELETE CASCADE
+);
+
+CREATE INDEX "IX_ClassSessions_Start" ON "ClassSessions" ("Start");
+
+== Що база не дозволить
+видалити тренера, у якого є заняття: SQLite Error 19: 'FOREIGN KEY constraint failed'.
+дати заняттю неіснуючий зал:         SQLite Error 19: 'FOREIGN KEY constraint failed'.
+записати невідомого клієнта:         виконано
+видалити заняття разом із записом:   виконано
+записів після видалення заняття:     0

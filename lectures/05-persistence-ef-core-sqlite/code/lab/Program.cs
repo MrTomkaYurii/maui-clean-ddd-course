@@ -11,11 +11,15 @@ var steps = new (string Name, Func<TextWriter, Task> Run)[]
     ("3", w => { Step3.Run(w); return Task.CompletedTask; }),
     ("4", Step4.RunAsync),
     ("4b", Step4b.RunAsync),
+    ("4c", Step4c.RunAsync),
     ("5", Step5.RunAsync),
+    ("5b", Step5b.RunAsync),
     ("6", Step6.RunAsync),
     ("7", Step7.RunAsync),
     ("8", Step8.RunAsync),
+    ("8b", Step8b.RunAsync),
     ("9", Step9.RunAsync),
+    ("9b", Step9b.RunAsync),
 };
 
 Console.OutputEncoding = System.Text.Encoding.UTF8;

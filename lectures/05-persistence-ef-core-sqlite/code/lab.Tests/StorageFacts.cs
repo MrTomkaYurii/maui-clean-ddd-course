@@ -1,3 +1,5 @@
+using GymBooking.Domain.Scheduling;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
 namespace StorageLab.Tests;
@@ -104,5 +106,54 @@ public class StorageFacts
 
         (await Step4.TryToBookTheSecondAsync(app, db => db.ClassSessions)).ShouldContain("Booked");
         (await Step4.TryToBookTheSecondAsync(app, db => db.ClassSessions.Include(s => s.Bookings))).ShouldContain("Waitlisted");
+    }
+
+    [Fact]
+    public async Task Database_guards_links_inside_a_context_but_not_between_contexts()
+    {
+        using var output = new StringWriter();
+        await Step4c.RunAsync(output);
+        var text = output.ToString();
+
+        text.Split("FOREIGN KEY constraint failed").Length.ShouldBe(3);   // тренер і зал
+        text.ShouldContain("записати невідомого клієнта");
+        text.ShouldContain("записів після видалення заняття:     0");
+    }
+
+    [Fact]
+    public async Task Parallel_registration_with_the_same_phone_is_stopped_by_the_unique_index()
+    {
+        using var file = new TempDatabase();
+        await using var app = new LabApp(file);
+        await app.StartAsync();
+
+        var conflict = await Step8b.InParallelAsync(app);
+
+        conflict.InnerException!.InnerException.ShouldBeOfType<SqliteException>().SqliteExtendedErrorCode.ShouldBe(2067);
+    }
+
+    [Fact]
+    public async Task Two_specifications_become_one_where_clause()
+    {
+        using var file = new TempDatabase();
+        await using var app = new LabApp(file);
+        await app.StartAsync();
+        var both = new SessionOpenForBooking(LabApp.Monday8).And(new SessionStartsBefore(LabApp.Monday8.AddHours(6)));
+
+        var sql = await app.ReadAsync(db => Task.FromResult(db.ClassSessions.Where(both.ToExpression()).ToQueryString()));
+
+        sql.Split("WHERE").Length.ShouldBe(2);
+        sql.ShouldContain("IsCancelled");
+        sql.ShouldContain("\"Start\" <");
+    }
+
+    [Fact]
+    public async Task Glued_expression_with_two_parameters_cannot_be_translated()
+    {
+        using var file = new TempDatabase();
+        await using var app = new LabApp(file);
+        await app.StartAsync();
+
+        (await Step9b.NaiveAndAsync(app)).ShouldStartWith("InvalidOperationException");
     }
 }

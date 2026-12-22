@@ -1,0 +1,13 @@
+@startuml
+!include ../../../diagrams/theme.puml
+left to right direction
+rectangle "Сценарій\nScheduleSession" as A
+rectangle "ClassSession.Schedule(…)\nправила миті: тренер активний,\nпочаток у майбутньому" as F $focus
+rectangle "Рядки таблиць\nSQLite" as D
+rectangle "EF Core:\nзакритий конструктор,\nполя, списки" as E
+rectangle "Об'єкт ClassSession\nу пам'яті" as O
+A --> F : створити
+F --> O : новий Id,\nподія SessionScheduled
+D --> E : відновити
+E --> O : прочитаний Id,\nжодної події
+@enduml

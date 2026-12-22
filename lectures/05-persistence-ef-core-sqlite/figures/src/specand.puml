@@ -1,0 +1,25 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam packageStyle rectangle
+package "Просто склеїли" as P1 {
+  rectangle "&&" as A1
+  rectangle "!a.IsCancelled" as L1
+  rectangle "b.Slot.Start < межа" as R1
+  rectangle "параметр a\n(передано)" as PA
+  rectangle "параметр b\n(звідки?)" as PB
+  A1 --> L1
+  A1 --> R1
+  L1 --> PA
+  R1 --> PB
+}
+package "ReplaceParameter: b замінено на a" as P2 {
+  rectangle "&&" as A2
+  rectangle "!a.IsCancelled" as L2
+  rectangle "a.Slot.Start < межа" as R2
+  rectangle "параметр a\n(один на обидві умови)" as PC $focus
+  A2 --> L2
+  A2 --> R2
+  L2 --> PC
+  R2 --> PC
+}
+@enduml

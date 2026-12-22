@@ -1,0 +1,21 @@
+== Дерево виразу
+session => (Not(session.IsCancelled) AndAlso (session.Slot.Start > value(GymBooking.Domain.Scheduling.SessionOpenForBooking).<now>P))
+
+== Та сама умова в пам'яті
+Йога       відкрите: False  відкрите до обіду: False
+Пілатес    відкрите: True   відкрите до обіду: True
+Стретчинг  відкрите: True   відкрите до обіду: False
+
+== Та сама умова в SQL
+SELECT "c"."Title"
+FROM "ClassSessions" AS "c"
+WHERE NOT ("c"."IsCancelled") AND "c"."Start" > @P AND "c"."Start" < @P0
+Знайдено: Пілатес
+
+== Склеїли тіла, не замінивши параметр
+InvalidOperationException: The LINQ expression 'session' could not be translated
+
+== Імена за переліком ідентифікаторів
+SELECT "m"."Name"
+FROM "Members" AS "m"
+WHERE "m"."Id" IN (@ids1, @ids2)

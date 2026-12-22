@@ -1,0 +1,23 @@
+@startuml
+!include ../../../diagrams/theme.puml
+left to right direction
+package "Код учора" as Y {
+  rectangle "3  CancelledBySession" as y3
+  rectangle "4  Attended" as y4
+  rectangle "5  NoShow" as y5
+}
+database "Рядки, записані вчора" as B {
+  rectangle "Status = 4\nОлена прийшла" as b4
+  rectangle "Status = 5\nІгор не прийшов" as b5
+}
+package "Код сьогодні" as T {
+  rectangle "3  CancelledBySession" as t3
+  rectangle "4  Moved" as t4 $focus
+  rectangle "5  Attended" as t5
+  rectangle "6  NoShow" as t6
+}
+y4 --> b4 : записано
+y5 --> b5
+b4 --> t4 : прочитано:\n«перенесено»
+b5 --> t5 : прочитано:\n«прийшов»
+@enduml
