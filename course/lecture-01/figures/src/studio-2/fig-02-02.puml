@@ -1,0 +1,40 @@
+@startuml
+!include ../../../../diagrams/theme.puml
+package "Scheduling: Розклад і запис" {
+class ClassSession {
++long Id
++string Title
++DateTime StartsAt
++int Capacity
++List<MemberId> Booked
++List<MemberId> Waitlist
+--
++Book(member)
++Cancel(member)
+}
+interface IMembershipGateway {
++CanAttend(member, day) : bool
+}
+}
+package "Membership: Абонементи" {
+class Membership {
++MemberId MemberId
++DateOnly ValidTo
++int? VisitsLeft
+--
++Covers(date)
+}
+class Member {
++MemberId Id
++string Name
++string Phone
+}
+}
+class MembershipGateway
+class MemberId <<спільне ядро>>
+MembershipGateway ..|> IMembershipGateway
+MembershipGateway --> Membership
+ClassSession ..> MemberId
+Membership ..> MemberId
+Member ..> MemberId
+@enduml

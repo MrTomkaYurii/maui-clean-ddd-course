@@ -1,0 +1,19 @@
+@startuml
+!include ../../../../diagrams/theme.puml
+left to right direction
+object "йога : ClassSession" as y {
+Id = 0193…a1
+}
+object "стретчинг : ClassSession" as s {
+Id = 0193…b7
+}
+object ": Capacity" as c1 #DCE6F2 {
+Value = 12
+}
+object ": Capacity" as c2 #DCE6F2 {
+Value = 12
+}
+y --> c1 : Capacity
+s --> c2 : Capacity
+c1 .. c2 : рівні: те саме значення
+@enduml

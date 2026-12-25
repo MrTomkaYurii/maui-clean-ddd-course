@@ -3,8 +3,8 @@ using System.Text.Json;
 namespace CourseChecks.Support;
 
 /// <summary>
-/// Пороги KPI з FRAME §6. Викладач може змінити поріг для конкретної теми файлом
-/// checks/thresholds.json у репозиторії студента: { "Lab3.Aggregates": 2 }.
+/// Пороги KPI лабораторних робіт. Викладач може змінити поріг для конкретної теми файлом
+/// checks/thresholds.json у репозиторії студента: { "Lab2.Aggregates": 2 }.
 /// Зміну порога студент також записує в звіт docs/labs/lab-0N.md рядком «Погоджено викладачем».
 /// </summary>
 public static class Thresholds
@@ -31,38 +31,41 @@ public static class Thresholds
         ["Lab2.ValueObjects"] = 6,
         ["Lab2.ValueObjectsWithFactory"] = 3,
         ["Lab2.ErrorCodes"] = 10,
-        ["Lab2.DomainTests"] = 30,
+        ["Lab2.Aggregates"] = 3,
+        ["Lab2.AggregatesWithChildren"] = 1,
+        ["Lab2.StateMachineStates"] = 4,
+        ["Lab2.DomainEvents"] = 5,
+        ["Lab2.AggregateCanvases"] = 2,
+        ["Lab2.DomainTests"] = 50,
 
         // ЛР3
-        ["Lab3.Aggregates"] = 3,
-        ["Lab3.AggregatesWithChildren"] = 1,
-        ["Lab3.StateMachineStates"] = 4,
-        ["Lab3.DomainEvents"] = 5,
-        ["Lab3.AggregateCanvases"] = 2,
-        ["Lab3.DomainTests"] = 50,
+        ["Lab3.Migrations"] = 1,
+        ["Lab3.InfrastructureTests"] = 15,
 
         // ЛР4
         ["Lab4.ArchitectureTests"] = 6,
-        ["Lab4.Adr"] = 2,
+        ["Lab4.Adr"] = 3,
+        ["Lab4.Commands"] = 6,
+        ["Lab4.Queries"] = 3,
+        ["Lab4.Repositories"] = 1,
+        ["Lab4.Validators"] = 1,
+        ["Lab4.PipelineBehaviors"] = 1,
+        ["Lab4.EventHandlers"] = 2,
+        ["Lab4.ApplicationTests"] = 30,
+        ["Lab4.Routes"] = 6,
+        ["Lab4.ApiTests"] = 8,
 
         // ЛР5
-        ["Lab5.Commands"] = 6,
-        ["Lab5.Queries"] = 3,
-        ["Lab5.Repositories"] = 1,
-        ["Lab5.Validators"] = 1,
-        ["Lab5.ValidatorDecorators"] = 1,
-        ["Lab5.EventHandlers"] = 2,
-        ["Lab5.ApplicationTests"] = 30,
+        ["Lab5.Screens"] = 5,
+        ["Lab5.Components"] = 3,
+        ["Lab5.Screenshots"] = 6,
 
         // ЛР6
-        ["Lab6.Migrations"] = 1,
-        ["Lab6.InfrastructureTests"] = 20,
+        ["Lab6.ViewModels"] = 5,
+        ["Lab6.PresentationTests"] = 20,
 
         // ЛР7
-        ["Lab7.Screens"] = 5,
-        ["Lab7.ViewModels"] = 5,
-        ["Lab7.PresentationTests"] = 20,
-        ["Lab7.Screenshots"] = 6,
+        ["Lab7.ApiTests"] = 16,
 
         // ЛР8
         ["Lab8.CoverageThreshold"] = 80,
@@ -123,7 +126,7 @@ public static class Thresholds
             });
             if (doc.RootElement.ValueKind != JsonValueKind.Object)
             {
-                return (result, "checks/thresholds.json має бути об'єктом JSON: { \"Lab3.Aggregates\": 2 }.");
+                return (result, "checks/thresholds.json має бути об'єктом JSON: { \"Lab2.Aggregates\": 2 }.");
             }
 
             foreach (var property in doc.RootElement.EnumerateObject())

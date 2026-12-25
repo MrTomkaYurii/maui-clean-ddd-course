@@ -1,0 +1,12 @@
+@startuml
+!include ../../../diagrams/theme.puml
+left to right direction
+component "Shop.Web\nподання, корінь композиції" as W
+component "Shop.Infrastructure\nадаптери: база, банк" as I
+component "Shop.Application\nсценарії, порти" as A
+component "Shop.Domain\nзамовлення, правила" as D #DCE6F2
+W --> A
+W ..> I : у корені\nкомпозиції
+I --> A
+A --> D
+@enduml

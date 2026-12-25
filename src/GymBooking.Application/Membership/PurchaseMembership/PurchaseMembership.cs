@@ -11,7 +11,7 @@ namespace GymBooking.Application.Membership.PurchaseMembership;
 /// <summary>
 /// Оформити абонемент. Visits = null означає безлімітний план.
 /// Псевдонім MembershipAggregate потрібен через CS0118: у цьому файлі ім'я Membership
-/// спершу знаходиться як простір імен GymBooking.Application.Membership (лекція 3, 2.4.5).
+/// спершу знаходиться як простір імен GymBooking.Application.Membership (лекція 1, розділ 1.20).
 /// </summary>
 public sealed record PurchaseMembership(
     Guid MemberId,

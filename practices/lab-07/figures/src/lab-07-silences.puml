@@ -1,0 +1,27 @@
+@startuml
+!include ../../../theme.puml
+hide footbox
+participant "Застосунок" as A
+participant "Мережа" as N
+participant "Сервер" as S
+database "База" as B
+group Тиша перша: запит не дійшов
+A ->x N : POST основна дія
+A <-- A : вийшов час
+note right of A : у базі нічого не змінилося
+end
+group Тиша друга: загубилася відповідь
+A -> N : POST основна дія
+N -> S : POST
+S -> B : зберегти
+B --> S : збережено
+S -->x N : 200
+A <-- A : вийшов час
+note right of A : дію вже виконано
+end
+A -> A : той самий виняток в обох випадках
+note right of A #DBE5F1
+«Невідомо, чи виконано»:
+перечитати стан, а не повторювати POST
+end note
+@enduml

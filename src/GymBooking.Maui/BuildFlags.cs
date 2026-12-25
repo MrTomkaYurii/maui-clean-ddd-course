@@ -13,6 +13,17 @@ internal static class BuildFlags
     public const bool DemoData = false;
 #endif
 
+    /// <summary>
+    /// Адреса сервера студії або <c>null</c>, якщо база живе на пристрої. Задається під час збирання:
+    /// <c>dotnet build -p:StudioServer=http://10.0.2.2:5080</c>.
+    /// </summary>
+    public static Uri? StudioServer { get; } = typeof(BuildFlags).Assembly
+        .GetCustomAttributes(typeof(System.Reflection.AssemblyMetadataAttribute), inherit: false)
+        .Cast<System.Reflection.AssemblyMetadataAttribute>()
+        .FirstOrDefault(a => a.Key == "StudioServer")?.Value is { Length: > 0 } address
+            ? new Uri(address)
+            : null;
+
 #if DEBUG
     public const bool Debug = true;
 #else

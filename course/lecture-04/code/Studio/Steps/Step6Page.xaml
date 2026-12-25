@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Studio"
+             x:Class="Studio.Steps.Step6Page"
+             Title="Крок 6" SafeAreaEdges="Container">
+    <Grid RowDefinitions="Auto,Auto,Auto,*">
+        <BoxView Grid.RowSpan="2" Color="{StaticResource FieldLight}" />
+        <Label Text="{x:Static local:Sample.DayHeading}" Style="{StaticResource FieldTitle}"
+               Margin="16,12,16,6" />
+        <ScrollView Grid.Row="1" Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+            <HorizontalStackLayout Spacing="6" Padding="12,0,12,16"
+                                   BindableLayout.ItemsSource="{x:Static local:Sample.Days}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="local:SampleDay">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="{Binding DayName}" Style="{StaticResource FieldText}"
+                                   HorizontalTextAlignment="Center" />
+                            <Border Style="{StaticResource DayDisc}">
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                        <Setter Property="BackgroundColor" Value="{StaticResource PlateYellowLight}" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Label Text="{Binding DayNumber}" FontSize="24" TextColor="White"
+                                       HorizontalOptions="Center" VerticalOptions="Center">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                                            <Setter Property="TextColor" Value="{StaticResource OnPlateYellowLight}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </Border>
+                        </VerticalStackLayout>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </HorizontalStackLayout>
+        </ScrollView>
+        <Button Grid.Row="2" Text="Ще можна записатися" Style="{StaticResource FilterChip}"
+                Margin="16,16,16,0" />
+        <CollectionView Grid.Row="3" ItemsSource="{x:Static local:Sample.NoSessions}">
+            <CollectionView.EmptyView>
+                <VerticalStackLayout Padding="32" Spacing="16" VerticalOptions="Center">
+                    <Label Text="На цей день занять не заплановано" Style="{StaticResource TitleMedium}"
+                           HorizontalTextAlignment="Center" />
+                    <Button Text="Запланувати заняття" HorizontalOptions="Center" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+        </CollectionView>
+        <Button Grid.Row="3" Style="{StaticResource Fab}" Text="+"
+                SemanticProperties.Description="Нове заняття" />
+    </Grid>
+</ContentPage>

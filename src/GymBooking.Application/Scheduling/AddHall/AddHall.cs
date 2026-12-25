@@ -24,8 +24,8 @@ public sealed class AddHallHandler(IHallRepository halls, IUnitOfWork unitOfWork
         }
 
         // Перевірка до збереження дає зрозуміле повідомлення. Унікальний індекс у базі лишається
-        // страховкою на випадок двох одночасних додавань (лекція 5). Поки демодані створювали
-        // зали самі, цієї перевірки бракувало непомітно; вкладка «Студія» її виявила (лекція 7).
+        // страховкою на випадок двох одночасних додавань (лекція 2, розділ 2.12). Поки демодані створювали
+        // зали самі, цієї перевірки бракувало непомітно; вкладка «Студія» її виявила (лекція 7, розділ 7.8).
         var existing = await halls.ListAsync(cancellationToken);
         if (existing.Any(h => string.Equals(h.Name.Value, name.Value.Value, StringComparison.OrdinalIgnoreCase)))
         {

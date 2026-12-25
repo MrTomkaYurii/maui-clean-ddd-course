@@ -22,7 +22,7 @@ dotnet run --project lab.Tests                    # тести
 | 5.2 | `Step2_Converters.cs`, `Step2b_WhoCreatesTheKey.cs` |
 | 5.3 | `Step3_Time.cs` |
 | 5.4 | `Step4_Aggregate.cs`, `Step4b_SplitQuery.cs`, `Step4c_Schema.cs` |
-| 5.5 | `Step5_Migrations.cs`, `Step5b_MigrationLog.cs` |
+| 5.5 | `Step5_Migrations.cs`, `Step5b_MigrationLog.cs`, `sql/look.sql` (запити до бази застосунку, вивід у `output/look.txt`) |
 | 5.6 | `Step6_Tracking.cs` |
 | 5.7 | `Step7_Outbox.cs` |
 | 5.8 | `Step8_Concurrency.cs`, `Step8b_TwoRegistrations.cs` |

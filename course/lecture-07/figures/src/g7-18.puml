@@ -1,0 +1,39 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam nodesep 30
+skinparam ranksep 45
+package "Maui" {
+ component "PurchaseMembershipPage\nрозмітку не чіпаємо" as Pg
+}
+package "Presentation" {
+ component "PurchaseMembership\nViewModel" as Vm $focus
+ component "Розклад, пошук,\nСтудія" as Vx
+}
+package "Application" {
+ component "BookSession,\nIMembershipGateway" as Bs $focus
+ component "CheckVisitAllowance,\nConsumeVisitPolicy" as Cv $focus
+ component "GetSchedule,\nSearchMembers" as Qs
+}
+package "Domain" {
+ component "MembershipPlan,\nMembership" as Mp $focus
+ component "TimeSlot, події\nпро візит" as Ev $focus
+ component "ClassSession.Book,\nлист очікування" as Cs
+}
+package "Client і Api" {
+ component "HttpSender,\nPurchaseRequest" as Ap $focus
+}
+package "Infrastructure" {
+ component "MembershipGateway,\nміграція, відображення" as In $focus
+}
+Pg ..> Vm
+Vm .[hidden].> Cv
+Vm ..> Ap
+Ap ..> Cv
+Vx ..> Qs
+Bs ..> Cs
+Bs ..> Ev
+Cv ..> Mp
+Qs ..> Cs
+In ..> Bs
+In ..> Cv
+@enduml

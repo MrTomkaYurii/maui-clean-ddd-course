@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Поріг покриття коду для CI (лекція 7, розділ 2.2).
+"""Поріг покриття коду для CI (лекція 7, крок 7.1).
 
 Читає звіт Cobertura, який створює `dotnet test --coverage --coverage-output-format cobertura`,
 і перевіряє покриття рядків для однієї збірки. Звіт тестів Application містить і Domain,

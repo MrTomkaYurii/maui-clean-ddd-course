@@ -1,6 +1,6 @@
 using GymBooking.Application;
-using GymBooking.Application.Abstractions.Persistence;
 using GymBooking.Application.Diagnostics.GetFailedEvents;
+using GymBooking.Application.Abstractions.Persistence;
 using GymBooking.Application.Membership.SearchMembers;
 using GymBooking.Application.Scheduling.GetSchedule;
 using GymBooking.Application.Scheduling.Ports;
@@ -41,7 +41,7 @@ public static class DependencyInjection
     /// <summary>
     /// DbContext, репозиторії, одиниця роботи, outbox і моделі читання. Параметр дає тестам
     /// підставити власне підключення (наприклад, базу SQLite в оперативній пам'яті).
-    /// Усе зареєстровано як scoped: одна операція — один DbContext і одна транзакція (лекція 4, таблиця 4.12).
+    /// Усе зареєстровано як scoped: одна операція — один DbContext і одна транзакція (лекція 4, крок 4.4).
     /// </summary>
     public static IServiceCollection AddPersistence(
         this IServiceCollection services, Action<DbContextOptionsBuilder> configureDatabase)
@@ -63,14 +63,14 @@ public static class DependencyInjection
             sp.GetRequiredService<OutboxProcessor>(),
             sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<DatabaseInitializer>>()));
 
-        // CQRS рівня 1: запит розкладу читає проєкцію просто з бази (лекція 5, розділ 2.5).
-        services.AddQueryHandler<GetSchedule, IReadOnlyList<SessionSummaryDto>, EfGetScheduleHandler>();
+        // CQRS рівня 1: запит розкладу читає проєкцію просто з бази (лекція 5, крок 5.9).
+        services.ReplaceQueryHandler<GetSchedule, IReadOnlyList<SessionSummaryDto>, EfGetScheduleHandler>();
 
-        // Версія 1.1: пошук клієнтів теж читає базу напряму (лекція 7, розділ 2.7).
-        services.AddQueryHandler<SearchMembers, IReadOnlyList<MemberSummaryDto>, EfSearchMembersHandler>();
+        // Версія 1.1: пошук клієнтів теж читає базу напряму (лекція 7, крок 7.8).
+        services.ReplaceQueryHandler<SearchMembers, IReadOnlyList<MemberSummaryDto>, EfSearchMembersHandler>();
 
         // Невдалі події бачить людина, а не лише журнал (лекція 7, крок 7.3).
-        services.AddQueryHandler<GetFailedEvents, IReadOnlyList<FailedEventDto>, EfGetFailedEventsHandler>();
+        services.ReplaceQueryHandler<GetFailedEvents, IReadOnlyList<FailedEventDto>, EfGetFailedEventsHandler>();
         return services;
     }
 

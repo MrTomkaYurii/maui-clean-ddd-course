@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace CourseChecks;
 
-/// <summary>ЛР7 «Мобільний застосунок»: MVVM без MAUI у ViewModels, екрани, тести (FRAME §4, §6).</summary>
+/// <summary>ЛР7 «Застосунок цілком: екран, сервер, база».</summary>
 [UpTo(7)]
 public sealed class Lab7Checks
 {
@@ -10,121 +10,61 @@ public sealed class Lab7Checks
 
     [Fact]
     [Trait("Lab", "7")]
-    public void ЛР7_Presentation_не_знає_Microsoft_Maui()
+    public void ЛР7_Проєкт_Client_знає_лише_Presentation()
     {
         var p = Repo.Product;
-        var presentation = Repo.Require("Presentation", 7);
-        var problems = new List<string>();
-        problems.AddRange(Repo.PackageReferences(Repo.CsprojOf("Presentation"))
-            .Where(pkg => pkg.StartsWith("Microsoft.Maui", StringComparison.OrdinalIgnoreCase) || pkg.StartsWith("CommunityToolkit.Maui", StringComparison.OrdinalIgnoreCase))
-            .Select(pkg => $"src/{p}.Presentation/{p}.Presentation.csproj: пакет {pkg}"));
-        var csprojText = File.ReadAllText(Repo.CsprojOf("Presentation"));
-        if (Regex.IsMatch(csprojText, @"<UseMaui>\s*true\s*</UseMaui>", RegexOptions.IgnoreCase))
-        {
-            problems.Add($"src/{p}.Presentation/{p}.Presentation.csproj: <UseMaui>true</UseMaui>");
-        }
-
-        problems.AddRange(Arch.ReferencedAssemblies(presentation, "Microsoft.Maui", "CommunityToolkit.Maui").Select(a => $"збірка посилається на {a}"));
-        problems.AddRange(Arch.Violations(presentation, ["Microsoft.Maui", "CommunityToolkit.Maui"]));
+        var client = Repo.Require("Client", 7);
+        var problems = Repo.ProjectReferences(Repo.CsprojOf("Client"))
+            .Except([$"{p}.Presentation", $"{p}.Application"], StringComparer.Ordinal)
+            .Select(r => $"{p}.Client → {r}: заборонене посилання")
+            .Concat(Arch.Violations(client, [$"{p}.Infrastructure", $"{p}.Api", $"{p}.Maui", "Microsoft.Maui", "Microsoft.EntityFrameworkCore", "Microsoft.Data.Sqlite"]));
         Fail.IfAny(problems,
-            $"ЛР7: ViewModels і решта Presentation не посилаються на Microsoft.Maui — так вони тестуються на будь-якій ОС (FRAME §4; {Where}). Порушення:");
+            $"ЛР7: клієнт сервера не знає ні бази, ні MAUI, ні самого сервера ({Where}). Порушення:");
+        Fail.Unless(!Repo.HasSrc("Maui") || Repo.ProjectReferences(Repo.CsprojOf("Maui")).Contains($"{p}.Client"),
+            $"ЛР7: src/{p}.Maui не посилається на {p}.Client, тож застосунок не може звернутися до сервера ({Where}).");
     }
 
     [Fact]
     [Trait("Lab", "7")]
-    public void ЛР7_ViewModels_нащадки_ObservableObject()
+    public void ЛР7_Друга_реалізація_порту_ISender()
     {
         var p = Repo.Product;
-        var presentation = Repo.Require("Presentation", 7);
-        Fail.Unless(Repo.PackageReferences(Repo.CsprojOf("Presentation")).Any(pkg => pkg.Equals("CommunityToolkit.Mvvm", StringComparison.OrdinalIgnoreCase)),
-            $"ЛР7: src/{p}.Presentation має посилатися на пакет CommunityToolkit.Mvvm (FRAME §2, §4.1).");
-
-        var viewModels = Repo.TypesOf(presentation)
-            .Where(t => t.IsClass && !t.IsAbstract && t.Name.EndsWith("ViewModel", StringComparison.Ordinal))
-            .ToList();
-        var observable = viewModels.Where(t => Names.DerivesFrom(t, "ObservableObject")).ToList();
-
-        // Незмінний рядок списку (лише get-властивості, без команд) може бути простим класом або record:
-        // йому нема про що сповіщати інтерфейс. Усе, що має стан чи команди, — нащадок ObservableObject.
-        var broken = viewModels.Except(observable).Where(HasStateOrCommands).Select(t => t.FullName ?? t.Name);
-        Fail.IfAny(broken,
-            $"ЛР7: ViewModel зі станом або командами має бути нащадком ObservableObject з CommunityToolkit.Mvvm, інакше екран не дізнається про зміни (FRAME §4.1; {Where}). Не успадковують:");
-        Fail.IfBelow(observable.Count, "Lab7.ViewModels", $"ViewModels екранів (нащадків ObservableObject) у src/{p}.Presentation",
-            $"{Where}, частина 1.", observable.Select(t => t.Name));
-    }
-
-    private static bool HasStateOrCommands(Type t)
-    {
-        var properties = t.GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
-        var hasSetter = properties.Any(pr => pr.SetMethod is { IsPublic: true } setter &&
-                                             !setter.ReturnParameter.GetRequiredCustomModifiers().Any(m => m.Name == "IsExternalInit"));
-        var hasCommand = properties.Any(pr => pr.PropertyType.Name.EndsWith("Command", StringComparison.Ordinal) ||
-                                              pr.PropertyType.GetInterfaces().Any(i => i.Name == "ICommand"));
-        return hasSetter || hasCommand;
+        var client = Repo.Require("Client", 7);
+        var port = Repo.TypesOf(Repo.Require("Presentation", 7)).FirstOrDefault(t => t.IsInterface && t.Name == "ISender");
+        Fail.Unless(port is not null, $"ЛР7: у src/{p}.Presentation немає порту ISender, з якого почався ЛР6 ({Where}).");
+        Fail.Unless(Repo.TypesOf(client).Any(t => t.IsClass && !t.IsAbstract && port!.IsAssignableFrom(t)),
+            $"ЛР7: у src/{p}.Client немає класу, що реалізує {port!.FullName}: саме він замінює локальну роботу зверненням до сервера ({Where}).");
     }
 
     [Fact]
     [Trait("Lab", "7")]
-    public void ЛР7_Екрани_MAUI()
+    public void ЛР7_Токен_лише_в_захищеному_сховищі()
     {
         var p = Repo.Product;
-        var maui = Repo.SrcDir("Maui");
-        Fail.Unless(Repo.HasSrc("Maui"), $"Немає проєкту src/{p}.Maui/{p}.Maui.csproj: для ЛР7 він обов'язковий.");
-        var pages = Directory.EnumerateFiles(maui, "*.xaml", SearchOption.AllDirectories)
-            .Where(f => !Repo.IsBuildOutput(f))
-            .Where(f =>
-            {
-                var name = Path.GetFileName(f);
-                if (name is "App.xaml" or "AppShell.xaml")
-                {
-                    return false;
-                }
-
-                return name.EndsWith("Page.xaml", StringComparison.Ordinal) || File.ReadAllText(f).Contains("<ContentPage", StringComparison.Ordinal);
-            })
-            .Select(Path.GetFileNameWithoutExtension)
-            .ToList();
-        Fail.IfBelow(pages.Count, "Lab7.Screens", $"екранів (*Page.xaml або ContentPage) у src/{p}.Maui",
-            $"{Where}: список, деталі, форма створення, форма зміни/дії, налаштування/довідка.", pages!);
+        var sources = Repo.CsFiles(Repo.PathOf("src")).Select(f => (Path: f, Code: Repo.CodeWithoutComments(f))).ToList();
+        Fail.IfAny(sources.Where(f => Regex.IsMatch(f.Code, @"\bPreferences\b[^;]{0,120}[Tt]oken")).Select(f => Repo.Relative(f.Path)),
+            $"ЛР7: токен входу не можна класти в Preferences: це звичайний файл ({Where}). Знайдено в:");
+        Fail.Unless(sources.Any(f => f.Code.Contains("SecureStorage", StringComparison.Ordinal)),
+            $"ЛР7: у src/{p}.Maui не знайдено SecureStorage: токен має зберігатися в захищеному сховищі пристрою ({Where}).");
     }
 
     [Fact]
     [Trait("Lab", "7")]
-    public void ЛР7_Навігація_через_порт_і_карта_екранів()
+    public void ЛР7_Тести_застосунок_і_сервер()
     {
         var p = Repo.Product;
-        Repo.Require("Presentation", 7);
-        var shell = Repo.CsFiles(Repo.SrcDir("Presentation"))
-            .Where(f => Regex.IsMatch(Repo.CodeWithoutComments(f), @"\bShell\s*\.\s*Current\b|\bRouting\s*\.\s*RegisterRoute\b"))
-            .Select(Repo.Relative);
-        Fail.IfAny(shell,
-            $"ЛР7: ViewModels переходять між екранами через власний порт навігації (інтерфейс у Presentation, реалізація в {p}.Maui), а не через Shell.Current ({Where}, частина 2). Знайдено в:");
-        Fail.IfAny(Docs.MissingOrEmpty(["docs/design/10-screens.md"]),
-            $"ЛР7: потрібна карта екранів docs/design/10-screens.md ({Where}, завдання 1.1):");
+        Fail.Unless(Repo.HasTests("Api.Tests") && Repo.ProjectReferences(Path.Combine(Repo.TestsDir("Api.Tests"), $"{p}.Api.Tests.csproj")).Contains($"{p}.Client"),
+            $"ЛР7: tests/{p}.Api.Tests має посилатися на {p}.Client, щоб перевіряти застосунок і сервер разом ({Where}).");
+        Fail.IfBelow(Repo.CountTests("Api.Tests"), "Lab7.ApiTests",
+            $"тестів у tests/{p}.Api.Tests (тести сервера з ЛР4 разом із новими тестами «застосунок і сервер»)", $"{Where}.");
     }
 
     [Fact]
     [Trait("Lab", "7")]
-    public void ЛР7_Тести_Presentation()
+    public void ЛР7_Рішення_записано()
     {
-        var p = Repo.Product;
-        Fail.Unless(Repo.HasTests("Presentation.Tests"), $"ЛР7: немає проєкту tests/{p}.Presentation.Tests/{p}.Presentation.Tests.csproj (FRAME §3).");
-        Fail.IfBelow(Repo.CountTests("Presentation.Tests"), "Lab7.PresentationTests", $"тестів ViewModel у tests/{p}.Presentation.Tests",
-            $"{Where}, частина 2: стани екрана, команди, помилки полів.");
-    }
-
-    [Fact]
-    [Trait("Lab", "7")]
-    public void ЛР7_Знімки_екранів()
-    {
-        string[] imageExt = [".png", ".jpg", ".jpeg", ".webp"];
-        // Місце знімків за інструкцією ЛР7 — docs/labs/lab-07/; docs/screenshots/ теж приймається.
-        var images = new[] { Repo.PathOf("docs", "labs", "lab-07"), Repo.PathOf("docs", "screenshots") }
-            .Where(Directory.Exists)
-            .SelectMany(d => Directory.EnumerateFiles(d, "*", SearchOption.AllDirectories));
-        var list = images.Where(f => imageExt.Contains(Path.GetExtension(f).ToLowerInvariant())).Select(Repo.Relative).ToList();
-        Fail.IfBelow(list.Count, "Lab7.Screenshots", "знімків екрана з емулятора (PNG/JPG у docs/labs/lab-07/)",
-            $"docs/labs/lab-07/ з іменами NN-екран-стан-тема.png ({Where}, завдання 2.7); посилання на знімки — у звіті lab-07.md.", list);
+        Fail.IfAny(Docs.MissingOrEmpty(["docs/design/12-client-server.md"]),
+            $"ЛР7: потрібен документ про застосунок і сервер ({Where}):");
     }
 
     [Fact]

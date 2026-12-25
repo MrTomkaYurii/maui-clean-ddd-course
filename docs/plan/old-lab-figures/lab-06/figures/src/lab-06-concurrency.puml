@@ -1,0 +1,18 @@
+@startuml
+!include ../../../theme.puml
+actor "Дія 1" as A
+participant "Область 1\n(свій DbContext)" as C1
+database "SQLite" as F
+participant "Область 2\n(свій DbContext)" as C2
+actor "Дія 2" as B
+F --> C1 : агрегат, Version = 7
+F --> C2 : агрегат, Version = 7
+A -> C1 : метод агрегата: успіх
+B -> C2 : метод агрегата: успіх
+C1 -> F : UPDATE … SET Version = 8\nWHERE Id = … AND Version = 7
+F --> C1 : змінено 1 рядок, зафіксовано
+C2 -> F : UPDATE … SET Version = 8\nWHERE Id = … AND Version = 7
+F --> C2 : змінено 0 рядків
+C2 -> C2 : DbUpdateConcurrencyException\n→ відкат усієї транзакції\n→ ConcurrencyConflictException
+C2 --> B : «Дані щойно змінив інший користувач.\nОновіть екран і повторіть дію»
+@enduml

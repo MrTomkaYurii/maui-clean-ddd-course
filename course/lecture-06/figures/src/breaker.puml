@@ -1,0 +1,12 @@
+@startuml
+!include ../../../diagrams/theme.puml
+left to right direction
+state "Замкнений" as c : запити йдуть
+state "Розімкнений" as o : відмова одразу
+state "Проба" as h : один запит
+[*] --> c
+c --> o : 5 невдач\nпоспіль
+o --> h : минуло\n30 с
+h --> c : вдалося
+h --> o : ні
+@enduml

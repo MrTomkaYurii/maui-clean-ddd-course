@@ -44,7 +44,6 @@ public sealed class SessionDetailsViewModelTests
         var olena = vm.Bookings.ShouldHaveSingleItem();
         olena.CanCancel.ShouldBeTrue();
         olena.CanMarkVisit.ShouldBeFalse();
-        olena.Initials.ShouldBe("ОШ");
         olena.StatusText.ShouldBe("Записано");
         vm.BookingsHeader.ShouldBe("Записані (1)");
         vm.WaitlistHeader.ShouldBe("Лист очікування (1)");

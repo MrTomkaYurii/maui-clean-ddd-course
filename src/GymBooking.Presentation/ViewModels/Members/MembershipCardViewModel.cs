@@ -16,7 +16,8 @@ public sealed class MembershipCardViewModel
         Visits = dto.TotalVisits is int total
             ? $"Залишилось {dto.RemainingVisits} з {total}"
             : "Без обмеження візитів";
-        VisitsRatio = dto.TotalVisits is int all && all > 0 ? (double)(dto.RemainingVisits ?? 0) / all : 1;
+        TotalVisits = dto.TotalVisits ?? 0;
+        RemainingVisits = dto.RemainingVisits ?? 0;
         StatusText = dto.Status switch
         {
             MembershipStatus.Active => "Чинний",
@@ -26,6 +27,7 @@ public sealed class MembershipCardViewModel
             MembershipStatus.Expired => "Строк минув",
             _ => string.Empty,
         };
+        CanFreeze = IsUsable && dto.FrozenFrom is null;
         AccessibleDescription = $"{PlanName}, {StatusText}, {Period}, {Visits}";
     }
 
@@ -39,11 +41,19 @@ public sealed class MembershipCardViewModel
 
     public string Visits { get; }
 
-    public double VisitsRatio { get; }
+    public int TotalVisits { get; }
+
+    public int RemainingVisits { get; }
+
+    /// <summary>Безлімітний абонемент не має числа візитів, тож і штанги для нього немає.</summary>
+    public bool HasVisitLimit => TotalVisits > 0;
 
     public string StatusText { get; }
 
     public bool IsUsable => Status is MembershipStatus.Active or MembershipStatus.Upcoming;
+
+    /// <summary>Кнопка «Заморозити» є лише там, де дія має шанс вдатися. Остаточно вирішує домен (BR-09).</summary>
+    public bool CanFreeze { get; }
 
     public string AccessibleDescription { get; }
 }

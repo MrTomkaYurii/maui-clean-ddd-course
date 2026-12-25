@@ -135,7 +135,7 @@ public sealed partial class NewSessionViewModel : ViewModelBase, IPageLifecycle
 
     /// <summary>
     /// Вихід із порожнього стану. Без нього форма в релізній збірці була глухим кутом:
-    /// вона просила тренера і зал, але не казала, де їх додати (лекція 7).
+    /// вона просила тренера і зал, але не казала, де їх додати (лекція 7, розділ 7.8).
     /// </summary>
     [RelayCommand]
     private Task OpenStudioAsync() => _navigator.GoToAsync(Routes.Studio);

@@ -1,0 +1,22 @@
+@startuml
+!include ../../../diagrams/theme.puml
+hide footbox
+participant "Запит 1" as a
+participant "Запит 2" as b
+participant "SemaphoreSlim" as s
+participant "Сховище" as k
+participant "Сервер" as v
+v --> a : 401
+v --> b : 401
+a -> s : чекаю черги
+b -> s : чекаю черги
+s --> a : заходь
+a -> v : обмін R1
+v --> a : A2, R2
+a -> k : зберегти
+a -> s : готово
+s --> b : заходь
+b -> k : що там?
+k --> b : уже A2
+note right of b : обмін не потрібен
+@enduml

@@ -1,0 +1,28 @@
+@startuml
+!include ../../../diagrams/theme.puml
+class "Сторінка" as Page
+class TinyMediator #DCE6F2 {
+  SendAsync(request) : TResponse
+}
+interface "IHandler<TRequest, TResponse>" as IH {
+  HandleAsync(request)
+}
+interface "IBehavior<TRequest, TResponse>" as IB {
+  HandleAsync(request, next)
+}
+class AskCallback <<повідомлення>> {
+  Name
+  Phone
+}
+class AskCallbackHandler
+class LogBehavior
+class ValidationBehavior
+Page --> TinyMediator
+Page ..> AskCallback : створює
+TinyMediator --> "1" IH
+TinyMediator --> "0..*" IB
+IH <|.. AskCallbackHandler
+IB <|.. LogBehavior
+IB <|.. ValidationBehavior
+AskCallbackHandler ..> AskCallback
+@enduml

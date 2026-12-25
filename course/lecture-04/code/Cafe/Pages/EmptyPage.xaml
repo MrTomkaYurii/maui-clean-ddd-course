@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Cafe"
+             x:Class="Cafe.Pages.EmptyPage"
+             Title="Порожній список">
+    <CollectionView ItemsSource="{x:Static local:Menu.Nothing}">
+        <CollectionView.EmptyView>
+            <VerticalStackLayout Padding="32" Spacing="12">
+                <Image Source="cup.png" HeightRequest="72" Opacity="0.4" />
+                <Label Text="Замовлень ще немає" FontSize="20" HorizontalOptions="Center" />
+                <Button Text="Відкрити меню" HorizontalOptions="Center" />
+            </VerticalStackLayout>
+        </CollectionView.EmptyView>
+    </CollectionView>
+</ContentPage>

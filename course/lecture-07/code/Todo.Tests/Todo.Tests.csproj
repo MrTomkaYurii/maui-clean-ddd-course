@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>$(NetVersion)</TargetFramework><OutputType>Exe</OutputType><NoWarn>$(NoWarn);xUnit1051</NoWarn></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Todo.Core\Todo.Core.csproj" />
+    <ProjectReference Include="..\Todo.Server\Todo.Server.csproj" />
+  </ItemGroup>
+  <ItemGroup><Using Include="Xunit" /><Using Include="Shouldly" /></ItemGroup>
+</Project>

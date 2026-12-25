@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  Новий абонемент (UC-07). Тарифи — картки-радіокнопки: їх небагато, і людині легше порівняти
+  їх поруч, ніж розкривати список. Обраний тариф виділено рамкою і тлом, а не лише кольором тексту.
+-->
+<views:ViewModelPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                     xmlns:views="clr-namespace:GymBooking.Maui.Views"
+                     xmlns:controls="clr-namespace:GymBooking.Maui.Controls"
+                     xmlns:dto="clr-namespace:GymBooking.Application.Membership.GetMemberMemberships;assembly=GymBooking.Application"
+                     xmlns:vm="clr-namespace:GymBooking.Presentation.ViewModels.Members;assembly=GymBooking.Presentation"
+                     x:Class="GymBooking.Maui.Views.Members.PurchaseMembershipPage"
+                     x:DataType="vm:PurchaseMembershipViewModel"
+                     Title="{Binding Title}">
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource Space3}">
+            <Label Text="Тариф" Style="{StaticResource SectionHeader}" Margin="0,0,0,4" />
+            <VerticalStackLayout x:Name="PlanList" BindableLayout.ItemsSource="{Binding Plans}"
+                                 RadioButtonGroup.GroupName="plans"
+                                 RadioButtonGroup.SelectedValue="{Binding SelectedPlan}"
+                                 Spacing="8">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:PlanOption">
+                        <RadioButton Style="{StaticResource PlanCard}" WidthRequest="{Binding Width, Source={x:Reference PlanList}, x:DataType=VerticalStackLayout}" Value="{Binding .}"
+                                     SemanticProperties.Description="{Binding Name}"
+                                     SemanticProperties.Hint="{Binding Description}">
+                            <RadioButton.Content>
+                                <!-- Вміст живе всередині шаблону радіокнопки і не успадковує контекст рядка, тож беремо його з Value. -->
+                                <VerticalStackLayout Spacing="4"
+                                                     BindingContext="{Binding Value, Source={RelativeSource AncestorType={x:Type RadioButton}}, x:DataType=RadioButton}">
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                        <Label Text="{Binding Name}" Style="{StaticResource TitleMedium}" />
+                                        <Label Grid.Column="1" Text="{Binding Description}" Style="{StaticResource Secondary}"
+                                               HorizontalTextAlignment="End" VerticalOptions="Center" />
+                                    </Grid>
+                                    <controls:BarbellView HeightRequest="24" IsVisible="{Binding HasVisitLimit}"
+                                                          Status="{x:Static dto:MembershipStatus.Active}"
+                                                          Total="{Binding VisitCount}" Filled="{Binding VisitCount}" />
+                                </VerticalStackLayout>
+                            </RadioButton.Content>
+                        </RadioButton>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <controls:FormField Label="Початок дії" Margin="0,8,0,0">
+                <DatePicker Date="{Binding StartDate}" MinimumDate="{Binding MinimumDate}" Format="d MMMM yyyy" />
+            </controls:FormField>
+
+            <Border Style="{StaticResource Banner.Danger}" IsVisible="{Binding FormError, Converter={StaticResource NotEmpty}}">
+                <Label Text="{Binding FormError}" Style="{StaticResource BannerText.Danger}" />
+            </Border>
+
+            <Button Text="Оформити" Command="{Binding SaveCommand}" IsEnabled="{Binding IsNotBusy}" Margin="0,8,0,0" />
+        </VerticalStackLayout>
+    </ScrollView>
+</views:ViewModelPage>

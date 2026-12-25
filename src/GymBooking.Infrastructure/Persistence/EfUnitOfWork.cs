@@ -11,7 +11,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace GymBooking.Infrastructure.Persistence;
 
 /// <summary>
-/// Одиниця роботи на EF Core: адаптер порту <see cref="IUnitOfWork"/> (лекція 5, розділ 2.2).
+/// Одиниця роботи на EF Core: адаптер порту <see cref="IUnitOfWork"/> (лекція 2, розділ 2.15).
 /// Одне збереження робить чотири речі:
 /// 1) збирає доменні події з усіх відстежуваних агрегатів і кладе їх у outbox;
 /// 2) підвищує версію кожного зміненого агрегата і записує порядок листа очікування;
@@ -65,7 +65,7 @@ internal sealed class EfUnitOfWork(GymBookingDbContext db, TimeProvider time, IS
                 "Такі самі дані щойно зберіг інший користувач. Оновіть екран і перевірте введене.", ex);
         }
 
-        // Лише після фіксації: події описують факти, що вже сталися (лекція 3, розділ 2.5).
+        // Лише після фіксації: події описують факти, що вже сталися (лекція 1, розділ 1.20).
         foreach (var root in roots)
         {
             root.ClearDomainEvents();
@@ -104,7 +104,7 @@ internal sealed class EfUnitOfWork(GymBookingDbContext db, TimeProvider time, IS
     /// Версія — властивість агрегата цілком, а не одного рядка. Запис на заняття додає рядок у Bookings
     /// і не змінює жодної колонки ClassSessions, проте конфліктувати має саме заняття: два адміністратори,
     /// що записують на останнє місце, змінюють один агрегат. Тому зміна будь-якого дочірнього рядка
-    /// підвищує версію кореня (лекція 5, розділ 2.4).
+    /// підвищує версію кореня (лекція 2, розділ 2.15).
     /// </summary>
     private void BumpVersionsOfChangedAggregates()
     {

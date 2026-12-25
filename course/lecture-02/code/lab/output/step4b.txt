@@ -1,0 +1,27 @@
+AsSingleQuery: команд 1, рядків від бази 100
+AsSplitQuery : команд 3, рядків від бази 26
+
+SELECT "c"."Id", "c"."CancellationReason", "c"."Capacity", "c"."HallId", "c"."IsCancelled", "c"."Title", "c"."TrainerId", "c"."Version", "c"."Duration", "c"."Start"
+FROM "ClassSessions" AS "c"
+ORDER BY "c"."Id"
+LIMIT 2;
+
+SELECT "b"."Id", "b"."BookedAt", "b"."ClassSessionId", "b"."ClosedAt", "b"."MemberId", "b"."Status", "c0"."Id"
+FROM (
+    SELECT "c"."Id"
+    FROM "ClassSessions" AS "c"
+    ORDER BY "c"."Id"
+    LIMIT 1
+) AS "c0"
+INNER JOIN "Bookings" AS "b" ON "c0"."Id" = "b"."ClassSessionId"
+ORDER BY "c0"."Id";
+
+SELECT "w"."Id", "w"."ClassSessionId", "w"."JoinedAt", "w"."MemberId", "w"."Position", "c1"."Id"
+FROM (
+    SELECT "c"."Id"
+    FROM "ClassSessions" AS "c"
+    ORDER BY "c"."Id"
+    LIMIT 1
+) AS "c1"
+INNER JOIN "WaitlistEntries" AS "w" ON "c1"."Id" = "w"."ClassSessionId"
+ORDER BY "c1"."Id"

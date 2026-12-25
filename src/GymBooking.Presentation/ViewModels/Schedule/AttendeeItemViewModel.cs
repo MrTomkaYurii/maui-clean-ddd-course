@@ -11,7 +11,6 @@ public sealed class AttendeeItemViewModel
         ArgumentNullException.ThrowIfNull(dto);
         MemberId = dto.MemberId;
         Name = dto.MemberName;
-        Initials = InitialsOf(dto.MemberName);
         Status = dto.Status;
         // Статуси сформульовано безособово («Записано», а не «Записаний»): застосунок не знає
         // і не повинен вгадувати граматичний рід клієнта.
@@ -39,9 +38,6 @@ public sealed class AttendeeItemViewModel
 
     public string Name { get; }
 
-    /// <summary>«ОШ» для кружечка-аватара.</summary>
-    public string Initials { get; }
-
     public AttendeeStatus Status { get; }
 
     public string StatusText { get; }
@@ -53,9 +49,6 @@ public sealed class AttendeeItemViewModel
     public bool HasActions => CanCancel || CanMarkVisit;
 
     public string AccessibleDescription { get; }
-
-    internal static string InitialsOf(string name) =>
-        string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
 }
 
 /// <summary>Рядок листа очікування.</summary>
@@ -65,9 +58,7 @@ public sealed class WaitlistItemViewModel(WaitlistItemDto dto, bool canLeave)
 
     public string Name { get; } = dto.MemberName;
 
-    public string Initials { get; } = AttendeeItemViewModel.InitialsOf(dto.MemberName);
-
-    public string PositionText { get; } = $"№ {dto.Position}";
+    public string PositionText { get; } = dto.Position.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
     public bool CanLeave { get; } = canLeave;
 

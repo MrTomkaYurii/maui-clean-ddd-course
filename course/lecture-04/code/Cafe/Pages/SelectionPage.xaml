@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Cafe"
+             x:Class="Cafe.Pages.SelectionPage"
+             Title="Виділення">
+    <CollectionView ItemsSource="{x:Static local:Menu.Short}" SelectionMode="Multiple"
+                    SelectionChanged="OnSelectionChanged">
+        <CollectionView.Footer>
+            <Label x:Name="Total" Padding="16" FontAttributes="Bold" Text="Виберіть напої" />
+        </CollectionView.Footer>
+        <CollectionView.ItemTemplate>
+            <DataTemplate x:DataType="local:Drink">
+                <Label Text="{Binding Name}" Padding="16" />
+            </DataTemplate>
+        </CollectionView.ItemTemplate>
+    </CollectionView>
+</ContentPage>

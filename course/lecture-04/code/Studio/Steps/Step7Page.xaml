@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Studio"
+             x:Class="Studio.Steps.Step7Page"
+             Title="Крок 7" SafeAreaEdges="Container">
+    <VerticalStackLayout>
+        <VerticalStackLayout Style="{StaticResource Field}" x:DataType="local:SampleSession"
+                             BindingContext="{x:Static local:Sample.Summary}">
+            <Label Text="{Binding TimeRange}" Style="{StaticResource FieldTitle}" FontSize="64" />
+            <Label Text="{Binding Title}" Style="{StaticResource FieldTitle}" FontSize="34" />
+            <Label Text="{Binding Details}" Style="{StaticResource FieldText}" />
+        </VerticalStackLayout>
+        <VerticalStackLayout Padding="16" Spacing="10" x:DataType="local:SampleSession"
+                             BindingContext="{x:Static local:Sample.Summary}">
+            <local:SimpleBarbell HeightRequest="72" Total="{Binding Capacity}" Filled="{Binding Occupied}" />
+            <Label Text="{Binding BadgeText}" Style="{StaticResource Secondary}" />
+        </VerticalStackLayout>
+    </VerticalStackLayout>
+</ContentPage>

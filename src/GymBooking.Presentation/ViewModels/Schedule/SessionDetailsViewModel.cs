@@ -180,7 +180,6 @@ public sealed partial class SessionDetailsViewModel(
         var details = result.Value;
         _status = details.Summary.Status;
         Summary = new SessionCardViewModel(details.Summary, time);
-        Title = details.Summary.Title;
         DayText = StudioFormat.LongDay(DateOnly.FromDateTime(time.ToStudio(details.Summary.Start).DateTime));
         CancellationReason = details.CancellationReason;
         CancellationWouldBeLate = details.CancellationWouldBeLate && details.Summary.Status == SessionStatus.Scheduled;

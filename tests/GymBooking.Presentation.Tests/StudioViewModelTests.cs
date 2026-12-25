@@ -13,16 +13,28 @@ using GymBooking.Presentation.ViewModels.Studio;
 
 namespace GymBooking.Presentation.Tests;
 
-/// <summary>Вкладка «Студія» і її форми (лекція 7).</summary>
+/// <summary>Вкладка «Студія» і її форми (лекція 7, розділ 7.8).</summary>
 public sealed class StudioViewModelTests
 {
     private static readonly StudioTrainerDto Olena = new(Guid.NewGuid(), "Олена Коваль", IsActive: true);
     private static readonly StudioTrainerDto Taras = new(Guid.NewGuid(), "Тарас Гнатюк", IsActive: false);
     private static readonly HallOptionDto BigHall = new(Guid.NewGuid(), "Великий зал", 21);
 
-    private static StudioViewModel Create(Ui ui, FakeDiagnostics? diagnostics = null) =>
-        new(ui.Sender, ui.Navigator, new FakeAppVersion { DisplayVersion = "1.1", Build = "2" },
-            diagnostics ?? new FakeDiagnostics(), ui.Dialogs, ui.Errors);
+    private static StudioViewModel Create(Ui ui, FakeDiagnostics? diagnostics = null, FakeTheme? theme = null) =>
+        new(ui.Sender, ui.Navigator, ui.Account, new FakeAppVersion { DisplayVersion = "1.1", Build = "2" },
+            theme ?? new FakeTheme(), diagnostics ?? new FakeDiagnostics(), ui.Dialogs, ui.Errors);
+
+    [Fact]
+    public void Chosen_theme_is_applied_at_once()
+    {
+        var theme = new FakeTheme { Current = ThemeChoice.Dark };
+        var vm = Create(new Ui(), theme: theme);
+        vm.SelectedTheme.Name.ShouldBe("Темна");
+
+        vm.SelectedTheme = vm.Themes.Single(t => t.Choice == ThemeChoice.Light);
+
+        theme.Current.ShouldBe(ThemeChoice.Light);
+    }
 
     [Fact]
     public async Task Empty_studio_tells_what_is_missing_before_sessions_can_be_planned()

@@ -1,3 +1,7 @@
+using GymBooking.Application.Abstractions.Behaviors;
+using GymBooking.Application.Scheduling.CancelBooking;
+using GymBooking.Domain.SharedKernel;
+using MediatR;
 using GymBooking.Application.Abstractions.Messaging;
 using GymBooking.Application.Abstractions.Validation;
 using GymBooking.Application.Scheduling.BookSession;
@@ -34,35 +38,61 @@ public sealed class DispatcherAndValidationTests
     }
 
     [Fact]
-    public void Handler_is_resolved_wrapped_in_the_validation_decorator()
+    public void Validation_is_the_innermost_behavior_and_logging_the_outermost()
     {
         using var app = new TestApp();
 
-        var handler = app.Services.GetRequiredService<ICommandHandler<BookSession, BookingOutcome>>();
+        var behaviors = app.Services
+            .GetServices<IPipelineBehavior<BookSession, Result<BookingOutcome>>>()
+            .Select(b => b.GetType().GetGenericTypeDefinition());
 
-        handler.ShouldBeOfType<ValidatingCommandHandler<BookSession, BookingOutcome>>();
+        behaviors.ShouldBe([typeof(LoggingBehavior<,>), typeof(ValidationBehavior<,>)]);
     }
 
     [Fact]
-    public void Every_handler_in_the_application_assembly_is_registered()
+    public async Task Command_without_a_result_goes_through_the_same_validation()
     {
         using var app = new TestApp();
-        var handlerInterfaces = ApplicationAssembly.Reference.GetTypes()
-            .Where(t => t is { IsClass: true, IsAbstract: false } && !t.IsGenericTypeDefinition)
-            .SelectMany(t => t.GetInterfaces())
-            .Where(i => i.IsGenericType && IsHandlerInterface(i.GetGenericTypeDefinition()))
-            .Distinct()
+
+        var result = await app.Dispatcher.SendAsync(new CancelBooking(Guid.Empty, Guid.Empty));
+
+        result.ShouldFailWith(ValidationErrors.Code);
+        app.UnitOfWork.SaveCount.ShouldBe(0);
+    }
+
+    [Fact]
+    public void Every_message_has_exactly_one_handler()
+    {
+        using var app = new TestApp();
+        var messages = ConcreteTypes()
+            .SelectMany(t => t.GetInterfaces(), (type, contract) => (type, contract))
+            .Where(x => x.contract.IsGenericType && x.contract.GetGenericTypeDefinition() == typeof(IRequest<>))
             .ToList();
 
-        handlerInterfaces.ShouldNotBeEmpty();
-        foreach (var handlerInterface in handlerInterfaces)
+        messages.ShouldNotBeEmpty();
+        foreach (var (type, contract) in messages)
         {
-            app.Services.GetService(handlerInterface).ShouldNotBeNull($"Не зареєстровано {handlerInterface}.");
+            var handler = typeof(IRequestHandler<,>).MakeGenericType(type, contract.GetGenericArguments()[0]);
+            app.Services.GetServices(handler).Count().ShouldBe(1, $"Обробників для {type.Name} має бути рівно один.");
         }
     }
 
-    private static bool IsHandlerInterface(Type definition) =>
-        definition == typeof(ICommandHandler<>)
-        || definition == typeof(ICommandHandler<,>)
-        || definition == typeof(IQueryHandler<,>);
+    [Fact]
+    public void Every_validator_is_registered()
+    {
+        using var app = new TestApp();
+        var validators = ConcreteTypes()
+            .SelectMany(t => t.GetInterfaces(), (type, contract) => (type, contract))
+            .Where(x => x.contract.IsGenericType && x.contract.GetGenericTypeDefinition() == typeof(IValidator<>))
+            .ToList();
+
+        validators.ShouldNotBeEmpty();
+        foreach (var (type, contract) in validators)
+        {
+            app.Services.GetServices(contract).ShouldContain(v => v!.GetType() == type, $"Не зареєстровано {type.Name}.");
+        }
+    }
+
+    private static IEnumerable<Type> ConcreteTypes() => ApplicationAssembly.Reference.GetTypes()
+        .Where(t => t is { IsClass: true, IsAbstract: false } && !t.IsGenericTypeDefinition);
 }

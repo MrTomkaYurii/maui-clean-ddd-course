@@ -1,0 +1,10 @@
+SELECT "b"."Title", (
+    SELECT COUNT(*)
+    FROM "AuthorBook" AS "a"
+    WHERE "b"."Id" = "a"."BookId") AS "Authors"
+FROM "Books" AS "b"
+WHERE "b"."Year" >= 1900
+ORDER BY "b"."Title"
+
+Дванадцять стільців, авторів 2
+Лісова пісня, авторів 1

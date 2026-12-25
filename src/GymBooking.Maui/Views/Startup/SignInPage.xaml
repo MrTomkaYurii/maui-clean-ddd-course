@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Вхід працівника (лекція 6, розділ 6.11). З'являється лише в застосунку, зібраному з адресою сервера. -->
+<views:ViewModelPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                     xmlns:views="clr-namespace:GymBooking.Maui.Views"
+                     xmlns:controls="clr-namespace:GymBooking.Maui.Controls"
+                     xmlns:vm="clr-namespace:GymBooking.Presentation.ViewModels.Startup;assembly=GymBooking.Presentation"
+                     x:Class="GymBooking.Maui.Views.Startup.SignInPage"
+                     x:DataType="vm:SignInViewModel"
+                     Title="Вхід"
+                     Shell.TabBarIsVisible="False">
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource Space4}">
+            <Border Style="{StaticResource Banner.Info}" IsVisible="{Binding Reason, Converter={StaticResource NotEmpty}}">
+                <Label Text="{Binding Reason}" Style="{StaticResource BannerText.Info}" />
+            </Border>
+
+            <controls:FormField Label="Логін">
+                <Entry x:Name="LoginEntry" Text="{Binding Login}" Placeholder="marina" MaxLength="40"
+                       Keyboard="Plain" ReturnType="Next" />
+            </controls:FormField>
+
+            <controls:FormField Label="Пароль">
+                <Entry Text="{Binding Password}" IsPassword="True" MaxLength="100"
+                       ReturnType="Go" ReturnCommand="{Binding SignInCommand}" />
+            </controls:FormField>
+
+            <Border Style="{StaticResource Banner.Danger}" IsVisible="{Binding FormError, Converter={StaticResource NotEmpty}}">
+                <Label Text="{Binding FormError}" Style="{StaticResource BannerText.Danger}" />
+            </Border>
+
+            <Button Text="Увійти" Command="{Binding SignInCommand}" IsEnabled="{Binding IsNotBusy}" Margin="0,8,0,0" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HorizontalOptions="Center" />
+        </VerticalStackLayout>
+    </ScrollView>
+</views:ViewModelPage>

@@ -1,0 +1,16 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam componentStyle uml2
+skinparam nodesep 40
+component "GymBooking.Api\n<size:11><plain>маршрути, токени, корінь композиції</plain></size>" as W #DCE6F2
+component "GymBooking.Maui + Presentation\n<size:11><plain>екрани, корінь композиції</plain></size>" as M
+component "GymBooking.Application\n<size:11><plain>команди, запити, порти</plain></size>" as A
+component "GymBooking.Infrastructure\n<size:11><plain>EF Core, перекладачі, скринька</plain></size>" as I
+component "GymBooking.Domain" as D
+W --> A
+M --> A
+W ..> I : реєстрація
+M ..> I : реєстрація
+I --> A
+A --> D
+@enduml

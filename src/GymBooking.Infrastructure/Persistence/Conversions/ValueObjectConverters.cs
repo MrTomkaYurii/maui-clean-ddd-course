@@ -8,7 +8,7 @@ namespace GymBooking.Infrastructure.Persistence.Conversions;
 // Під час читання значення знову проходить фабрику Create: якщо в базі опинилися дані,
 // що не задовольняють правило (наприклад, після зміни правила), завантаження впаде
 // з винятком, і порушення не пройде в домен непоміченим. Ціну цього рішення і
-// альтернативу обговорює лекція 5, розділ 1.4.
+// альтернативу обговорює лекція 2, розділ 2.12.
 
 internal sealed class SessionTitleConverter()
     : ValueConverter<SessionTitle, string>(v => v.Value, s => SessionTitle.Create(s).Value);

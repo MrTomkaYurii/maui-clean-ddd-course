@@ -1,0 +1,20 @@
+@startuml
+!include ../../../../diagrams/theme.puml
+hide footbox
+actor "Адміністратор" as A
+box "Розклад" #F3F4F6
+participant "Заняття" as S
+end box
+participant "доставка\nподій" as D
+box "Абонементи" #F3F4F6
+participant "обробник" as H
+participant "Абонемент" as M
+end box
+A -> S : відмітити відвідування Олени
+S -> D : подія: відвідування відмічено\n(хто, яке заняття, коли)
+S --> A : готово
+note over D : трохи згодом
+D -> H : подія
+H -> M : списати візит за цей запис
+M -> M : уже списано?\nтоді нічого не робити
+@enduml

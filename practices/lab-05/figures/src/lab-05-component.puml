@@ -1,0 +1,21 @@
+@startuml
+!include ../../../theme.puml
+skinparam nodesep 45
+skinparam ranksep 45
+class "Сторінка списку" as P1 <<View, XAML>>
+class "Сторінка деталей" as P2 <<View, XAML>>
+class "<ВашКомпонент>" as C $focus {
+  +Total : BindableProperty
+  +Filled : BindableProperty
+  +Status : BindableProperty
+  -OnChanged() : оновити вигляд
+}
+class "ContentView" as V <<розмітка XAML>>
+class "GraphicsView" as G <<полотно, Draw>>
+class "Colors.xaml, Styles.xaml" as T <<токени>>
+P1 ..> C : <U+00A0>прив'язка\n<U+00A0>до властивостей
+P2 ..> C : <U+00A0>інші дані,\n<U+00A0>той самий елемент
+C --|> V : <U+00A0>або
+C --|> G
+C ..> T : <U+00A0>роль кольору
+@enduml

@@ -1,5 +1,5 @@
 using GymBooking.Application;
-using GymBooking.Application.Abstractions.Messaging;
+using GymBooking.Application.Abstractions.Behaviors;
 using GymBooking.Application.Abstractions.Validation;
 using GymBooking.Application.Membership.RegisterMember;
 using GymBooking.Application.Scheduling.BookSession;
@@ -12,31 +12,32 @@ namespace GymBooking.Workshop.Tests;
 
 public sealed class Step45Tests
 {
+    private readonly List<string> _log = [];
+    private readonly BookSession _empty = new(Guid.Empty, Guid.Empty);
+
+    private TextLogBehavior<BookSession, Result<BookingOutcome>> Log => new(_log.Add);
+
+    private static ValidationBehavior<BookSession, Result<BookingOutcome>> Validation => new([new BookSessionValidator()]);
+
+    private static Task<Result<BookingOutcome>> Handler(CancellationToken cancellationToken) =>
+        throw new InvalidOperationException("До обробника команда не мала дійти.");
+
     [Fact]
     public async Task Outer_log_sees_commands_rejected_by_validation()
     {
-        using var app = new TestApp();
-        var log = new List<string>();
-        var validated = app.Services.GetRequiredService<ICommandHandler<BookSession, BookingOutcome>>();
-        var logged = new LoggingCommandHandler<BookSession, BookingOutcome>(validated, log.Add);
+        // Журнал -> валідація -> обробник: саме такий ланцюг складає MediatR.
+        await Log.Handle(_empty, ct => Validation.Handle(_empty, Handler, ct), CancellationToken.None);
 
-        await logged.HandleAsync(new BookSession(Guid.Empty, Guid.Empty));
-
-        log.ShouldBe(["BookSession: початок", "BookSession: відмова Validation"]);
+        _log.ShouldBe(["BookSession: початок", "BookSession: відмова Validation"]);
     }
 
     [Fact]
     public async Task Inner_log_does_not_see_them()
     {
-        using var app = new TestApp();
-        var log = new List<string>();
-        var logged = new LoggingCommandHandler<BookSession, BookingOutcome>(
-            app.Services.GetRequiredService<BookSessionHandler>(), log.Add);
-        var validated = new ValidatingCommandHandler<BookSession, BookingOutcome>(logged, [new BookSessionValidator()]);
+        // Валідація -> журнал -> обробник: відхилена команда до журналу не доходить.
+        await Validation.Handle(_empty, ct => Log.Handle(_empty, Handler, ct), CancellationToken.None);
 
-        await validated.HandleAsync(new BookSession(Guid.Empty, Guid.Empty));
-
-        log.ShouldBeEmpty();
+        _log.ShouldBeEmpty();
     }
 
     [Fact]

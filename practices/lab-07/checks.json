@@ -1,0 +1,363 @@
+{
+  "slug": "lab-07-client-server",
+  "number": 7,
+  "title": "Застосунок цілком: екран, сервер, база",
+  "max_points": 12.5,
+  "criteria": [
+    {
+      "id": "client-server-doc",
+      "group": "Рішення",
+      "title": "Що живе на сервері: документ і ADR",
+      "description": "Таблиця даних: де живе правда для кожного агрегата і хто її змінює. Таблиця екранів: маршрути, ролі, що бачить друга роль. ADR: рівень життя без мережі, підстави, числова умова перегляду.",
+      "weight": 1.0,
+      "type": "SemanticAI",
+      "prompt": "Умова перегляду має бути перевірюваною (число користувачів, частота, затримка), а не «за потреби». Де лежить: docs/design/12-client-server.md, docs/adr/.",
+      "file_patterns": [
+        "**/docs/design/12-client-server.md",
+        "**/docs/adr/*client*.md",
+        "**/docs/adr/*server*.md",
+        "**/docs/adr/*.md"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Таблиця: агрегат і де живе його правда"
+        },
+        {
+          "id": "p2",
+          "text": "Таблиця: екран, маршрути і ролі"
+        },
+        {
+          "id": "p3",
+          "text": "ADR називає обраний рівень роботи без мережі"
+        },
+        {
+          "id": "p4",
+          "text": "ADR має умову перегляду рішення"
+        }
+      ]
+    },
+    {
+      "id": "client-project",
+      "group": "Клієнт",
+      "title": "Проєкт Client і карта маршрутів",
+      "description": "HttpSender реалізує той самий порт ISender. Кожне повідомлення застосунку має маршрут у карті. Client не посилається на Infrastructure, Api, EF Core і MAUI.",
+      "weight": 1.4,
+      "type": "SemanticAI",
+      "prompt": "Якщо Client.csproj посилається на Infrastructure, Api або MAUI, останній пункт не зараховуй. Де лежить: src/<Product>.Client/.",
+      "file_patterns": [
+        "**/*.Client/**/*.cs",
+        "**/*.Client/*.csproj"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Клас у Client реалізує ISender через HttpClient"
+        },
+        {
+          "id": "p2",
+          "text": "Карта «повідомлення — метод і маршрут»"
+        },
+        {
+          "id": "p3",
+          "text": "Client.csproj посилається лише на Presentation або Application"
+        }
+      ]
+    },
+    {
+      "id": "completeness-boundary",
+      "group": "Клієнт",
+      "title": "Тест повноти карти і межі клієнта",
+      "description": "Тест перебирає всі повідомлення застосунку і вимагає маршрут для кожного. Архітектурний тест стереже залежності Client.",
+      "weight": 0.9,
+      "type": "SemanticAI",
+      "prompt": "Перелік повідомлень має збиратися рефлексією, а не писатися вручну. Де лежить: tests/.",
+      "file_patterns": [
+        "**/*Tests/**/*Route*.cs",
+        "**/*Tests/**/*Map*.cs",
+        "**/*.ArchitectureTests/**/*.cs",
+        "**/*.Api.Tests/**/*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Тест знаходить повідомлення рефлексією і перевіряє наявність маршруту"
+        },
+        {
+          "id": "p2",
+          "text": "Архітектурний тест меж проєкту Client"
+        }
+      ]
+    },
+    {
+      "id": "server-switch",
+      "group": "Клієнт",
+      "title": "Адреса сервера і перемикання однією реєстрацією",
+      "description": "Адреса приходить параметром збирання (-p:ApiServer=…). Є адреса — ISender замінює клієнт; немає — працює база пристрою. Час очікування задано явно (10–20 секунд). Збірка Release не дозволяє http://.",
+      "weight": 1.0,
+      "type": "SemanticAI",
+      "prompt": "Дозвіл cleartext-трафіку лише для Debug — правильно. Де лежить: src/<Product>.Maui/.",
+      "file_patterns": [
+        "**/*.Maui/MauiProgram.cs",
+        "**/*.Maui/*.csproj",
+        "**/*.Client/**/DependencyInjection.cs",
+        "**/*.Client/**/*Extensions.cs",
+        "**/*.Maui/Platforms/Android/AndroidManifest.xml",
+        "**/*.Maui/Platforms/Android/**/*.xml"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Властивість збирання з адресою сервера у .csproj"
+        },
+        {
+          "id": "p2",
+          "text": "Умовна заміна реєстрацій за наявності адреси"
+        },
+        {
+          "id": "p3",
+          "text": "Явний HttpClient.Timeout або тайм-аут запиту"
+        },
+        {
+          "id": "p4",
+          "text": "Незахищене з'єднання обмежено збіркою Debug"
+        }
+      ]
+    },
+    {
+      "id": "login",
+      "group": "Вхід",
+      "title": "Вхід: порт, ViewModel, сторінка",
+      "description": "Порт облікового запису: чи потрібен вхід, увійти, вийти, роль. Порожні поля — помилка без запиту; хибний пароль не стирає логін. Чотири тести: порожнє, хибний пароль, успіх, немає мережі.",
+      "weight": 1.2,
+      "type": "SemanticAI",
+      "prompt": "Назви можуть бути іншими: шукай за змістом (вхід, вихід, роль). Де лежить: src/<Product>.Presentation/, src/<Product>.Maui/Views/, tests/<Product>.Presentation.Tests/.",
+      "file_patterns": [
+        "**/*.Presentation/**/*Login*.cs",
+        "**/*.Presentation/**/*Account*.cs",
+        "**/*.Presentation/**/*SignIn*.cs",
+        "**/*.Maui/**/*Login*.xaml",
+        "**/*.Maui/**/*SignIn*.xaml",
+        "**/*.Presentation.Tests/**/*Login*.cs",
+        "**/*.Presentation.Tests/**/*SignIn*.cs",
+        "**/*.Presentation.Tests/**/*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Порт облікового запису в Presentation з входом і виходом"
+        },
+        {
+          "id": "p2",
+          "text": "ViewModel входу перевіряє порожні поля до запиту"
+        },
+        {
+          "id": "p3",
+          "text": "Тест хибного пароля"
+        },
+        {
+          "id": "p4",
+          "text": "Тест входу без мережі"
+        }
+      ]
+    },
+    {
+      "id": "token",
+      "group": "Вхід",
+      "title": "Токен у захищеному сховищі",
+      "description": "Токен зберігається лише в SecureStorage; вихід його видаляє. BearerHandler додає токен до кожного запиту. Код 401 прибирає токен і один раз повідомляє застосунку про потребу ввійти.",
+      "weight": 1.0,
+      "type": "SemanticAI",
+      "prompt": "Токен у Preferences або у файлі — перший пункт не зараховуй. Де лежить: src/<Product>.Maui/, src/<Product>.Client/.",
+      "file_patterns": [
+        "**/*.Client/**/*Bearer*.cs",
+        "**/*.Client/**/*Token*.cs",
+        "**/*.Client/**/*Handler*.cs",
+        "**/*.Maui/**/*Token*.cs",
+        "**/*.Maui/**/*Session*.cs",
+        "**/*.Maui/**/*Account*.cs",
+        "**/*.Maui/**/*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Токен записується і читається через SecureStorage"
+        },
+        {
+          "id": "p2",
+          "text": "Вихід видаляє токен (Remove)"
+        },
+        {
+          "id": "p3",
+          "text": "Обробник HTTP додає заголовок Authorization Bearer"
+        },
+        {
+          "id": "p4",
+          "text": "Відповідь 401 скидає токен і повідомляє застосунок"
+        }
+      ]
+    },
+    {
+      "id": "retry-unknown",
+      "group": "Мережа",
+      "title": "Повтор лише читання і чесне «невідомо»",
+      "description": "Читання повторюється 2–3 рази з паузами, лише для 502/503/504 та урваного з'єднання. Запис не повторюється ніколи. Загублена відповідь на запис дає «Не знаємо, чи збережено», а не «помилка».",
+      "weight": 1.4,
+      "type": "SemanticAI",
+      "prompt": "Автоматичний повтор POST/PUT/DELETE — критерій не виконано. Де лежить: src/<Product>.Client/.",
+      "file_patterns": [
+        "**/*.Client/**/*Retry*.cs",
+        "**/*.Client/**/*Sender*.cs",
+        "**/*.Client/**/*Handler*.cs",
+        "**/*.Client/**/*.cs",
+        "**/*.Api.Tests/**/*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Повтор обмежено читанням (GET)"
+        },
+        {
+          "id": "p2",
+          "text": "Повтор лише для тимчасових збоїв (502, 503, 504 або урване з'єднання)"
+        },
+        {
+          "id": "p3",
+          "text": "Окремий результат «невідомо» для запису без відповіді"
+        },
+        {
+          "id": "p4",
+          "text": "Паузи беруть час із TimeProvider"
+        }
+      ]
+    },
+    {
+      "id": "error-mapping",
+      "group": "Мережа",
+      "title": "Код помилки їде від сервера до поля",
+      "description": "ProblemDetails перетворюється на Error з тим самим кодом в одному місці. 401 → вхід, 403 → пояснення ролі, 409 → той самий виняток конфлікту. 500 і не-ProblemDetails → загальний текст без подробиць.",
+      "weight": 1.2,
+      "type": "SemanticAI",
+      "prompt": "Кілька місць перекладу в різних класах — перший пункт не зараховуй. Де лежить: src/<Product>.Client/.",
+      "file_patterns": [
+        "**/*.Client/**/*Problem*.cs",
+        "**/*.Client/**/*Error*.cs",
+        "**/*.Client/**/*Sender*.cs",
+        "**/*.Client/**/*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "ProblemDetails читається і повертається як Error з кодом сервера"
+        },
+        {
+          "id": "p2",
+          "text": "409 перетворюється на виняток або помилку конфлікту"
+        },
+        {
+          "id": "p3",
+          "text": "403 має пояснення для людини"
+        },
+        {
+          "id": "p4",
+          "text": "Відповідь, що не є ProblemDetails, має загальний текст"
+        }
+      ]
+    },
+    {
+      "id": "refresh",
+      "group": "Мережа",
+      "title": "Оновлення екранів після змін з іншого пристрою",
+      "description": "Екран перечитує дані, коли з'являється, без індикатора, якщо дані вже є. Видимий екран перечитує дані після повернення застосунку на передній план.",
+      "weight": 0.8,
+      "type": "SemanticAI",
+      "prompt": "Подія може бути OnResume, Window.Resumed або Activated. Де лежить: src/<Product>.Maui/, src/<Product>.Presentation/.",
+      "file_patterns": [
+        "**/*.Maui/App.xaml.cs",
+        "**/*.Maui/**/*Page.xaml.cs",
+        "**/*.Maui/**/*Behavior*.cs",
+        "**/*.Presentation/**/*Base*.cs",
+        "**/*.Presentation/**/*ViewModel.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Перечитування даних під час появи екрана (OnAppearing або поведінка)"
+        },
+        {
+          "id": "p2",
+          "text": "Перечитування після повернення застосунку на передній план"
+        },
+        {
+          "id": "p3",
+          "text": "Повторне завантаження без індикатора, якщо дані вже показано"
+        }
+      ]
+    },
+    {
+      "id": "end-to-end-tests",
+      "group": "Доказ",
+      "title": "Застосунок і сервер в одному тесті",
+      "description": "Справжній клієнт з'єднано зі справжнім сервером (WebApplicationFactory). «Кабель», що рветься за командою тесту: до або після відправлення. Вісім тестів: дія, відмова правила, повтор читання, відсутність повтору запису, «невідомо», 401, 403, конфлікт.",
+      "weight": 1.6,
+      "type": "SemanticAI",
+      "prompt": "Кількість тестів рахує CourseChecks; тут перевір, що названі випадки справді є. Де лежить: tests/<Product>.Api.Tests/.",
+      "file_patterns": [
+        "**/*.Api.Tests/**/*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Тест використовує клієнт Client поверх WebApplicationFactory"
+        },
+        {
+          "id": "p2",
+          "text": "Тестовий обробник уміє рвати з'єднання"
+        },
+        {
+          "id": "p3",
+          "text": "Тест: урваний запис не повторюється або дає «невідомо»"
+        },
+        {
+          "id": "p4",
+          "text": "Тест: відмова правила приходить із кодом BR"
+        },
+        {
+          "id": "p5",
+          "text": "Тест: відхилений токен або роль без права"
+        }
+      ]
+    },
+    {
+      "id": "report-path",
+      "group": "Доказ",
+      "title": "Звіт: сценарій, поломки, шлях дії",
+      "description": "Сценарій щонайменше з десяти кроків: «очікувано — фактично». Три навмисні поломки за схемою «симптом — де видно — причина». Таблиця шляху основної дії: крок, клас, проєкт, тест. README: як запустити сервер і застосунок двома командами.",
+      "weight": 0.7,
+      "type": "SemanticAI",
+      "prompt": "Шаблон із порожньою колонкою «фактично» не зараховуй. Де лежить: docs/labs/lab-07.md, README.md.",
+      "file_patterns": [
+        "**/docs/labs/lab-07.md",
+        "README.md"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Щонайменше десять кроків сценарію із заповненою колонкою «фактично»"
+        },
+        {
+          "id": "p2",
+          "text": "Три поломки із симптомом і причиною"
+        },
+        {
+          "id": "p3",
+          "text": "Таблиця шляху дії з класами і тестами"
+        },
+        {
+          "id": "p4",
+          "text": "README містить команди запуску сервера і застосунку"
+        }
+      ]
+    }
+  ]
+}

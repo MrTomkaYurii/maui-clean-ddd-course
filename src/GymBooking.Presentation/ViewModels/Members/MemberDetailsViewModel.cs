@@ -22,22 +22,29 @@ public sealed partial class MemberDetailsViewModel(
     public partial string Name { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial string Initials { get; set; } = string.Empty;
-
-    [ObservableProperty]
     public partial string Phone { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial string RegisteredText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasMemberships), nameof(HasUsableMembership))]
+    [NotifyPropertyChangedFor(nameof(HasMemberships), nameof(HasUsableMembership), nameof(MembershipHint))]
     public partial IReadOnlyList<MembershipCardViewModel> Memberships { get; set; } = [];
 
     public bool HasMemberships => Memberships.Count > 0;
 
     /// <summary>Без чинного абонемента клієнта не можна записати на заняття (BR-07): екран попереджає про це.</summary>
     public bool HasUsableMembership => Memberships.Any(m => m.IsUsable);
+
+    /// <summary>
+    /// Чому клієнта зараз не записати. Для замороженого абонемента порада інша: новий перетнувся б
+    /// з ним у часі, і домен відмовив би (BR-10).
+    /// </summary>
+    public string? MembershipHint =>
+        HasUsableMembership ? null
+        : Memberships.Any(m => m.Status == MembershipStatus.Frozen)
+            ? "Абонемент заморожено. Записати клієнта на заняття можна буде після паузи."
+            : "Немає чинного абонемента, тож записати клієнта на заняття не вийде. Оформіть новий абонемент.";
 
     public void ApplyParameters(IReadOnlyDictionary<string, object> parameters)
     {
@@ -60,6 +67,12 @@ public sealed partial class MemberDetailsViewModel(
         [Routes.MemberIdParameter] = _memberId,
     });
 
+    [RelayCommand]
+    private Task FreezeAsync(MembershipCardViewModel membership) => navigator.GoToAsync(Routes.FreezeMembership, new Dictionary<string, object>
+    {
+        [Routes.MembershipIdParameter] = membership.Id,
+    });
+
     private Task LoadAsync(bool showSpinner) => LoadPageAsync(async () =>
     {
         var profile = await sender.QueryAsync<GetMemberProfile, MemberProfileDto>(new GetMemberProfile(_memberId));
@@ -76,7 +89,6 @@ public sealed partial class MemberDetailsViewModel(
         }
 
         Name = Title = profile.Value.Name;
-        Initials = AttendeeItemViewModel.InitialsOf(profile.Value.Name);
         Phone = PhoneFormat.Pretty(profile.Value.Phone);
         RegisteredText = "Клієнт з " + StudioFormat.ShortDate(DateOnly.FromDateTime(time.ToStudio(profile.Value.RegisteredAt).DateTime));
         Memberships = memberships.Value.Select(m => new MembershipCardViewModel(m)).ToList();

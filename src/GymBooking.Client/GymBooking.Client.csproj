@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Клієнт Web API студії: другий адаптер порту ISender. Знає про HTTP, JSON і токен.
+    Не посилається ні на MAUI, ні на сам сервер: їх зв'язує лише контракт HTTP.
+  -->
+  <PropertyGroup>
+    <TargetFramework>$(NetVersion)</TargetFramework>
+    <RootNamespace>GymBooking.Client</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\GymBooking.Presentation\GymBooking.Presentation.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Http" />
+  </ItemGroup>
+</Project>

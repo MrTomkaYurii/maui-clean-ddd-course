@@ -54,10 +54,9 @@ public sealed class ScheduleViewModelTests
         vm.State.ShouldBe(PageState.Content);
         var card = vm.Sessions.ShouldHaveSingleItem();
         card.TimeRange.ShouldBe("18:00–19:00");
-        card.EndTime.ShouldBe("до 19:00");
         card.Badge.ShouldBe(SessionBadge.Open);
         card.BadgeText.ShouldBe("Вільно: 7 місць");
-        card.FillRatio.ShouldBe(0.3, tolerance: 0.001);
+        (card.Occupied, card.Capacity).ShouldBe((3, 10));
         card.AccessibleDescription.ShouldStartWith("Йога, 18:00–19:00, Олена Коваль, Зал 1.");
     }
 
@@ -72,7 +71,7 @@ public sealed class ScheduleViewModelTests
         await vm.AppearingCommand.ExecuteAsync(null);
 
         vm.Sessions[0].Badge.ShouldBe(SessionBadge.Full);
-        vm.Sessions[0].BadgeText.ShouldBe("Повне · у черзі 2");
+        vm.Sessions[0].BadgeText.ShouldBe("Повне, у черзі 2");
     }
 
     [Fact]

@@ -1,0 +1,19 @@
+PRAGMA journal_mode = 'wal';
+
+CREATE TABLE "Rooms" (
+    "Id" TEXT NOT NULL CONSTRAINT "PK_Rooms" PRIMARY KEY,
+    "Name" TEXT NOT NULL,
+    "MaxCapacity" INTEGER NOT NULL
+);
+
+-- Add викликано, команд до бази ще немає
+
+INSERT INTO "Rooms" ("Id", "MaxCapacity", "Name")
+VALUES (@p0, @p1, @p2);
+
+SELECT "r"."Id", "r"."MaxCapacity", "r"."Name"
+FROM "Rooms" AS "r"
+WHERE "r"."MaxCapacity" >= 10
+LIMIT 2
+
+Прочитано: Мала зала, місць 12

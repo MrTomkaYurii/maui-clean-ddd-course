@@ -1,0 +1,24 @@
+@startuml
+!include ../../../diagrams/theme.puml
+participant "Планшет" as C
+participant "Маршрут\nBookAsync" as R
+participant "Диспетчер\nі ланки" as M
+participant "BookSession\nHandler" as H
+participant "ClassSession" as S
+participant "База" as D
+C -> R : POST …/bookings\n{ memberId }
+note over C, R : токен і роль\nперевірено раніше
+R -> M : BookSession
+M -> M : форма правильна?
+M -> H : HandleAsync
+H -> D : заняття, право на візит
+H -> S : Book(member, now)
+S --> H : Booked або Waitlisted
+H -> D : зберегти зміни й подію
+H --> R : Result
+alt вдалося
+  R --> C : 200 { "status": "Booked" }
+else правило не дозволяє
+  R --> C : 422 { "code": "BR-07" }
+end
+@enduml

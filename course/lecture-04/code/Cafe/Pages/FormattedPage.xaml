@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Cafe"
+             x:Class="Cafe.Pages.FormattedPage"
+             Title="FormattedString">
+    <VerticalStackLayout Padding="16" Spacing="12">
+        <Label FontSize="18">
+            <Label.FormattedText>
+                <FormattedString>
+                    <Span Text="До сплати " />
+                    <Span Text="130 грн" FontAttributes="Bold" TextColor="{StaticResource Danger}" />
+                    <Span Text=", з них 10 " />
+                    <Span Text="знижка" TextDecorations="Underline" />
+                </FormattedString>
+            </Label.FormattedText>
+        </Label>
+    </VerticalStackLayout>
+</ContentPage>

@@ -7,6 +7,7 @@ internal static class Layers
     public const string Application = "GymBooking.Application";
     public const string Infrastructure = "GymBooking.Infrastructure";
     public const string Presentation = "GymBooking.Presentation";
+    public const string Api = "GymBooking.Api";
     public const string Maui = "GymBooking.Maui";
 
     public const string EntityFramework = "Microsoft.EntityFrameworkCore";

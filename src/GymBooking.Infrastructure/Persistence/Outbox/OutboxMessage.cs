@@ -3,10 +3,10 @@ namespace GymBooking.Infrastructure.Persistence.Outbox;
 /// <summary>
 /// Рядок outbox: доменна подія, збережена в тій самій транзакції, що й зміни агрегата.
 /// Поки <see cref="ProcessedAt"/> порожнє, подія вважається недоставленою, і під час наступного
-/// запуску <see cref="OutboxProcessor"/> передасть її обробникам ще раз (лекція 5, розділ 2.3).
+/// запуску <see cref="OutboxProcessor"/> передасть її обробникам ще раз (лекція 3, розділ 3.16).
 /// </summary>
 /// <remarks>
-/// Тут живуть технічні метадані доставки, про які домен не знає (лекція 3, розділ 2.5):
+/// Тут живуть технічні метадані доставки, про які домен не знає (лекція 1, розділ 1.20):
 /// ідентифікатор повідомлення, момент запису, кількість спроб і текст останньої помилки.
 /// </remarks>
 public sealed class OutboxMessage
@@ -15,7 +15,7 @@ public sealed class OutboxMessage
 
     public const int ErrorMaxLength = 1000;
 
-    /// <summary>Після стількох невдалих спроб подію більше не повторюють; її бачить власник у звіті (лекція 7).</summary>
+    /// <summary>Після стількох невдалих спроб подію більше не повторюють; її бачить власник у звіті (лекція 7, розділ 7.8).</summary>
     public const int MaxAttempts = 5;
 
     private OutboxMessage(Guid id, string type, string payload, DateTimeOffset occurredAt)

@@ -1,0 +1,20 @@
+@startuml
+!include ../../../theme.puml
+left to right direction
+skinparam nodesep 25
+skinparam ranksep 45
+rectangle "Хто просить\n(тест, консоль)" as UI
+rectangle "Зміна" as Cmd
+rectangle "Показ" as Qry $focus
+rectangle "Сховище:\nцілий агрегат (Include),\nвідстеження змін" as Rep
+rectangle "Агрегат\n(правила, інваріанти)" as Agg
+rectangle "Проєкція select new Dto:\nлише потрібні колонки,\nAsNoTracking, підзапити" as Proj $focus
+database "SQLite\n(одна база)" as DB
+UI --> Cmd : дія
+UI --> Qry : показ
+Cmd --> Rep
+Rep --> Agg
+Agg --> DB : SaveChanges\n(транзакція)
+Qry --> Proj
+Proj --> DB : один SELECT
+@enduml

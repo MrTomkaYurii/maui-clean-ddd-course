@@ -1,0 +1,31 @@
+@startuml
+!include ../../../../diagrams/theme.puml
+package "Scheduling" {
+class ClassSession <<корінь>> #DCE6F2
+class Booking
+class WaitlistEntry
+class Trainer <<корінь>> #DCE6F2
+class Hall <<корінь>> #DCE6F2
+class ScheduleConflictChecker <<доменний сервіс>>
+interface IMembershipGateway
+ClassSession *-- "0..50" Booking
+ClassSession *-- "0..*" WaitlistEntry
+ClassSession ..> Trainer : Id
+ClassSession ..> Hall : Id
+ScheduleConflictChecker ..> ClassSession
+}
+package "Membership" {
+class Member <<корінь>> #DCE6F2
+class Membership <<корінь>> #DCE6F2
+class MembershipPlan <<value object>>
+class DateRange <<value object>>
+Membership ..> Member : MemberId
+Membership *-- MembershipPlan
+Membership *-- "1..2" DateRange
+}
+package "Integration" {
+class MembershipGateway
+}
+MembershipGateway ..|> IMembershipGateway
+MembershipGateway ..> Membership
+@enduml

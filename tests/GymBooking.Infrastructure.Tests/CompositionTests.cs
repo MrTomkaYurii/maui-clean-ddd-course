@@ -14,7 +14,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace GymBooking.Infrastructure.Tests;
 
 /// <summary>
-/// Перевірка composition root без телефона (лекція 6, розділ 1.8). MAUI-проєкт тут не збирається,
+/// Перевірка composition root без телефона (лекція 5, розділ 5.11). MAUI-проєкт тут не збирається,
 /// тому порти інтерфейсу підмінено заглушками; решта реєстрацій — ті самі, що в MauiProgram.
 /// ValidateOnBuild знаходить пропущену реєстрацію ще під час побудови контейнера, а не тоді,
 /// коли людина вперше відкриє екран.
@@ -24,6 +24,7 @@ public sealed class CompositionTests
     public static TheoryData<Type> ViewModels =>
     [
         typeof(StartupViewModel),
+        typeof(SignInViewModel),
         typeof(ScheduleViewModel),
         typeof(SessionDetailsViewModel),
         typeof(NewSessionViewModel),
@@ -32,6 +33,7 @@ public sealed class CompositionTests
         typeof(MemberDetailsViewModel),
         typeof(RegisterMemberViewModel),
         typeof(PurchaseMembershipViewModel),
+        typeof(FreezeMembershipViewModel),
         typeof(StudioViewModel),
         typeof(NewTrainerViewModel),
         typeof(NewHallViewModel),
@@ -66,11 +68,18 @@ public sealed class CompositionTests
         services.AddSingleton<IAppInitializer, NullUi>();
         services.AddSingleton<IAppVersion, NullUi>();
         services.AddSingleton<IDiagnostics, NullUi>();
+        services.AddSingleton<IThemeService, NullUi>();
         return services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
     }
 
-    private sealed class NullUi : INavigator, IDialogService, IErrorReporter, IAppInitializer, IAppVersion, IDiagnostics
+    private sealed class NullUi : INavigator, IDialogService, IErrorReporter, IAppInitializer, IAppVersion, IDiagnostics, IThemeService
     {
+        public ThemeChoice Current => ThemeChoice.System;
+
+        public void Apply(ThemeChoice choice)
+        {
+        }
+
         public string DisplayVersion => "1.0";
 
         public string Build => "1";

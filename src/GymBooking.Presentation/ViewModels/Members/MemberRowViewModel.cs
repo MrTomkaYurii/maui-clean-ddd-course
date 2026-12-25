@@ -13,7 +13,5 @@ public sealed class MemberRowViewModel(MemberSummaryDto dto)
 
     public string Phone { get; } = PhoneFormat.Pretty(dto.Phone);
 
-    public string Initials { get; } = AttendeeItemViewModel.InitialsOf(dto.Name);
-
     public string AccessibleDescription { get; } = $"{dto.Name}, телефон {PhoneFormat.Pretty(dto.Phone)}";
 }

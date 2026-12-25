@@ -7,6 +7,10 @@ internal static class Theme
 
     public static Color Dark(string token) => Lookup(token + "Dark");
 
+    /// <summary>Колір для поточної теми: потрібен там, де малюємо самі і прив'язки немає.</summary>
+    public static Color Now(string token) =>
+        Microsoft.Maui.Controls.Application.Current?.RequestedTheme == AppTheme.Dark ? Dark(token) : Light(token);
+
     /// <summary>Встановлює колір властивості так, щоб він змінювався разом із темою системи.</summary>
     public static void SetColor(BindableObject target, BindableProperty property, string token) =>
         target.SetAppThemeColor(property, Light(token), Dark(token));

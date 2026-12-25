@@ -37,9 +37,38 @@ cd lectures/06-presentation-mvvm-maui/code/lab
 dotnet run            # 34 тести прикладів лекції
 ```
 
+<!-- паспорт -->
+
+**Паспорт лекції.** Кожен крок бере результат попереднього і лишає по собі щось, що можна відкрити, запустити або перевірити. Тримайте таблицю під рукою: якщо вихід кроку у вас ще не готовий, наступний крок не складеться.
+
+| Крок | Вхід | Вихід | Знадобиться |
+|:---|:---------|:------------|:------|
+| 6.1 | сторінка з лекції 3, запити з лекції 4 | ViewModel зі сповіщенням про зміни | 6.2, 6.7; ЛР7 |
+| 6.2 | однотипний код властивостей | `[ObservableProperty]`, `[RelayCommand]` | 6.3; ЛР7 |
+| 6.3 | порожній екран без пояснення | `PageState`, `ViewModelBase`, `StatePanel`, екран запуску | 6.7; ЛР7 |
+| 6.4 | екран, що завмирає | `ISender` з областю на операцію, порти екрана | 6.5; ЛР7 |
+| 6.5 | відповіді, що приходять не в тому порядку | номер запиту, пошук із затримкою, захист від подвійного дотику | 6.6; ЛР7 |
+| 6.6 | окремі екрани | Shell, `INavigator`, карта екранів | 6.8; ЛР7 |
+| 6.7 | ViewModel і маршрут | каталог компонентів, макети, прив'язки, «Розклад» зі штангою | 6.8, 6.9; ЛР7 |
+| 6.8 | сценарії, що можуть відмовити | `FormField`, словник «код → поле», форми | 7.1; ЛР7 |
+| 6.9 | готові екрани | токени, стилі, світла й темна теми | 7.1; ЛР7 |
+
+Паспорт лекції 6
+
+<!-- /паспорт -->
+
 # Частина 1. Екран, який знає свій стан
 
 ## 6.1 Місце зайняли, а екран не знає
+
+<!-- паспорт -->
+
+> **Вхід:** сторінка з лекції 3, запити з лекції 4.\
+> **Що робимо:** відокремлюємо стан екрана від сторінки.\
+> **Вихід:** ViewModel зі сповіщенням про зміни.\
+> **Готово, коли:** напис оновлюється без звернення до елемента.
+
+<!-- /паспорт -->
 
 Почнемо з першої скарги. На картці заняття написано «Вільно: 1». Адміністратор записує клієнта, запис проходить, у базі місць більше немає, а напис не змінився. Ніхто не помилився в правилах, усі тести лекцій 2–5 зелені. Де несправність?
 
@@ -460,15 +489,15 @@ public sealed class SessionCardViewModel
         Title = dto.Title;
         TimeRange = time.TimeRange(dto.Start, dto.End);
         StartTime = time.ToStudio(dto.Start).ToString("HH:mm", StudioFormat.Culture);
-        EndTime = "до " + time.ToStudio(dto.End).ToString("HH:mm", StudioFormat.Culture);
-        Details = $"{dto.TrainerName} · {dto.HallName}";
+        Details = $"{dto.TrainerName}, {dto.HallName}";
         Occupancy = $"{dto.Occupied} з {dto.Capacity}";
-        FillRatio = dto.Capacity == 0 ? 0 : Math.Clamp((double)dto.Occupied / dto.Capacity, 0, 1);
+        Capacity = dto.Capacity;
+        Occupied = dto.Occupied;
         Badge = BadgeOf(dto);
         BadgeText = Badge switch
         {
             SessionBadge.Open => $"Вільно: {StudioFormat.Plural(dto.Capacity - dto.Occupied, "місце", "місця", "місць")}",
-            SessionBadge.Full => dto.Waitlisted > 0 ? $"Повне · у черзі {dto.Waitlisted}" : "Повне",
+            SessionBadge.Full => dto.Waitlisted > 0 ? $"Повне, у черзі {dto.Waitlisted}" : "Повне",
             SessionBadge.InProgress => "Іде зараз",
             SessionBadge.Completed => "Завершено",
             SessionBadge.Cancelled => "Скасовано",
@@ -484,6 +513,15 @@ public sealed class SessionCardViewModel
 **Підсумок кроку.** Екран не стежить за даними, він слухає сповіщення. ViewModel зберігає стан і дії, не знає про сторінку і бачить ядро лише крізь сценарії та DTO. Залишилася дрібна незручність: сорок рядків коду заради одного числа.
 
 ## 6.2 Сорок рядків на три властивості
+
+<!-- паспорт -->
+
+> **Вхід:** однотипний код властивостей.\
+> **Що робимо:** передаємо його генератору CommunityToolkit.\
+> **Вихід:** `[ObservableProperty]`, `[RelayCommand]`.\
+> **Готово, коли:** видно, який код створено.
+
+<!-- /паспорт -->
 
 У картки з одним числом чотири десятки рядків. Екран розкладу має п'ять змінних властивостей, форма нового заняття — вдвічі більше, і в кожній той самий ритуал: поле, перевірка, подія, подія залежної властивості. У всьому застосунку 55 властивостей зі сповіщенням і 39 команд; написані руками, вони дали б багато сотень однакових рядків, у яких легко пропустити одну подію. Однаковий код пишуть неуважно, а неуважність тут коштує старого напису на екрані.
 
@@ -564,7 +602,7 @@ partial void OnOnlyOpenForBookingChanged(bool value);
 
 2.  Об'єкти `PropertyChangedEventArgs` створено один раз і закешовано у класі `__KnownINotifyPropertyChangedArgs`. Ручний варіант виділяв новий об'єкт при кожній зміні.
 
-3.  Частинні методи `On…Changing` і `On…Changed` — точки розширення. Якщо їх не реалізувати, компілятор прибере виклики повністю. GymBooking реалізує їх у трьох місцях: очищення помилки поля (лістинг 6.54), обмеження місткості після вибору залу (`OnSelectedHallChanged`) і запуск пошуку з затримкою (`OnSearchTextChanged`, крок 6.5).
+3.  Частинні методи `On…Changing` і `On…Changed` — точки розширення. Якщо їх не реалізувати, компілятор прибере виклики повністю. GymBooking реалізує їх у трьох місцях: очищення помилки поля (лістинг 6.58), обмеження місткості після вибору залу (`OnSelectedHallChanged`) і запуск пошуку з затримкою (`OnSearchTextChanged`, крок 6.5).
 
 Раніше бібліотека пропонувала інший синтаксис: атрибут на приватному полі, з якого генератор робив публічну властивість. Частинні властивості з'явилися в C# 13, і з версії 8.4 бібліотека рекомендує саме їх [7]. GymBooking використовує лише новий синтаксис, щоб у проєкті не змішувалися два стилі.
 
@@ -738,6 +776,15 @@ public sealed partial class SessionDetailsViewModel(
 **Підсумок кроку.** Однаковий код пише компілятор, ми пишемо лише те, що відрізняє властивість: її ім'я, тип і те, що від неї залежить. Тепер стан екрана можна додавати дешево. Час спитати, скільки станів у нього взагалі є.
 
 ## 6.3 Порожній екран означає що
+
+<!-- паспорт -->
+
+> **Вхід:** порожній екран без пояснення.\
+> **Що робимо:** описуємо стани екрана.\
+> **Вихід:** `PageState`, `ViewModelBase`, `StatePanel`, екран запуску.\
+> **Готово, коли:** кожен стан можна показати й перевірити.
+
+<!-- /паспорт -->
 
 Адміністратор відкриває розклад на неділю й бачить білу сторінку. Що це: дані ще йдуть, занять немає чи щось зламалося? Програма знає відповідь, людина ні. Три різні ситуації виглядають однаково, і в кожній треба робити інше: чекати, запланувати заняття, спробувати ще раз.
 
@@ -1130,12 +1177,18 @@ private async Task InitializeAsync()
     public static MauiApp CreateMauiApp()
     {
         var builder = MauiApp.CreateBuilder();
-        builder.UseMauiApp<App>().UseFlatInputs();
+        builder.UseMauiApp<App>().UseFlatInputs().ConfigureFonts(fonts =>
+        {
+            // Псевдоніми, на які посилаються стилі. Ліцензія шрифтів: docs/SofiaSans-OFL.txt.
+            fonts.AddFont("SofiaSans-Regular.ttf", "SofiaSans");
+            fonts.AddFont("SofiaSans-Bold.ttf", "SofiaSansBold");
+            fonts.AddFont("SofiaSansExtraCondensed-ExtraBold.ttf", "SofiaSansScore");
+        });
 
-        // Файл бази лежить у закритій теці застосунку.
+        // Файл бази лежить у закритій теці застосунку (лекція 5, крок 5.5).
         var databasePath = Path.Combine(FileSystem.AppDataDirectory, "gymbooking.db3");
 
-        // Журнал на пристрої. У навчальній збірці пишемо й інформаційні записи,
+        // Журнал на пристрої (лекція 7, крок 7.3). У навчальній збірці пишемо й інформаційні записи,
         // у релізній лише попередження і помилки. Повідомлення EF Core нижче попереджень не потрібні ніде:
         // це текст SQL-команд, і він заповнив би журнал за хвилину.
         var fileLog = new FileLog(new FileLogOptions(Path.Combine(FileSystem.AppDataDirectory, "logs"))
@@ -1187,6 +1240,15 @@ private async Task InitializeAsync()
 **Підсумок кроку.** Екран завжди перебуває рівно в одному з чотирьох станів, і кожен каже людині, що сталося й що робити. Помилки не гублять екран і не лишають його заблокованим. Але в стані `Loading` індикатор інколи не крутиться, а стоїть.
 
 ## 6.4 Екран завмер на дві секунди
+
+<!-- паспорт -->
+
+> **Вхід:** екран, що завмирає.\
+> **Що робимо:** звільняємо потік екрана.\
+> **Вихід:** `ISender` з областю на операцію, порти екрана.\
+> **Готово, коли:** під час запиту екран відповідає на дотик.
+
+<!-- /паспорт -->
 
 Адміністратор шукає в журналі за рік. Індикатор з'являється, застигає, планшет не реагує на дотики, потім усе разом стрибає вперед. Ми ж усюди писали `await`!
 
@@ -1590,6 +1652,15 @@ private static ServiceProvider BuildProvider()
 **Підсумок кроку.** `await` не переносить роботу, а лише не заважає чекати. SQLite працює там, звідки її покликали, тож кличемо її з фонового потоку. Кожна операція має власний контекст, а контейнер перевіряє це під час збирання. Екран вільний, і людина цим користується: натискає далі, не чекаючи відповіді.
 
 ## 6.5 Відповідь прийшла запізно
+
+<!-- паспорт -->
+
+> **Вхід:** відповіді, що приходять не в тому порядку.\
+> **Що робимо:** відкидаємо застарілі.\
+> **Вихід:** номер запиту, пошук із затримкою, захист від подвійного дотику.\
+> **Готово, коли:** тест із керованою затримкою зелений.
+
+<!-- /паспорт -->
 
 Адміністратор торкнувся «Вт», одразу передумав і торкнувся «Ср». Виділено середу, а в списку заняття вівторка. Він записує клієнта на стретчинг, якого в середу немає.
 
@@ -2191,6 +2262,15 @@ public async Task Successful_action_is_confirmed_with_a_toast_and_the_session_is
 
 ## 6.6 Від картки до картки
 
+<!-- паспорт -->
+
+> **Вхід:** окремі екрани.\
+> **Що робимо:** з'єднуємо їх маршрутами.\
+> **Вихід:** Shell, `INavigator`, карта екранів.\
+> **Готово, коли:** ViewModel не знає про Shell.
+
+<!-- /паспорт -->
+
 Адміністратор торкається картки «Пілатес» і хоче побачити, хто записаний. Команда у `ScheduleViewModel` вже знає, яку картку торкнули. Залишилося відкрити іншу сторінку, і тут виникає суперечність: сторінки — це MAUI, а ViewModel про MAUI не знає.
 
 ### Маршрут замість сторінки
@@ -2562,6 +2642,15 @@ internal sealed class MauiDialogService : IDialogService
 
 ## 6.7 Одна сторінка рядок за рядком
 
+<!-- паспорт -->
+
+> **Вхід:** ViewModel і маршрут.\
+> **Що робимо:** розмічаємо сторінку.\
+> **Вихід:** каталог компонентів, макети, прив'язки, «Розклад» зі штангою.\
+> **Готово, коли:** помилка в назві властивості зупиняє збірку.
+
+<!-- /паспорт -->
+
 З лекції 3 ми користуємося розміткою, яку здебільшого приймали на віру. Час прочитати `SchedulePage.xaml` повністю. Почнемо здалеку: що взагалі відбувається між словом `Entry` і полем на екрані телефону.
 
 ### Від елемента до телефона
@@ -2604,6 +2693,20 @@ internal static class InputChrome
     public static MauiAppBuilder UseFlatInputs(this MauiAppBuilder builder)
     {
         EntryHandler.Mapper.AppendToMapping(Key, (handler, _) => RemoveUnderline(handler.PlatformView));
+#if WINDOWS
+        PickerHandler.Mapper.AppendToMapping(Key + ".Title", (handler, picker) =>
+        {
+            handler.PlatformView.PlaceholderText = picker.Title;
+            handler.PlatformView.Loaded += (sender, _) =>
+            {
+                var list = (Microsoft.UI.Xaml.Controls.ComboBox)sender;
+                list.Header = null;
+                list.HeaderTemplate = null;
+            };
+        });
+        TimePickerHandler.Mapper.AppendToMapping(Key + ".Width", (handler, _) =>
+            handler.PlatformView.Loaded += (sender, _) => LetShrink((Microsoft.UI.Xaml.DependencyObject)sender));
+#endif
         PickerHandler.Mapper.AppendToMapping(Key, (handler, _) => RemoveUnderline(handler.PlatformView));
         DatePickerHandler.Mapper.AppendToMapping(Key, (handler, _) => RemoveUnderline(handler.PlatformView));
         TimePickerHandler.Mapper.AppendToMapping(Key, (handler, _) => RemoveUnderline(handler.PlatformView));
@@ -2619,10 +2722,37 @@ internal static class InputChrome
         }
 #endif
     }
+
+#if WINDOWS
+    // Найменшу ширину задано всередині шаблону WinUI, на кнопці, тож шукаємо її у візуальному дереві.
+    private static void LetShrink(Microsoft.UI.Xaml.DependencyObject parent)
+    {
+        for (var i = 0; i < Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChild(parent, i);
+            if (child is Microsoft.UI.Xaml.Controls.Button button)
+            {
+                button.MinWidth = 120;
+                button.MinHeight = 46;
+                ((Microsoft.UI.Xaml.FrameworkElement)button.Content).VerticalAlignment = Microsoft.UI.Xaml.VerticalAlignment.Center;
+                return;
+            }
+
+            LetShrink(child);
+        }
+    }
+#endif
 }
 ```
 
-Три деталі лістингу варто пояснити. Метод `AppendToMapping` додає новий рядок до таблиці, не замінюючи наявних, тож усі стандартні властивості поля працюють як раніше. Директива `#if ANDROID` обмежує платформний код однією платформою: на iOS і Windows метод нічого не робить, а збірка для них не знає про простори імен Android. Нарешті, mapper змінює *усі* поля застосунку, а не лише поля в `FormField`. Це прийнятно лише тому, що в GymBooking кожне поле стоїть у `FormField`; якби з'явилося поле без рамки, умову довелося б звузити. Глобальна дія — головний ризик налаштувань через mapper, і її варто документувати в коментарі.
+Прочитаймо лістинг по частинах.
+
+- **Таблиця відповідностей.** Mapper зберігає пари «властивість → дія над рідним елементом». Метод `AppendToMapping` додає новий рядок, не замінюючи наявних, тож усі стандартні властивості поля працюють як раніше.
+- **Android.** Рідне поле малює власне підкреслення. Рамка у нас уже є, тому відтінок підкреслення зроблено прозорим.
+- **Windows.** Там два інші сюрпризи. Список показує `Title` ще одним підписом над собою, тому його прибрано, а текст перенесено в підказку порожнього поля. Поле часу має всередині шаблону найменшу ширину 242 одиниці й у половині рядка обрізає хвилини. Властивості для цього немає, тож `LetShrink` спускається візуальним деревом до кнопки й дозволяє їй стиснутися. Зробити це раніше, ніж спрацює `Loaded`, не вийде: дерева ще немає.
+- **Директиви.** `#if ANDROID` і `#if WINDOWS` обмежують код однією платформою. На iOS методи нічого не роблять, а збірка для неї навіть не знає про чужі простори імен.
+
+Mapper змінює *усі* поля застосунку, а не лише поля в `FormField`. Це прийнятно лише тому, що в GymBooking кожне поле стоїть у `FormField`; якби з'явилося поле без рамки, умову довелося б звузити. Глобальна дія — головний ризик налаштувань через mapper, і її варто документувати в коментарі.
 
 
 ### Один проєкт і його життя
@@ -2637,17 +2767,22 @@ internal static class InputChrome
 | `MauiProgram.cs` | Корінь композиції | Реєстрація шарів, адаптерів і сторінок; налаштування полів вводу |
 | App.xaml, `AppShell.xaml` | Застосунок і оболонка навігації | Підключення словників ресурсів; вкладки «Розклад», «Клієнти» і «Студія» |
 | Views | Сторінки XAML | Дванадцять сторінок у чотирьох підтеках: Startup, Schedule, Members, Studio |
-| Controls | Власні компоненти | `FormField`, `StatePanel`, допоміжний клас `Theme` |
+| Controls | Власні компоненти | `FormField`, `StatePanel`, `BarbellView`, допоміжний клас `Theme` |
 | Converters | Перетворювачі значень для прив'язок | `ToneConverter`, `NotEmptyConverter`, `NotConverter` |
 | Services | Адаптери портів Presentation | `ShellNavigator`, `MauiDialogService`, `LoggerErrorReporter`, `MauiAppInitializer` |
 | Handlers | Налаштування обробників | `InputChrome` (лістинг 6.45) |
 | Resources/Styles | Словники ресурсів | Colors.xaml (токени кольорів), Styles.xaml (стилі елементів) |
+| Resources/Fonts | Шрифти | Sofia Sans: звичайний, напівжирний і вузький важкий |
 | Resources/Images, AppIcon, Splash | Векторні зображення | Логотип, піктограми вкладок, піктограма і заставка застосунку |
 | Platforms/Android | Платформний код Android | `MainActivity`, `MainApplication`, `AndroidManifest.xml` |
 
 Таблиця 6.26 — Структура проєкту `GymBooking.Maui`
 
-Векторні зображення заслуговують окремого пояснення. Файли SVG у Resources/Images не потрапляють у застосунок як SVG: під час збирання інструмент MAUI перетворює кожен із них на растрові PNG потрібних щільностей (на Android — для mdpi, hdpi, xhdpi і далі). Тому в XAML на зображення посилаються з розширенням .png: `Icon="tab_schedule.png"`. Так само з одного SVG генеруються піктограма застосунку всіх розмірів і заставка запуску. Колір фону піктограми і заставки (#1F6F5C) збігається з основним кольором візуальної системи (крок 6.9).
+![Рисунок 6.25 — Проєкт GymBooking.Maui у Solution Explorer](figures/fig-06-63.png){width=4.6in}
+
+Рисунок 6.25 показує ті самі теки такими, якими їх видно в Visual Studio. Коли шукаєте, де щось лежить, питайте себе, *що* ви хочете змінити: вигляд одного екрана — `Views`, вигляд усіх екранів одразу — `Resources`, поведінку рідного поля — `Handlers`. Якщо ж хочеться змінити правило, ви не в тому проєкті.
+
+Векторні зображення заслуговують окремого пояснення. Файли SVG у Resources/Images не потрапляють у застосунок як SVG: під час збирання інструмент MAUI перетворює кожен із них на растрові PNG потрібних щільностей (на Android — для mdpi, hdpi, xhdpi і далі). Тому в XAML на зображення посилаються з розширенням .png: `Icon="tab_schedule.png"`. Так само з одного SVG генеруються піктограма застосунку всіх розмірів і заставка запуску. Колір фону піктограми і заставки (#17614F) збігається з основним кольором візуальної системи (крок 6.9).
 
 
 Мобільний застосунок не керує власним життям: операційна система може поставити його на паузу, коли людина перемикається на інший застосунок, і знищити процес, коли бракує пам'яті. MAUI повідомляє про ці переходи подіями вікна, кожна з яких відповідає методу життєвого циклу платформи (таблиця 6.27).
@@ -2746,10 +2881,10 @@ public partial class SchedulePage : ViewModelPage
 
 ### Прив'язка зблизька
 
-За замовчуванням джерелом прив'язки є `BindingContext` елемента. `BindingContext` успадковується вниз по дереву: базова сторінка присвоює його собі (ViewModel), і всі елементи сторінки бачать ту саму ViewModel. Шаблони елементів списків змінюють контекст: усередині `DataTemplate` для картки заняття контекстом є вже `SessionCardViewModel`, а не ViewModel усього розкладу. Будову прив'язки показано на рисунку 6.25.
+За замовчуванням джерелом прив'язки є `BindingContext` елемента. `BindingContext` успадковується вниз по дереву: базова сторінка присвоює його собі (ViewModel), і всі елементи сторінки бачать ту саму ViewModel. Шаблони елементів списків змінюють контекст: усередині `DataTemplate` для картки заняття контекстом є вже `SessionCardViewModel`, а не ViewModel усього розкладу. Будову прив'язки показано на рисунку 6.26.
 
 
-![Рисунок 6.25 — Будова прив'язки на прикладі поля «Назва»](figures/fig-06-25.png){width=5.8in}
+![Рисунок 6.26 — Будова прив'язки на прикладі поля «Назва»](figures/fig-06-25.png){width=5.8in}
 
 Ціль прив'язки — завжди *прив'язувана властивість* (`BindableProperty`), тобто властивість, яку MAUI вміє відстежувати. Джерело — будь-який об'єкт, але щоб інтерфейс реагував на зміни, джерело має реалізувати `INotifyPropertyChanged` (крок 6.1). Без цього прив'язка прочитає значення один раз і більше не оновиться.
 
@@ -2765,9 +2900,9 @@ public partial class SchedulePage : ViewModelPage
 
 Таблиця 6.29 — Режими прив'язки
 
-Контекст змінюється на межі шаблону, і це найчастіше місце плутанини. Рисунок 6.26 показує, хто який об'єкт бачить.
+Контекст змінюється на межі шаблону, і це найчастіше місце плутанини. Рисунок 6.27 показує, хто який об'єкт бачить.
 
-![Рисунок 6.26 — Контекст прив'язки на сторінці розкладу](figures/fig-06-26.png){width=4.4in}
+![Рисунок 6.27 — Контекст прив'язки на сторінці розкладу](figures/fig-06-26.png){width=4.4in}
 
 > **Як читати цю діаграму.** Діаграма об'єктів UML: прямокутник — конкретний елемент сторінки, ромб — «містить». Пунктирна стрілка йде проти дерева: дотик до картки має знайти команду сторінки.
 
@@ -2801,64 +2936,111 @@ dotnet build -c Release   # Step7_Card.xaml(12,24): warning XC0045: Property "Ti
 **Лістинг 6.48** — Прив'язка з шаблону рядка до команди сторінки (`src/GymBooking.Maui/Views/Schedule/SessionDetailsPage.xaml`)
 
 ```xml
-<FlexLayout Wrap="Wrap" JustifyContent="End" IsVisible="{Binding CanMarkVisit}">
-    <Button Text="Візит" Style="{StaticResource TonalButton}" Margin="0,0,8,0"
+<HorizontalStackLayout Grid.Column="1" IsVisible="{Binding CanMarkVisit}">
+    <Button Text="Візит" Style="{StaticResource TonalButton}"
             Command="{Binding MarkAttendanceCommand, Source={RelativeSource AncestorType={x:Type vm:SessionDetailsViewModel}}, x:DataType=vm:SessionDetailsViewModel}"
             CommandParameter="{Binding .}"
             SemanticProperties.Description="{Binding Name, StringFormat='Позначити візит: {0}'}" />
-    <Button Text="Неявка" Style="{StaticResource OutlineButton}"
+    <Button Text="Неявка" Style="{StaticResource RowButton}"
             Command="{Binding RecordNoShowCommand, Source={RelativeSource AncestorType={x:Type vm:SessionDetailsViewModel}}, x:DataType=vm:SessionDetailsViewModel}"
             CommandParameter="{Binding .}"
             SemanticProperties.Description="{Binding Name, StringFormat='Позначити неявку: {0}'}" />
-</FlexLayout>
+</HorizontalStackLayout>
 ```
 
 У прив'язці команди три частини. `Source={RelativeSource AncestorType=…}` каже: знайди серед предків елемента той, чий контекст має тип `SessionDetailsViewModel`, і візьми його як джерело. `x:DataType=vm:SessionDetailsViewModel` усередині самої прив'язки повідомляє компілятору тип цього джерела. Без цього атрибута компілятор шукав би `MarkAttendanceCommand` у типі шаблону, `AttendeeItemViewModel`, і повідомив би, що такої властивості немає. `CommandParameter="{Binding .}"` передає команді поточний рядок — того відвідувача, біля якого натиснуто кнопку. Так одна команда сторінки обслуговує всі рядки списку, а рядок не потребує посилання на свого «батька».
 
 
+### Які елементи бувають
+
+Каталог MAUI великий, але на екрані він розпадається на п'ять груп. Щоб вибрати елемент, спершу вирішіть, що має зробити людина: прочитати, натиснути, ввести, вибрати чи погортати.
+
+| Що робить людина | Елементи | Як вибрати | Де в GymBooking |
+|:----------|:---------------|:----------------|:----------------|
+| читає | `Label`, `Image`, `GraphicsView` | текст — `Label`; малюнок із файлу — `Image`; малюнок, що залежить від даних, — `GraphicsView` | усі написи; логотип; штанга |
+| чекає | `ActivityIndicator`, `ProgressBar` | невідомо, скільки чекати, — перший; відомо частку — другий | `StatePanel` |
+| діє | `Button`, `ImageButton`, `TapGestureRecognizer`, `RefreshView`, `SwipeView` | дія завжди має бути на `Button`; жест без кнопки ніхто не знайде, хіба що це «потягнути, щоб оновити» | кнопки; рядок заняття; оновлення розкладу |
+| вводить текст | `Entry`, `Editor`, `SearchBar` | один рядок, кілька рядків, пошук | назва, телефон; пошук клієнта |
+| вибирає | `Picker`, `RadioButton`, `CheckBox`, `Switch`, `DatePicker`, `TimePicker`, `Stepper`, `Slider` | див. таблицю 6.31 | тренер і зал; тариф; дата; місткість |
+| гортає | `CollectionView`, `CarouselView`, `ScrollView` | багато однакових рядків, сторінки по одній, довга форма | розклад, клієнти; форми |
+
+Таблиця 6.30 — Елементи MAUI за тим, що робить людина
+
+На рисунках 6.28 і 6.29 ці елементи знайдено на справжніх екранах. Спершу прикрийте пояснення праворуч і спробуйте назвати елементи самі.
+
+![Рисунок 6.28 — З яких елементів складено «Розклад»](figures/fig-06-64.png){width=5.4in}
+
+![Рисунок 6.29 — З яких елементів складено форму «Нове заняття»](figures/fig-06-65.png){width=6.4in}
+
+Найчастіше помиляються у виборі одного з кількох. Правильну відповідь підказує кількість варіантів і те, чи потрібно їх порівнювати.
+
+| Що вибирають | Елемент | Чому |
+|:----------------|:-------------|:--------------------|
+| так чи ні, діє одразу | `Switch` | вигляд вимикача обіцяє негайний ефект |
+| так чи ні, набуде чинності після «Зберегти» | `CheckBox` | позначка на бланку, а не вимикач |
+| один із двох-чотирьох, які треба порівняти | `RadioButton` | усі варіанти видно одночасно; так вибирають тариф |
+| один із п'яти й більше, усі знайомі | `Picker` | список не займає місця, поки його не відкрили; так вибирають тренера |
+| один із сотень | окрема сторінка з `SearchBar` і `CollectionView` | гортати триста прізвищ у `Picker` неможливо; так вибирають клієнта |
+| число поруч із типовим | `Stepper` | місткість 12 змінюють на 11 або 13, а не набирають |
+| число приблизно, на око | `Slider` | гучність, яскравість; для місткості не годиться |
+| дата, час | `DatePicker`, `TimePicker` | рідний календар не дозволить увести 31 лютого |
+
+Таблиця 6.31 — Чим вибирати
+
+Кожен елемент має десятки властивостей, але однакові в усіх чотири гілки: *розмір і місце* (`WidthRequest`, `Margin`, `HorizontalOptions`), *вигляд* (`TextColor`, `FontSize`, `Style`), *стан* (`IsVisible`, `IsEnabled`) і *дані* (`Text`, `Value`, `ItemsSource`, `Command`). Перші дві групи задають стилі (крок 6.9), дві останні — прив'язки до ViewModel. Якщо в розмітці сторінки ви пишете `TextColor="#18604B"`, це сигнал, що властивість потрапила не в ту групу.
+
+> **Типова помилка 6.10. IsVisible замість IsEnabled.**
+>
+> Кнопку «Зберегти» сховали, доки форма неповна. Людина шукає її, прокручує вгору й униз і вирішує, що застосунок зламався.
+>
+> *Як виправити.* Те, що *зараз* недоступне, лишають видимим і вимкненим або, ще краще, доступним із поясненням, чого бракує (крок 6.8). Ховають лише те, чого в цій ситуації не існує: кнопку «Візит» до початку заняття.
+
 ### Макети
 
-Елементи на сторінці розміщують *макети* (layouts). Вибір макета впливає і на вигляд, і на швидкодію, тому в таблиці 6.30 наведено ті, що використовує GymBooking, і причини вибору.
+Елементи на сторінці розміщують *макети* (layouts). Вибір макета впливає і на вигляд, і на швидкодію, тому в таблиці 6.32 наведено ті, що використовує GymBooking, і причини вибору.
 
 
 | Макет | Особливість | Де і чому |
 |:--------|:--------------|:----------------|
-| `Grid` | Рядки й стовпці з розмірами `Auto`, `*` або числом одиниць | Каркас сторінки розкладу; картка заняття (час ліворуч, зміст праворуч) |
-| `VerticalStackLayout` | Елементи один під одним | Форми; вміст карток |
-| `FlexLayout` | Перенесення елементів на новий рядок, коли не вміщуються | Кнопки «Візит» і «Неявка»: при великому шрифті вони переходять на другий рядок замість того, щоб обрізатися |
+| `Grid` | Рядки й стовпці з розмірами `Auto`, `*` або числом одиниць | Каркас сторінки розкладу; рядок заняття (час ліворуч, назва праворуч, штанга на обидві колонки) |
+| `VerticalStackLayout` | Елементи один під одним | Форми; назва й тренер у рядку заняття |
+| `HorizontalStackLayout` | Елементи один за одним | Дні у стрічці; кнопки «Візит» і «Неявка» |
+| `FlexLayout` | Переносить елементи на новий рядок, коли вони не вміщуються | GymBooking його не потребує; візьміть його для набору міток, кількість яких наперед невідома |
 | `ScrollView` | Прокручування вмісту, що не вміщується | Форми, сторінка заняття, горизонтальна стрічка днів |
 | `CollectionView` | Віртуалізований список: створює елементи лише для видимих рядків | Розклад, список клієнтів |
 | `BindableLayout` | Створює елементи для всіх рядків одразу, без віртуалізації | Учасники заняття всередині `ScrollView` сторінки заняття; чотирнадцять днів у стрічці над розкладом |
 
-Таблиця 6.30 — Макети в GymBooking
+Таблиця 6.32 — Макети в GymBooking
 
 Останні два рядки таблиці потребують пояснення. `CollectionView` віртуалізує список: на екрані 8 карток, і створено приблизно стільки ж елементів, які перевикористовуються під час прокручування. Але віртуалізація працює лише тоді, коли список сам керує прокручуванням. Якщо помістити `CollectionView` усередину `ScrollView`, список отримує необмежену висоту, створює всі елементи одразу, а прокручування двох вкладених областей конфліктує. Сторінка заняття прокручується цілком: зверху підсумок, далі учасники, лист очікування і кнопка скасування. Учасників на одному занятті не більше кількох десятків, тож `BindableLayout` у `VerticalStackLayout` тут правильний вибір. Для розкладу і списку клієнтів, які можуть бути довгими, використано `CollectionView`, що займає всю висоту сторінки.
 
 
-Різницю видно на рисунку 6.27.
+Різницю видно на рисунку 6.30.
 
-![Рисунок 6.27 — Список на 400 клієнтів: створити видиме чи створити все](figures/fig-06-27.png){width=5.6in}
+![Рисунок 6.30 — Список на 400 клієнтів: створити видиме чи створити все](figures/fig-06-27.png){width=5.6in}
 
-> **Типова помилка 6.10. CollectionView усередині ScrollView.**
+> **Типова помилка 6.11. CollectionView усередині ScrollView.**
 >
 > Симптом: на десяти рядках усе гаразд, на чотирьох сотнях екран відкривається кілька секунд, а прокрутка смикається. Список отримав необмежену висоту й чесно створив усі рядки.
 >
 > *Як виправити.* `CollectionView` прокручується сам, дайте йому решту висоти сторінки (`*`). Для короткого списку на сторінці, що прокручується, візьміть `BindableLayout`.
 
+**Зручність у роботі.** Коли застосунок запущено з Visual Studio клавішею `F5`, змінювати розмітку можна на ходу: збережіть файл XAML, і сторінка перемалюється без перезапуску. Це *гаряче перезавантаження* (Hot Reload). Як тримати розмітку й екран поруч, показано на рисунку Б.2 додатка Б.
+
 ### Сторінка цілком
 
-Тепер ми знаємо всі слова. Рисунок 6.28 показує дерево сторінки, рисунок 6.29 — сітку картки, а далі йде весь файл.
+Тепер ми знаємо всі слова. Рисунок 6.31 показує дерево сторінки, рисунок 6.32 — сітку одного рядка списку, а далі йде весь файл.
 
-![Рисунок 6.28 — З чого складається сторінка розкладу](figures/fig-06-28.png){width=4.4in}
+![Рисунок 6.31 — З чого складається сторінка розкладу](figures/fig-06-28.png){width=4.4in}
 
-![Рисунок 6.29 — Рядки й колонки картки заняття](figures/fig-06-29.png){width=5.6in}
+![Рисунок 6.32 — Рядки й колонки одного заняття у списку](figures/fig-06-29.png){width=5.6in}
 
 **Лістинг 6.49** — Сторінка розкладу повністю (`src/GymBooking.Maui/Views/Schedule/SchedulePage.xaml`)
 
 ```xml
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-  Розклад (UC-09): стрічка днів, фільтр і картки занять.
+  Розклад (UC-09): зелене поле з днем і стрічкою днів, фільтр і рядки занять зі штангами (лекція 6, крок 6.7).
   Ієрархія екрана: заголовок дня → вибір дня → фільтр → список. Основна дія «Нове заняття»
   винесена в плаваючу кнопку, у зону досяжності великого пальця.
 -->
@@ -2871,7 +3053,8 @@ dotnet build -c Release   # Step7_Card.xaml(12,24): warning XC0045: Property "Ti
                      x:DataType="vm:ScheduleViewModel"
                      Title="{Binding Title}">
     <Grid RowDefinitions="Auto,Auto,Auto,*">
-        <Label Text="{Binding DayHeading}" Style="{StaticResource TitleLarge}" Margin="16,8,16,4" />
+        <BoxView Grid.RowSpan="2" Color="{AppThemeBinding Light={StaticResource FieldLight}, Dark={StaticResource FieldDark}}" />
+        <Label Text="{Binding DayHeading}" Style="{StaticResource FieldTitle}" Margin="16,12,16,6" />
 
         <!--
           Стрічка днів: ScrollView з BindableLayout, а не CollectionView. Горизонтальному CollectionView
@@ -2882,50 +3065,39 @@ dotnet build -c Release   # Step7_Card.xaml(12,24): warning XC0045: Property "Ti
                     Orientation="Horizontal"
                     HorizontalScrollBarVisibility="Never"
                     SemanticProperties.Description="Дні тижня">
-            <HorizontalStackLayout Spacing="8" Padding="16,4"
+            <HorizontalStackLayout Spacing="6" Padding="12,0,12,16"
                                    BindableLayout.ItemsSource="{Binding Days}">
                 <BindableLayout.ItemTemplate>
                     <DataTemplate x:DataType="vm:DayChipViewModel">
-                        <Border Style="{StaticResource DayChip}"
-                                SemanticProperties.Description="{Binding AccessibleName}"
-                                SemanticProperties.Hint="Показати розклад на цей день">
-                            <Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="2" SemanticProperties.Description="{Binding AccessibleName}"
+                                             SemanticProperties.Hint="Показати розклад на цей день">
+                            <VerticalStackLayout.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding SelectDayCommand, Source={RelativeSource AncestorType={x:Type vm:ScheduleViewModel}}, x:DataType=vm:ScheduleViewModel}"
                                                       CommandParameter="{Binding .}" />
-                            </Border.GestureRecognizers>
-                            <Border.Triggers>
-                                <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
-                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
-                                    <Setter Property="StrokeThickness" Value="0" />
-                                </DataTrigger>
-                            </Border.Triggers>
-                            <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
-                                <Label Text="{Binding DayName}" Style="{StaticResource Caption}" HorizontalTextAlignment="Center">
+                            </VerticalStackLayout.GestureRecognizers>
+                            <Label Text="{Binding DayName}" Style="{StaticResource FieldText}" FontSize="{StaticResource FontBodySmall}"
+                                   HorizontalTextAlignment="Center" />
+                            <!-- Обраний день — жовтий диск. Сьогоднішній позначено жовтим числом. -->
+                            <Border Style="{StaticResource DayDisc}">
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PlateYellowLight}, Dark={StaticResource PlateYellowDark}}" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Label Text="{Binding DayNumber}" Style="{StaticResource TitleMedium}" FontSize="28"
+                                       TextColor="{AppThemeBinding Light={StaticResource OnFieldLight}, Dark={StaticResource OnFieldDark}}"
+                                       HorizontalOptions="Center" VerticalOptions="Center">
                                     <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsToday}" Value="True">
+                                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource PlateYellowLight}, Dark={StaticResource PlateYellowDark}}" />
+                                        </DataTrigger>
                                         <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
-                                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnPrimaryLight}, Dark={StaticResource OnPrimaryDark}}" />
+                                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnPlateYellowLight}, Dark={StaticResource OnPlateYellowDark}}" />
                                         </DataTrigger>
                                     </Label.Triggers>
                                 </Label>
-                                <Label Text="{Binding DayNumber}" Style="{StaticResource TitleMedium}" HorizontalTextAlignment="Center">
-                                    <Label.Triggers>
-                                        <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
-                                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnPrimaryLight}, Dark={StaticResource OnPrimaryDark}}" />
-                                        </DataTrigger>
-                                    </Label.Triggers>
-                                </Label>
-                                <!-- Крапка «сьогодні»: орієнтир у стрічці на два тижні. -->
-                                <Ellipse WidthRequest="6" HeightRequest="6" HorizontalOptions="Center"
-                                         IsVisible="{Binding IsToday}"
-                                         Fill="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}">
-                                    <Ellipse.Triggers>
-                                        <DataTrigger TargetType="Ellipse" Binding="{Binding IsSelected}" Value="True">
-                                            <Setter Property="Fill" Value="{AppThemeBinding Light={StaticResource OnPrimaryLight}, Dark={StaticResource OnPrimaryDark}}" />
-                                        </DataTrigger>
-                                    </Ellipse.Triggers>
-                                </Ellipse>
-                            </VerticalStackLayout>
-                        </Border>
+                            </Border>
+                        </VerticalStackLayout>
                     </DataTemplate>
                 </BindableLayout.ItemTemplate>
             </HorizontalStackLayout>
@@ -2933,13 +3105,13 @@ dotnet build -c Release   # Step7_Card.xaml(12,24): warning XC0045: Property "Ti
 
         <Button Grid.Row="2"
                 Style="{StaticResource FilterChip}"
-                Text="Лише з вільними місцями"
+                Text="Ще можна записатися"
                 Command="{Binding ToggleOnlyOpenCommand}"
-                Margin="16,8,16,4"
+                Margin="16,16,16,0"
                 SemanticProperties.Hint="Показати лише заняття, на які ще можна записатися">
             <Button.Triggers>
                 <DataTrigger TargetType="Button" Binding="{Binding OnlyOpenForBooking}" Value="True">
-                    <Setter Property="Text" Value="✓ Лише з вільними місцями" />
+                    <Setter Property="Text" Value="✓ Ще можна записатися" />
                     <Setter Property="BorderWidth" Value="0" />
                     <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PrimaryContainerLight}, Dark={StaticResource PrimaryContainerDark}}" />
                     <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnPrimaryContainerLight}, Dark={StaticResource OnPrimaryContainerDark}}" />
@@ -2950,34 +3122,31 @@ dotnet build -c Release   # Step7_Card.xaml(12,24): warning XC0045: Property "Ti
 
         <Grid Grid.Row="3">
             <RefreshView IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
-                <CollectionView ItemsSource="{Binding Sessions}" SelectionMode="None" Margin="16,8,16,0">
+                <CollectionView ItemsSource="{Binding Sessions}" SelectionMode="None" Margin="16,4,16,0">
                     <CollectionView.ItemsLayout>
-                        <LinearItemsLayout Orientation="Vertical" ItemSpacing="12" />
+                        <LinearItemsLayout Orientation="Vertical" ItemSpacing="0" />
                     </CollectionView.ItemsLayout>
                     <CollectionView.ItemTemplate>
                         <DataTemplate x:DataType="vm:SessionCardViewModel">
-                            <Border Style="{StaticResource Card}"
+                            <Border Style="{StaticResource Row}" Padding="0,16,0,12"
                                     SemanticProperties.Description="{Binding AccessibleDescription}"
                                     SemanticProperties.Hint="Відкрити заняття">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Command="{Binding OpenSessionCommand, Source={RelativeSource AncestorType={x:Type vm:ScheduleViewModel}}, x:DataType=vm:ScheduleViewModel}"
                                                           CommandParameter="{Binding .}" />
                                 </Border.GestureRecognizers>
-                                <Grid ColumnDefinitions="64,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="6">
-                                    <Label Grid.RowSpan="2" Text="{Binding StartTime}" Style="{StaticResource TitleMedium}"
-                                           TextColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
-                                    <Grid Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                        <Label Text="{Binding Title}" Style="{StaticResource TitleMedium}" LineBreakMode="TailTruncation" />
-                                        <Border Grid.Column="1" Style="{Binding Badge, Converter={StaticResource Tone}, ConverterParameter=Pill}">
-                                            <Label Text="{Binding BadgeText}" Style="{Binding Badge, Converter={StaticResource Tone}, ConverterParameter=PillText}" />
-                                        </Border>
+                                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="10">
+                                    <Label Text="{Binding StartTime}" Style="{StaticResource Display}" VerticalOptions="Start" />
+                                    <VerticalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
+                                        <Label Text="{Binding Title}" Style="{StaticResource TitleMedium}" />
+                                        <Label Text="{Binding Details}" Style="{StaticResource Secondary}" />
+                                    </VerticalStackLayout>
+                                    <controls:BarbellView Grid.Row="1" Grid.ColumnSpan="2" Status="{Binding Badge}"
+                                                          Total="{Binding Capacity}" Filled="{Binding Occupied}" />
+                                    <Grid Grid.Row="2" Grid.ColumnSpan="2" ColumnDefinitions="*,Auto">
+                                        <Label Text="{Binding BadgeText}" Style="{Binding Badge, Converter={StaticResource Tone}, ConverterParameter=PillText}" />
+                                        <Label Grid.Column="1" Text="{Binding Occupancy}" Style="{StaticResource Secondary}" />
                                     </Grid>
-                                    <Label Grid.Row="1" Grid.Column="1" Text="{Binding Details}" Style="{StaticResource Secondary}" />
-                                    <Grid Grid.Row="2" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                                        <ProgressBar Progress="{Binding FillRatio}" VerticalOptions="Center" />
-                                        <Label Grid.Column="1" Text="{Binding Occupancy}" Style="{StaticResource Caption}" />
-                                    </Grid>
-                                    <Label Grid.Row="2" Text="{Binding EndTime}" Style="{StaticResource Caption}" />
                                 </Grid>
                             </Border>
                         </DataTemplate>
@@ -3008,10 +3177,10 @@ dotnet build -c Release   # Step7_Card.xaml(12,24): warning XC0045: Property "Ti
 Прочитаймо файл згори вниз.
 
 - **Корінь.** `views:ViewModelPage` — наша базова сторінка з лістингу 6.35. `x:DataType="vm:ScheduleViewModel"` вмикає компільовані прив'язки для всього, що нижче, доки якийсь шаблон не назве свій тип.
-- **Каркас.** `RowDefinitions="Auto,Auto,Auto,*"`: заголовок, стрічка й фільтр беруть рівно стільки, скільки треба, список отримує решту.
-- **Стрічка днів.** `BindableLayout` повторює чип чотирнадцять разів. Обраний день перефарбовує `DataTrigger`: коли `IsSelected` дорівнює `True`, підставляються інші кольори. ViewModel не знає, якого вони кольору.
+- **Каркас.** `RowDefinitions="Auto,Auto,Auto,*"`: заголовок, стрічка й фільтр беруть рівно стільки, скільки треба, список отримує решту. Зелене поле вгорі — один `BoxView`, який лежить під двома першими рядками (`Grid.RowSpan="2"`): елементи однієї клітинки `Grid` малює один поверх одного в порядку оголошення.
+- **Стрічка днів.** `BindableLayout` повторює шаблон дня чотирнадцять разів. Обраний день перефарбовує `DataTrigger`: коли `IsSelected` дорівнює `True`, диск стає жовтим, а число темним. ViewModel не знає, якого вони кольору. Два тригери числа стоять у такому порядку навмисно: якщо сьогодні й обрано, діє останній, інакше жовте число зникло б на жовтому диску.
 - **Фільтр.** Звичайна кнопка, у якої тригер змінює й текст: знак «✓» каже те саме, що й колір.
-- **Картка.** Перша колонка фіксована (64), щоб назви занять стояли на одній вертикалі. Плашка й смуга беруть готові значення з `SessionCardViewModel`.
+- **Рядок заняття.** Час і назва стоять поруч, під ними штанга на обидві колонки (`Grid.ColumnSpan="2"`), а найнижче висновок словами й число. Рамок немає: рядки розділяє сама штанга. `BarbellView` — наш власний елемент, його розібрано далі.
 - **Колонтитул.** Порожній `BoxView` висотою 88 лишає місце під кнопкою «+», інакше остання картка завжди лежала б під нею.
 - **Поверх списку.** `StatePanel` стоїть у тій самій клітинці після списку, тому закриває його; кнопка «+» оголошена ще пізніше й лишається зверху.
 
@@ -3019,7 +3188,7 @@ dotnet build -c Release   # Step7_Card.xaml(12,24): warning XC0045: Property "Ti
 
 > **Визначення 6.24. Конвертер значень** — об'єкт, що реалізує інтерфейс `IValueConverter` і перетворює значення джерела прив'язки на значення, придатне для цілі (метод `Convert`), а за потреби — у зворотному напрямку (метод `ConvertBack`).
 
-У GymBooking є три конвертери. Два з них тривіальні: `NotEmptyConverter` перетворює рядок на `true`, якщо він не порожній (використовується, щоб показати банер помилки лише тоді, коли є текст), а `NotConverter` інвертує логічне значення. Третій, `ToneConverter`, цікавіший: він перетворює статус із предметної області на стиль плашки (лістинг 6.50).
+У GymBooking є три конвертери. Два з них тривіальні: `NotEmptyConverter` перетворює рядок на `true`, якщо він не порожній (використовується, щоб показати банер помилки лише тоді, коли є текст), а `NotConverter` інвертує логічне значення. Третій, `ToneConverter`, цікавіший: він перетворює статус із предметної області на стиль підпису або плашки (лістинг 6.50).
 
 
 **Лістинг 6.50** — Конвертер: статус перетворюється на стиль (`src/GymBooking.Maui/Converters/ToneConverter.cs`)
@@ -3041,9 +3210,9 @@ public sealed class ToneConverter : IValueConverter
     internal static string ToneOf(object? value) => value switch
     {
         SessionBadge.Open => "Success",
-        SessionBadge.Full => "Warning",
+        SessionBadge.Full => "Danger",
         SessionBadge.InProgress => "Info",
-        SessionBadge.Cancelled => "Danger",
+        SessionBadge.Cancelled => "Neutral",
         SessionBadge.Completed => "Neutral",
 
         AttendeeStatus.Booked => "Info",
@@ -3062,16 +3231,156 @@ public sealed class ToneConverter : IValueConverter
 }
 ```
 
-На сторінці конвертер використовується так: `Style="{Binding Badge, Converter={StaticResource Tone}, ConverterParameter=Pill}"`. ViewModel каже мовою предметної області, що заняття повне (`SessionBadge.Full`); конвертер вирішує, що «повне» означає попереджувальний тон; стиль `Pill.Warning` визначає, які кольори цей тон має у світлій і темній темах.
+На сторінці розкладу конвертер використовується так: `Style="{Binding Badge, Converter={StaticResource Tone}, ConverterParameter=PillText}"`. ViewModel каже мовою предметної області, що заняття повне (`SessionBadge.Full`); конвертер вирішує, що «повне» означає тон `Danger`; стиль `PillText.Danger` визначає, який колір цей тон має у світлій і темній темах. Параметр обирає родину стилів: `PillText` для самого напису, `Pill` для тла навколо нього. Тло є там, де статус треба знайти оком серед інших слів, як-от «Чинний» біля назви абонемента.
 
 Чому конвертер повертає стиль, а не колір? Це рішення продиктоване темами. Конвертер виконується лише тоді, коли змінюється значення джерела. Якби він повертав колір, то після перемикання системної теми зі світлої на темну плашки залишилися б світлими, бо статус заняття не змінився і конвертер не викликався повторно. Стиль же містить `AppThemeBinding` (крок 6.9), який сам реагує на зміну теми. Отже, конвертер обирає *роль* кольору, а стиль — *значення* кольору для поточної теми.
 
 
+### Елемент, якого в MAUI немає
+
+Як показати, скільки місць зайнято? Перша версія розкладу малювала тонку смугу `ProgressBar`. Смуга показує частку, а не кількість: «3 з 10» і «6 з 20» виглядають однаково, хоча в першому занятті лишилося сім місць, а в другому чотирнадцять. До того ж така смуга стоїть у кожному другому застосунку й нічого не каже про зал.
+
+У залі місткість показують інакше: на гриф вішають диски. Звідси рішення GymBooking: *одне місце — один диск*. Порожнє місце — контур, зайняте — суцільний диск. Рисунок 6.33 показує чотири стани тієї самої штанги.
+
+![Рисунок 6.33 — Штанга на справжніх екранах: одне місце або один візит — один диск](figures/fig-06-61.png){width=5.4in}
+
+Готового елемента для цього немає, і стандартні для нього не підходять. MAUI дає *полотно*.
+
+> **Визначення 6.25. GraphicsView** — елемент MAUI, який не має власного вигляду, а викликає метод `Draw` об'єкта з інтерфейсом `IDrawable` щоразу, коли його треба намалювати. Метод отримує полотно (`ICanvas`) і прямокутник, у який треба вміститися.
+
+Різниця з іншими елементами принципова. `Label` чи `Border` ми *описуємо*, і бібліотека сама перемальовує їх, коли змінюється властивість. На полотні ми *малюємо командами*, тож маємо самі сказати, коли рисунок застарів. Для цього є метод `Invalidate`.
+
+**Крок 1. Властивості, до яких можна прив'язатися.** Штанга має знати три речі: скільки дисків уміщує гриф, скільки навішено і який зараз статус.
+
+**Лістинг 6.51** — Штанга: властивості й конструктор (`src/GymBooking.Maui/Controls/BarbellView.cs`)
+
+```csharp
+public static readonly BindableProperty TotalProperty = BindableProperty.Create(
+    nameof(Total), typeof(int), typeof(BarbellView), 0, propertyChanged: OnChanged);
+
+public static readonly BindableProperty FilledProperty = BindableProperty.Create(
+    nameof(Filled), typeof(int), typeof(BarbellView), 0, propertyChanged: OnChanged);
+
+public static readonly BindableProperty StatusProperty = BindableProperty.Create(
+    nameof(Status), typeof(object), typeof(BarbellView), null, propertyChanged: OnChanged);
+
+public BarbellView()
+{
+    Drawable = this;
+    HeightRequest = 40;
+    InputTransparent = true;
+    AutomationProperties.SetIsInAccessibleTree(this, false);
+    WatchTheme();
+}
+```
+
+Звичайна властивість C# тут не підійде: прив'язка працює лише з *прив'язуваною властивістю* (`BindableProperty`). Прочитаймо виклик `Create` зліва направо: назва, тип значення, тип власника, значення за замовчуванням і метод, який бібліотека викличе після зміни. Цей метод лише просить перемалювати, сам він нічого не малює.
+
+Два рядки конструктора легко пропустити. `InputTransparent = true` пропускає дотик крізь штангу до рядка під нею, інакше торкнутися заняття посередині було б неможливо. `SetIsInAccessibleTree(this, false)` ховає її від читача екрана: те саме число вже написано поруч словами.
+
+**Крок 2. Рисунок.** Метод отримує розмір і рахує все від нього, бо ширина телефона наперед невідома.
+
+**Лістинг 6.52** — Штанга: як малюються гриф, замки й диски (`src/GymBooking.Maui/Controls/BarbellView.cs`)
+
+```csharp
+public void Draw(ICanvas canvas, RectF area)
+{
+    const float gap = 2;
+    const float collar = 4;
+    var middle = area.Center.Y;
+    var perSide = (Total + 1) / 2;
+
+    // Диски займають не більше 40 % ширини з кожного боку, щоб між ними завжди лишався гриф.
+    var plate = perSide == 0 ? 0 : Math.Clamp((area.Width * 0.4f / perSide) - gap, 2, 14);
+
+    canvas.FillColor = Theme.Now("Bar");
+    canvas.FillRoundedRectangle(area.X, middle - 2, area.Width, 4, 2);
+
+    // Замки стоять на такій відстані від краю, щоб повний гриф закінчувався біля торця.
+    var inner = (perSide * (plate + gap)) + 12;
+    canvas.FillRectangle(area.X + inner, middle - 8, collar, 16);
+    canvas.FillRectangle(area.Right - inner - collar, middle - 8, collar, 16);
+
+    var color = Theme.Now(PlateOf(Status));
+    for (var i = 0; i < Total; i++)
+    {
+        var step = ((i / 2) + 1) * (plate + gap);
+        var x = i % 2 == 0 ? area.X + inner - step : area.Right - inner + step - plate;
+        if (i < Filled)
+        {
+            canvas.FillColor = color;
+            canvas.FillRoundedRectangle(x, area.Y, plate, area.Height, Math.Min(3, plate / 2));
+        }
+        else
+        {
+            // Спершу зафарбовуємо тлом, щоб гриф не просвічував крізь порожнє місце.
+            canvas.FillColor = Theme.Now("Background");
+            canvas.FillRoundedRectangle(x, area.Y, plate, area.Height, Math.Min(3, plate / 2));
+            canvas.StrokeColor = Theme.Now("OutlineStrong");
+            canvas.StrokeSize = 1;
+            canvas.DrawRoundedRectangle(x + 0.5f, area.Y + 0.5f, plate - 1, area.Height - 1, Math.Min(3, plate / 2));
+        }
+    }
+}
+```
+
+Перевірмо формули на занятті на 10 місць, коли ширина штанги 340 одиниць. З кожного боку `perSide` = 5 дисків. Ширина диска: 340 · 0,4 / 5 − 2 = 25,2, але `Clamp` обмежує її числом 14. Для 40 місць вийшло б 340 · 0,4 / 20 − 2 = 4,8, тобто диски самі стають тоншими. Замок стоїть на відстані 5 · (14 + 2) + 12 = 92 одиниці від краю. Парні номери (`i % 2 == 0`) йдуть ліворуч, непарні праворуч, тому записи навантажують штангу рівномірно, як у залі.
+
+**Крок 3. Колір.** Його визначає статус, а не кількість.
+
+**Лістинг 6.53** — Штанга: статус обирає диск (`src/GymBooking.Maui/Controls/BarbellView.cs`)
+
+```csharp
+private static string PlateOf(object? status) => ToneConverter.ToneOf(status) switch
+{
+    "Success" => "PlateGreen",
+    "Info" => "PlateBlue",
+    "Danger" => "PlateRed",
+    _ => "PlateIron",
+};
+```
+
+Кольори взято зі стандарту важкої атлетики: зелений диск важить 10 кг, синій 20, червоний 25. Тон береться з того самого `ToneConverter`, що й підпис під штангою, тож вони не можуть розійтися.
+
+**Крок 4. Зміна теми.** `AppThemeBinding` тут не допоможе: полотно вже намальоване. Тому штанга слухає подію зміни теми, але лише доки вона на екрані.
+
+**Лістинг 6.54** — Штанга: перемалювати після зміни властивості або теми (`src/GymBooking.Maui/Controls/BarbellView.cs`)
+
+```csharp
+private static void OnChanged(BindableObject bindable, object oldValue, object newValue) => ((BarbellView)bindable).Invalidate();
+
+// Рисунок не прив'язаний до AppThemeBinding, тож після зміни теми його треба перемалювати.
+private void WatchTheme()
+{
+    Loaded += (_, _) => Microsoft.Maui.Controls.Application.Current!.RequestedThemeChanged += OnThemeChanged;
+    Unloaded += (_, _) => Microsoft.Maui.Controls.Application.Current!.RequestedThemeChanged -= OnThemeChanged;
+}
+
+private void OnThemeChanged(object? sender, AppThemeChangedEventArgs e) => Invalidate();
+```
+
+Пара `Loaded` і `Unloaded` обов'язкова. Подія застосунку живе стільки, скільки сам застосунок, і тримає кожного підписаного слухача. Без відписки кожна колись показана штанга лишалася б у пам'яті назавжди.
+
+**Крок 5. Використання.** На сторінці наш елемент нічим не відрізняється від стандартних (фрагмент лістингу 6.49):
+
+```xml
+<controls:BarbellView Grid.Row="1" Grid.ColumnSpan="2" Status="{Binding Badge}"
+                      Total="{Binding Capacity}" Filled="{Binding Occupied}" />
+```
+
+> **Типова помилка 6.12. Рисунок не оновлюється.**
+>
+> Симптом: клієнта записано, підпис каже «1 з 10», а на штанзі порожньо. Після повороту екрана диск з'являється.
+>
+> *Як виправити.* Властивість змінилася, але ніхто не викликав `Invalidate`. Перевірте аргумент `propertyChanged` у `BindableProperty.Create`.
+
+**Що маєте побачити.** Запустіть застосунок, відкрийте «Функціональний тренінг» і запишіть одного клієнта. Після повернення на розклад перший ліворуч диск зелений, решта 15 — контури, а під штангою написано «Вільно: 15 місць» і «1 з 16».
+
 ### Де виражати залежність від стану
 
-Деякі зміни вигляду залежать від стану, але не варті окремої властивості у ViewModel. Вибраний день у стрічці днів має інший фон і білий текст. ViewModel знає, що день вибраний (`IsSelected`), але не повинна знати, якого кольору фон вибраного дня. Для таких випадків XAML має *тригери даних* (`DataTrigger`): «коли прив'язане значення дорівнює X, встанови такі властивості».
+Деякі зміни вигляду залежать від стану, але не варті окремої властивості у ViewModel. Вибраний день у стрічці днів стоїть на жовтому диску й має темне число. ViewModel знає, що день вибраний (`IsSelected`), але не повинна знати, якого кольору диск. Для таких випадків XAML має *тригери даних* (`DataTrigger`): «коли прив'язане значення дорівнює X, встанови такі властивості».
 
-*Менеджер візуальних станів* (Visual State Manager, VSM) вирішує схожу задачу для станів самого елемента, а не даних: кнопка вимкнена, під вказівником, у фокусі; перемикач вибраний. Стиль основної кнопки GymBooking описує стан `Disabled` з нейтральним фоном, а шаблон картки тарифу — стан `Checked` з рамкою основного кольору. Таблиця 6.31 допомагає вирішити, де розмістити залежність вигляду від стану.
+*Менеджер візуальних станів* (Visual State Manager, VSM) вирішує схожу задачу для станів самого елемента, а не даних: кнопка вимкнена, під вказівником, у фокусі; перемикач вибраний. Стиль основної кнопки GymBooking описує стан `Disabled` з нейтральним фоном, а шаблон картки тарифу — стан `Checked` з рамкою основного кольору. Таблиця 6.33 допомагає вирішити, де розмістити залежність вигляду від стану.
 
 
 | Засіб | Коли застосовувати | Приклад у GymBooking |
@@ -3081,32 +3390,32 @@ public sealed class ToneConverter : IValueConverter
 | `DataTrigger` | Зміна кількох властивостей елемента залежно від одного значення даних | Вибраний день, увімкнений фільтр |
 | Visual State Manager  | Стан самого елемента керування, а не даних | Вимкнена кнопка, вибраний тариф |
 
-Таблиця 6.31 — Де виражати залежність вигляду від стану
+Таблиця 6.33 — Де виражати залежність вигляду від стану
 
 Правило вибору просте: якщо поведінку варто перевірити тестом, вона належить ViewModel. Колір вибраного дня перевіряти тестом не варто; те, що кнопка «Візит» з'являється лише під час заняття, — варто.
 
 
 ### Екрани застосунку
 
-Решта сторінок складена з тих самих частин. Рисунки нижче намальовано за розміткою; це схеми, а не знімки. Справжні знімки ви зробите самі, коли пройдете цей крок на своєму пристрої.
+Решта сторінок складена з тих самих частин. На рисунках нижче справжні екрани, зняті з запущеного застосунку у вікні Windows завширшки з телефон. Одна відмінність від Android: Windows ставить вкладки вгорі, під заголовком, а Android унизу. Розмітка та сама, місце вкладок обирає `Shell`.
 
-Почнемо з головного екрана, рисунок 6.30.
+Почнемо з головного екрана, рисунок 6.34.
 
-![Рисунок 6.30 — Схема екрана «Розклад» і призначення його частин](figures/fig-06-30.png){width=4.6in}
+![Рисунок 6.34 — Екран «Розклад» і призначення його частин](figures/fig-06-30.png){width=5.6in}
 
-Розклад (UC-09) — екран, з якого адміністратор починає день і до якого повертається десятки разів. Його ієрархія йде згори вниз від контексту до деталей: заголовок дня каже, *коли*; стрічка днів дозволяє змінити день; фільтр звужує список; картки дають відповідь на головне запитання «чи можна записатися?».
-
-
-Картка заняття побудована на сітці з двох стовпців. Лівий стовпець фіксованої ширини (64) містить час початку великим шрифтом фірмового кольору і час завершення дрібним. Фіксована ширина вирівнює назви занять у всіх картках по одній вертикалі, і список читається як розклад на дошці: очі йдуть вниз по стовпцю часу. Перша версія картки показувала в цьому стовпці діапазон «18:00–19:00», який не вміщувався в 64 одиниці і переносився на два рядки. Тепер ViewModel має окрему властивість `EndTime` зі значенням «до 19:00», а повний діапазон залишився в описі для читача екрана. Це типове рішення: дані ті самі, але їх представлення підлаштоване під місце на екрані.
-
-Правий стовпець має три рядки за спаданням важливості: назва і плашка статусу, тренер і зал, смуга заповненості з числом «3 з 10». Плашка і смуга передають одну й ту саму інформацію два рази, і це навмисно: плашка дає висновок («Вільно: 7 місць»), а смуга дозволяє одним поглядом порівняти заповненість кількох занять. Для читача екрана картка озвучується одним реченням `AccessibleDescription`: «Пілатес, 19:30–20:30, Олена Коваль, Зал 2. Повне · у черзі 2. Записано 4 з 4.», а не десятьма окремими фрагментами.
-
-Плаваюча кнопка «+» стоїть у зоні, яку легко дістати великим пальцем (рисунок 6.40), і має опис «Нове заняття» для читача екрана: знак «+» сам по собі нічого не каже. Щоб кнопка не закривала останню картку, список має нижній колонтитул висотою 88 — порожній `BoxView` у `CollectionView.Footer`. Без нього останнє заняття дня неможливо було б відкрити дотиком, бо його нижній край завжди лежав би під кнопкою.
+Розклад (UC-09) — екран, з якого адміністратор починає день і до якого повертається десятки разів. Його ієрархія йде згори вниз від контексту до деталей: заголовок дня каже, *коли*; стрічка днів дозволяє змінити день; фільтр звужує список; рядки занять дають відповідь на головне запитання «чи можна записатися?». Контекст стоїть на суцільному зеленому полі, усе змінне — на білому тлі, тож межу між «де я» і «що тут» видно без жодної лінії.
 
 
-![Рисунок 6.31 — Схема екрана «Заняття» до початку і під час заняття](figures/fig-06-31.png){width=5.4in}
+Заняття починається з часу. Він найбільший напис на екрані після заголовка, набраний вузьким важким шрифтом, як на табло: адміністратор шукає заняття саме за часом, часто з відстані витягнутої руки. Перша версія показувала тут діапазон «18:00–19:00», який не вміщувався й переносився на два рядки. Тепер на розкладі стоїть лише початок, а повний діапазон лишився на сторінці заняття і в описі для читача екрана. Це типове рішення: дані ті самі, але їх представлення підлаштоване під місце на екрані.
 
-Сторінка заняття (рисунок 6.31) об'єднує три сценарії: запис клієнта (UC-03), скасування запису (UC-04) і відмітку відвідування або неявки (UC-05). Щоб людина не губилася серед дій, сторінка показує лише ті, що мають сенс у поточному стані заняття. Для запланованого заняття біля кожного запису є «Скасувати запис», а кнопок «Візит» і «Неявка» немає. Коли заняття почалося, усе навпаки. Для скасованого заняття не лишається жодної дії, а над усім з'являється червоний банер із причиною скасування. ViewModel обчислює ці прапорці (`CanCancel`, `CanMarkVisit`, `CanBook`) з DTO, а сторінка прив'язує до них `IsVisible`.
+Під назвою лежить штанга, а під нею висновок словами й число. Одну й ту саму інформацію передано двічі навмисно: слова дають висновок («Вільно: 10 місць»), а штанга дозволяє одним поглядом порівняти кілька занять. Для читача екрана рядок озвучується одним реченням `AccessibleDescription`: «Пілатес, 19:30–20:30, Ірина Мороз, Малий зал. Повне, у черзі 2. Записано 4 з 4.», а не десятьма окремими фрагментами.
+
+Плаваюча кнопка «+» стоїть у зоні, яку легко дістати великим пальцем (рисунок 6.45), і має опис «Нове заняття» для читача екрана: знак «+» сам по собі нічого не каже. Щоб кнопка не закривала останнє заняття, список має нижній колонтитул висотою 88 — порожній `BoxView` у `CollectionView.Footer`. Без нього останнє заняття дня неможливо було б відкрити дотиком, бо його нижній край завжди лежав би під кнопкою.
+
+
+![Рисунок 6.35 — Екран «Заняття» до початку і під час заняття](figures/fig-06-31.png){width=6in}
+
+Сторінка заняття (рисунок 6.35) об'єднує три сценарії: запис клієнта (UC-03), скасування запису (UC-04) і відмітку відвідування або неявки (UC-05). Щоб людина не губилася серед дій, сторінка показує лише ті, що мають сенс у поточному стані заняття. Для запланованого заняття біля кожного запису є «Скасувати запис», а кнопок «Візит» і «Неявка» немає. Коли заняття почалося, усе навпаки. Для скасованого заняття не лишається жодної дії, а над усім з'являється червоний банер із причиною скасування. ViewModel обчислює ці прапорці (`CanCancel`, `CanMarkVisit`, `CanBook`) з DTO, а сторінка прив'язує до них `IsVisible`.
 
 
 Порядок блоків відповідає порядку запитань адміністратора. Спершу зведення: що за заняття, коли, скільки місць. Далі попередження, якщо воно є: банер про пізнє скасування з'являється, коли до початку лишилося менше двох годин, і пояснює наслідок до того, як людина натисне кнопку. Потім основна дія «Записати клієнта» і нарешті списки: записані й лист очікування. Під заголовком листа очікування стоїть пояснення «Коли хтось скасує запис, перший у черзі отримає місце автоматично». Воно відповідає на запитання, яке інакше адміністратор поставив би клієнтові з черги: «А мені хтось подзвонить?».
@@ -3114,38 +3423,42 @@ public sealed class ToneConverter : IValueConverter
 Кнопки в рядках учасників мають однаковий видимий текст («Скасувати запис»), але різні описи для читача екрана: «Скасувати запис: Олена Шевчук», «Скасувати запис: Тарас Кравець». Людина, яка не бачить екрана, чує список кнопок без контексту рядка, і без імені дві кнопки «Скасувати запис» були б нерозрізненні.
 
 
-![Рисунок 6.32 — Схема екранів «Нове заняття» і «Клієнт»](figures/fig-06-32.png){width=5.4in}
+![Рисунок 6.36 — Екрани «Нове заняття» і «Клієнт»](figures/fig-06-32.png){width=6in}
 
-Форма нового заняття (UC-01) має сім полів. Сім полів в одному стовпці — це довга прокрутка, тому форму поділено на три групи заголовками-запитаннями: «Хто і де», «Коли», «Скільки людей» (рисунок 6.32, ліворуч). Заголовок-запитання допомагає зрозуміти, навіщо група полів, ще до того, як людина прочитає підписи. Дата і час початку стоять поруч в одному рядку, бо разом утворюють одну відповідь на запитання «коли».
+Форма нового заняття (UC-01) має сім полів. Сім полів в одному стовпці — це довга прокрутка, тому форму поділено на три групи заголовками-запитаннями: «Хто і де», «Коли», «Скільки людей» (рисунок 6.36, ліворуч). Заголовок-запитання допомагає зрозуміти, навіщо група полів, ще до того, як людина прочитає підписи. Дата і час початку стоять поруч в одному рядку, бо разом утворюють одну відповідь на запитання «коли».
 
 
-Кожне поле підібрано під тип значення. Тренер, зал і тривалість обирають зі списку (`Picker`), бо допустимих значень небагато і вони відомі заздалегідь; вільне введення лише дало б можливість помилитися в імені тренера. Дату й час обирають системними `DatePicker` і `TimePicker` з `MinimumDate` на сьогодні, тож минулу дату обрати неможливо взагалі. Місткість змінюють кнопками «−» і «+» (`Stepper`), а максимум прив'язано до місткості обраного залу. Підказка під полем називає цей максимум: «У залі «Зал 1» до 20 місць». Отже, форма запобігає більшості помилок ще до натискання «Запланувати», а перевірки домену (накладки за часом BR-06, місткість BR-14) лишаються останньою лінією захисту, як описано в кроці 6.8.
+Кожне поле підібрано під тип значення. Тренер, зал і тривалість обирають зі списку (`Picker`), бо допустимих значень небагато і вони відомі заздалегідь; вільне введення лише дало б можливість помилитися в імені тренера. Дату й час обирають системними `DatePicker` і `TimePicker` з `MinimumDate` на сьогодні, тож минулу дату обрати неможливо взагалі. Місткість змінюють кнопками «−» і «+» (`Stepper`), а максимум прив'язано до місткості обраного залу. Підказка під полем називає цей максимум: «У залі «Великий зал» до 20 місць». Отже, форма запобігає більшості помилок ще до натискання «Запланувати», а перевірки домену (накладки за часом BR-06, місткість BR-14) лишаються останньою лінією захисту, як описано в кроці 6.8.
 
 Поки форма завантажує тренерів і зали, її закриває `StatePanel` із текстом «Завантажуємо тренерів і зали…». Якщо в студії немає жодного активного тренера чи залу, панель у порожньому стані пояснює: «Щоб планувати заняття, у студії має бути хоча б один активний тренер і один зал». Без цього людина побачила б форму з порожніми списками і не зрозуміла б, чому не може нічого обрати.
 
 
-Вкладка «Клієнти» відкривається списком із полем пошуку «Ім'я або телефон». Пошук працює під час введення з паузою 300 мс (крок 6.5), тож окремої кнопки «Знайти» немає. Кожен рядок списку — аватар з ініціалами, ім'я та телефон у зручному для читання вигляді («+380 67 123 45 67»), а не в тому, в якому його зберігає база. Порожній список нових клієнтів пропонує дію «Зареєструвати клієнта», а плаваюча кнопка «+» дублює її для випадку, коли список не порожній.
+Вкладка «Клієнти» відкривається списком із полем пошуку «Ім'я або телефон». Пошук працює під час введення з паузою 300 мс (крок 6.5), тож окремої кнопки «Знайти» немає. Кожен рядок списку — ім'я великим вузьким шрифтом і телефон у зручному для читання вигляді («+380 67 123 45 67»), а не в тому, в якому його зберігає база. Кружечків з ініціалами немає свідомо: вони забирають місце, а нового нічого не кажуть. Порожній список нових клієнтів пропонує дію «Зареєструвати клієнта», а плаваюча кнопка «+» дублює її для випадку, коли список не порожній.
 
-Картка клієнта (рисунок 6.32, праворуч) відповідає на одне запитання: чи можна записати цю людину на заняття. Тому під ім'ям одразу йде список абонементів зі статусами, а якщо чинного абонемента немає, над списком з'являється жовтий банер: «Немає чинного абонемента, тож записати клієнта на заняття не вийде. Оформіть новий абонемент.». Банер не лише констатує проблему, а й називає наступний крок, і кнопка цього кроку стоїть нижче на тій самій сторінці. Смуга під кожним абонементом показує частку візитів, що *залишилися*, а не використаних: адміністратора цікавить, скільки ще разів клієнт може прийти.
+Картка клієнта (рисунок 6.36, праворуч) відповідає на одне запитання: чи можна записати цю людину на заняття. Тому під ім'ям одразу йде список абонементів зі статусами, а якщо чинного абонемента немає, над списком з'являється жовтий банер: «Немає чинного абонемента, тож записати клієнта на заняття не вийде. Оформіть новий абонемент.». Банер не лише констатує проблему, а й називає наступний крок, і кнопка цього кроку стоїть нижче на тій самій сторінці. Штанга під кожним абонементом показує візити, що *залишилися*, а не використані: адміністратора цікавить, скільки ще разів клієнт може прийти.
 
-Сторінка оформлення абонемента показує чотири тарифи картками `PlanCard`, поле дати початку і кнопку «Оформити». Якщо новий абонемент перетинається з чинним (BR-10), повідомлення про це з'являється над кнопкою, а не в діалозі, і людина може одразу змінити дату початку.
+Сторінка оформлення абонемента показує чотири тарифи картками `PlanCard`, поле дати початку і кнопку «Оформити» (рисунок 6.37, ліворуч). На кожній картці стоїть штанга з кількістю візитів, тож тарифи порівнюють оком. «Безліміт» штанги не має: рахувати нічого. Якщо новий абонемент перетинається з чинним (BR-10), повідомлення про це з'являється над кнопкою, а не в діалозі, і людина може одразу змінити дату початку.
+
+![Рисунок 6.37 — Абонемент: вибір тарифу, пауза і стан після неї](figures/fig-06-62.png){width=6.3in}
+
+Заморожений абонемент (рисунок 6.37, посередині) показує, навіщо статус має і колір, і слова. Диски сині, а не зелені, плашка каже «Заморожено до 30 груд. 2026», а банер пояснює наслідок: записати клієнта можна буде після паузи. Поради «оформіть новий» тут немає, бо вона завела б у глухий кут: абонемент у клієнта є.
 
 
 ### Радіокнопка, схожа на картку
 
 На сторінці оформлення абонемента треба обрати один із чотирьох варіантів: «Разовий», «Стандарт», «Активний», «Безліміт». Семантично це група радіокнопок: варіантів кілька, обрати можна лише один. Проте стандартна радіокнопка з маленьким кружечком і підписом погано передає, чим варіанти відрізняються, і має замалу ціль дотику. Хочеться, щоб кожен варіант був карткою з назвою й описом, а вся картка реагувала на дотик.
 
-Спокуса написати власний елемент «картка-перемикач» велика, але тоді довелося б самостійно реалізувати групування, взаємне виключення, клавіатурну навігацію і, головне, повідомлення читачу екрана «перемикач, 2 з 4, обрано». `RadioButton` у MAUI уже вміє все це, і його вигляд можна замінити шаблоном (лістинг 6.51).
+Спокуса написати власний елемент «картка-перемикач» велика, але тоді довелося б самостійно реалізувати групування, взаємне виключення, клавіатурну навігацію і, головне, повідомлення читачу екрана «перемикач, 2 з 4, обрано». `RadioButton` у MAUI уже вміє все це, і його вигляд можна замінити шаблоном (лістинг 6.55).
 
 
-**Лістинг 6.51** — Шаблон PlanCardTemplate (`src/GymBooking.Maui/Resources/Styles/Styles.xaml`)
+**Лістинг 6.55** — Шаблон PlanCardTemplate (`src/GymBooking.Maui/Resources/Styles/Styles.xaml`)
 
 ```xml
 <ControlTemplate x:Key="PlanCardTemplate">
     <Border BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}"
             Stroke="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}"
             StrokeThickness="1"
-            StrokeShape="RoundRectangle 16"
+            StrokeShape="RoundRectangle 6"
             Padding="16,12">
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroupList>
@@ -3166,17 +3479,17 @@ public sealed class ToneConverter : IValueConverter
 </ControlTemplate>
 ```
 
-Елемент `ContentPresenter` позначає місце, куди потрапить вміст радіокнопки, заданий на сторінці: назва плану і його опис. Група станів `CheckedStates` з назвами `Checked` і `Unchecked` — домовленість `RadioButton`: елемент сам перемикає ці стани, коли його обирають, і шаблон лише описує, як кожен стан виглядає. Сторінка пов'язує групу з ViewModel однією прив'язкою `RadioButtonGroup.SelectedValue="{Binding SelectedPlan}"`, а кожна картка передає як значення свій об'єкт `PlanOption`.
+Елемент `ContentPresenter` позначає місце, куди потрапить вміст радіокнопки, заданий на сторінці: назва плану, його опис і штанга. Група станів `CheckedStates` з назвами `Checked` і `Unchecked` — домовленість `RadioButton`: елемент сам перемикає ці стани, коли його обирають, і шаблон лише описує, як кожен стан виглядає. Сторінка пов'язує групу з ViewModel однією прив'язкою `RadioButtonGroup.SelectedValue="{Binding SelectedPlan}"`, а кожна картка передає як значення свій об'єкт `PlanOption`.
 
 Опис плану формує ViewModel: «8 візитів за 30 днів», «Без обмеження візитів, 30 днів». Перша версія мала шаблон `$"{v} візитів за {DurationDays} днів"`, і разовий абонемент описувався як «1 візитів за 7 днів». Помилку виправлено через допоміжний метод `StudioFormat.Plural`, який обирає форму слова за правилами української мови (крок 6.8), а тест перевіряє три випадки: «1 візит за 7 днів», «8 візитів за 30 днів» і «31 день». Числівник поруч із іменником — часте джерело таких помилок, і їх варто ловити тестом, а не на очах користувача.
 
 
-Таблиця 6.32 зводить ключові рішення щодо екранів.
+Таблиця 6.34 зводить ключові рішення щодо екранів.
 
 
 | Екран | Сценарій | Головне запитання людини | Ключове рішення |
 |:--------|:--------|:----------|:--------------|
-| Розклад | UC-09 | Чи можна записатися? | Плашка-висновок і смуга заповненості на кожній картці |
+| Розклад | UC-09 | Чи можна записатися? | Час великими цифрами, штанга місць і висновок словами в кожному рядку |
 | Заняття | UC-02–UC-05  | Хто записаний і що з ним зробити? | Дії лише ті, що мають сенс у поточному стані |
 | Нове заняття | UC-01 | Чи вийде запланувати? | Поля-списки і межі, що не дають ввести неможливе |
 | Вибір клієнта | UC-03 | Кого записати? | Пошук під час введення; повторний запис відхиляє домен із поясненням |
@@ -3186,7 +3499,7 @@ public sealed class ToneConverter : IValueConverter
 | Новий абонемент | UC-07 | Який тариф і з якої дати? | Тарифи як картки-радіокнопки; перетин показано над кнопкою |
 | Запуск | — | Чи готовий застосунок? | Окрема сторінка; помилка ініціалізації не потрапляє на інші екрани |
 
-Таблиця 6.32 — Екрани GymBooking і їхні головні рішення
+Таблиця 6.34 — Екрани GymBooking і їхні головні рішення
 
 До таблиці варто додати вкладку «Студія» з формами нового тренера й зали. Вона відповідає на запитання «чого бракує, щоб планувати заняття?» і стане головною під час першого запуску в лекції 7, де студія порожня.
 
@@ -3198,16 +3511,25 @@ public sealed class ToneConverter : IValueConverter
 
 ## 6.8 Форма, яка пояснює помилку
 
+<!-- паспорт -->
+
+> **Вхід:** сценарії, що можуть відмовити.\
+> **Що робимо:** будуємо форми, які пояснюють помилку.\
+> **Вихід:** `FormField`, словник «код → поле», форми.\
+> **Готово, коли:** помилка стоїть біля поля, яке треба виправити.
+
+<!-- /паспорт -->
+
 Адміністратор вводить клієнта, натискає «Зберегти» й бачить: «Помилка BR-13». Код чудовий: за ним у `docs/design` можна знайти правило, причину й дату рішення. Для людини біля рецепції це шум. Вона не знає, *що* не так, *де* виправляти і *що* ввести натомість.
 
 ### Хто перевіряє
 
-Форма «Нове заняття» має сім полів, і кожне можна заповнити неправильно. Спокуса перевірити все у ViewModel велика: так людина бачить помилку ще до натискання «Запланувати». Але в кроці 6.1 ми домовилися, що правила живуть у ядрі. Таблиця 6.33 розкладає перевірки за рівнями, на яких вони відбуваються.
+Форма «Нове заняття» має сім полів, і кожне можна заповнити неправильно. Спокуса перевірити все у ViewModel велика: так людина бачить помилку ще до натискання «Запланувати». Але в кроці 6.1 ми домовилися, що правила живуть у ядрі. Таблиця 6.35 розкладає перевірки за рівнями, на яких вони відбуваються.
 
 
-Рисунок 6.33 розкладає перевірки за рівнями, а таблиця після нього називає приклади.
+Рисунок 6.38 розкладає перевірки за рівнями, а таблиця після нього називає приклади.
 
-![Рисунок 6.33 — Шість рівнів перевірки: від поля до бази](figures/fig-06-33.png){width=5.4in}
+![Рисунок 6.38 — Шість рівнів перевірки: від поля до бази](figures/fig-06-33.png){width=5.4in}
 
 | Рівень | Що перевіряє | Хто перевіряє | Приклад |
 |:--------|:------------|:------------|:--------------|
@@ -3218,7 +3540,7 @@ public sealed class ToneConverter : IValueConverter
 | Інваріант агрегата | Правила стану агрегата | Агрегат | Місткість заняття не більша за місткість залу (BR-14) |
 | База даних | Одночасні зміни | EF Core і SQLite | Конфлікт конкурентності (лекція 5) |
 
-Таблиця 6.33 — Рівні перевірки введених даних у формах GymBooking
+Таблиця 6.35 — Рівні перевірки введених даних у формах GymBooking
 
 Другий рядок таблиці варто прочитати уважно. Форма перевіряє вибір тренера, бо команда `ScheduleSession` приймає Guid, а не «можливо, тренера». Перетворити «нічого не обрано» на порожній Guid і чекати, що домен відповість «тренера не знайдено», — погана ідея: повідомлення буде правдивим, але незрозумілим. Перевірка існування часу в поясі студії — окремий випадок, до якого ми дійдемо наприкінці цього кроку.
 
@@ -3228,14 +3550,14 @@ public sealed class ToneConverter : IValueConverter
 Сценарій повертає одну помилку `Error` з кодом і повідомленням. Повідомлення вже сформульоване для людини, тож ViewModel має вирішити лише одне: біля якого поля його показати.
 
 
-> **Визначення 6.25. Помилка поля** — пояснення, показане поруч із полем, яке його спричинило, і сформульоване так, щоб людина знала, що ввести.
+> **Визначення 6.26. Помилка поля** — пояснення, показане поруч із полем, яке його спричинило, і сформульоване так, щоб людина знала, що ввести.
 
-> **Визначення 6.26. Відображення помилок на поля** (error-to-field mapping) — таблиця, яка ставить у відповідність коду помилки сценарію поле форми, біля якого слід показати повідомлення. Помилка з кодом, якого немає в таблиці, показується на рівні форми.
+> **Визначення 6.27. Відображення помилок на поля** (error-to-field mapping) — таблиця, яка ставить у відповідність коду помилки сценарію поле форми, біля якого слід показати повідомлення. Помилка з кодом, якого немає в таблиці, показується на рівні форми.
 
 
 У найменшому вигляді це словник і одне розгалуження:
 
-**Лістинг 6.52** — Код помилки обирає поле (`lab/Step8_FieldErrors.cs`)
+**Лістинг 6.56** — Код помилки обирає поле (`lab/Step8_FieldErrors.cs`)
 
 ```csharp
 public sealed class RegisterForm
@@ -3265,7 +3587,7 @@ public sealed class RegisterForm
 }
 ```
 
-**Лістинг 6.53** — Відомий код і код, якого форма ще не знає (`lab/Step8_FieldErrors.cs`)
+**Лістинг 6.57** — Відомий код і код, якого форма ще не знає (`lab/Step8_FieldErrors.cs`)
 
 ```csharp
 public class FieldErrorTests
@@ -3299,13 +3621,13 @@ public class FieldErrorTests
 
 Останній тест важливіший за перші три. Домен зміниться, форма про новий код не знатиме, і людина все одно має отримати пояснення.
 
-Рисунок 6.34 показує весь шлях разом з обома гілками.
+Рисунок 6.39 показує весь шлях разом з обома гілками.
 
-![Рисунок 6.34 — Шлях помилки від сценарію до поля](figures/fig-06-34.png){width=4.2in}
+![Рисунок 6.39 — Шлях помилки від сценарію до поля](figures/fig-06-34.png){width=4.2in}
 
 ### Робимо: форма реєстрації
 
-**Лістинг 6.54** — ViewModel реєстрації клієнта (`src/GymBooking.Presentation/ViewModels/Members/RegisterMemberViewModel.cs`)
+**Лістинг 6.58** — ViewModel реєстрації клієнта (`src/GymBooking.Presentation/ViewModels/Members/RegisterMemberViewModel.cs`)
 
 ```csharp
 public sealed partial class RegisterMemberViewModel : ViewModelBase
@@ -3394,7 +3716,7 @@ public sealed partial class RegisterMemberViewModel : ViewModelBase
 
 У застосунку словник живе в окремому класі, бо він потрібен трьом формам:
 
-**Лістинг 6.55** — Клас FieldErrors: увесь перекладач із коду на поле (`src/GymBooking.Presentation/Forms/FieldErrors.cs`)
+**Лістинг 6.59** — Клас FieldErrors: увесь перекладач із коду на поле (`src/GymBooking.Presentation/Forms/FieldErrors.cs`)
 
 ```csharp
 public sealed class FieldErrors(IReadOnlyDictionary<string, string> fieldByCode)
@@ -3411,7 +3733,7 @@ public sealed class FieldErrors(IReadOnlyDictionary<string, string> fieldByCode)
 
 Форма нового заняття влаштована так само, як форма реєстрації, лише полів більше:
 
-**Лістинг 6.56** — Таблиця помилок форми «Нове заняття» (`src/GymBooking.Presentation/ViewModels/Schedule/NewSessionViewModel.cs`)
+**Лістинг 6.60** — Таблиця помилок форми «Нове заняття» (`src/GymBooking.Presentation/ViewModels/Schedule/NewSessionViewModel.cs`)
 
 ```csharp
 private static readonly FieldErrors ErrorFields = new(new Dictionary<string, string>
@@ -3426,7 +3748,7 @@ private static readonly FieldErrors ErrorFields = new(new Dictionary<string, str
 
 Таблиця каже, *де* показати; сам показ — це одне розгалуження:
 
-**Лістинг 6.57** — Помилка стає біля свого поля або в банері форми (`src/GymBooking.Presentation/ViewModels/Schedule/NewSessionViewModel.cs`)
+**Лістинг 6.61** — Помилка стає біля свого поля або в банері форми (`src/GymBooking.Presentation/ViewModels/Schedule/NewSessionViewModel.cs`)
 
 ```csharp
 private Task ShowErrorAsync(Error error)
@@ -3449,7 +3771,7 @@ private Task ShowErrorAsync(Error error)
 
 Властивість `CapacityError` і решта властивостей помилок мають тип `string?`: `null` означає «помилки немає». Цього достатньо для XAML. Елемент `FormField` показує текст помилки під полем, фарбує рамку і змінює підказку для читача екрана, щойно властивість стає непорожньою.
 
-Таблиця 6.34 зводить коди помилок, які форми GymBooking ставлять біля полів.
+Таблиця 6.36 зводить коди помилок, які форми GymBooking ставлять біля полів.
 
 
 | Форма | Код помилки | Поле | Звідки помилка |
@@ -3464,7 +3786,7 @@ private Task ShowErrorAsync(Error error)
 | Новий клієнт | `Membership.Phone`, BR-13 | Телефон | `PhoneNumber`; сценарій `RegisterMember` |
 | Новий абонемент | BR-10 | банер форми | Сценарій `PurchaseMembership` |
 
-Таблиця 6.34 — Коди помилок сценаріїв і поля форм
+Таблиця 6.36 — Коди помилок сценаріїв і поля форм
 
 Коди помилок стали частиною контракту між ядром і інтерфейсом. Якщо хтось перейменує BR-13 на `Membership.PhoneTaken`, помилка не зникне, але переїде з-під поля телефону в банер. Це не катастрофа, проте тести форм (крок 6.5) ловлять і її: тест реєстрації з зайнятим телефоном перевіряє, що повідомлення стоїть саме у властивості `PhoneError`.
 
@@ -3475,7 +3797,7 @@ private Task ShowErrorAsync(Error error)
 
 Модель зупиняється на першому порушенні, і це правильно: `SessionTitle.Create` не знає, що десь поруч є ще й тренер. Збирати всі зауваження може лише той, хто бачить форму цілком. Фаулер описав для цього шаблон *Notification*: перевірки не повертають першу помилку, а записують кожну у спільний список.
 
-**Лістинг 6.58** — Список зауважень до форми (`lab/Step8_AllAtOnce.cs`)
+**Лістинг 6.62** — Список зауважень до форми (`lab/Step8_AllAtOnce.cs`)
 
 ```csharp
 public sealed class Notes
@@ -3497,7 +3819,7 @@ public sealed class Notes
 }
 ```
 
-**Лістинг 6.59** — Три перевірки, жодна не зупиняє іншу (`lab/Step8_AllAtOnce.cs`)
+**Лістинг 6.63** — Три перевірки, жодна не зупиняє іншу (`lab/Step8_AllAtOnce.cs`)
 
 ```csharp
 public static class NewSessionCheck
@@ -3521,20 +3843,20 @@ public static class NewSessionCheck
 
 ### Поле, яке вміє помилятися
 
-Дванадцять сторінок мають багато спільних частин: поле з підписом і помилкою, панель «завантаження, порожньо, помилка», картку, плашку статусу, банер. Якщо кожна сторінка збиратиме їх заново, вони неминуче розійдуться: десь помилка стоятиме під полем, а десь у діалозі; десь порожній список матиме пояснення, а десь біле тло. Компонент фіксує одне рішення й повторює його скрізь.
+Дванадцять сторінок мають багато спільних частин: поле з підписом і помилкою, панель «завантаження, порожньо, помилка», штангу, плашку статусу, банер. Якщо кожна сторінка збиратиме їх заново, вони неминуче розійдуться: десь помилка стоятиме під полем, а десь у діалозі; десь порожній список матиме пояснення, а десь біле тло. Компонент фіксує одне рішення й повторює його скрізь.
 
-> **Визначення 6.27. Компонент інтерфейсу** (UI component) — частина інтерфейсу, яку використовують на кількох екранах і яка має власний програмний інтерфейс: набір властивостей, через які сторінка передає їй дані, і стабільну поведінку, зокрема для допоміжних технологій. Компонент приховує свою розмітку: сторінка знає, *що* він показує, але не знає, *як*.
-
-
-Компонент `FormField` обгортає будь-яке поле введення і додає до нього три речі: підпис над полем, рамку і примітку під полем. Примітка показує або підказку (`Hint`), або текст помилки (`Error`), якщо він є (рисунок 6.35).
+> **Визначення 6.28. Компонент інтерфейсу** (UI component) — частина інтерфейсу, яку використовують на кількох екранах і яка має власний програмний інтерфейс: набір властивостей, через які сторінка передає їй дані, і стабільну поведінку, зокрема для допоміжних технологій. Компонент приховує свою розмітку: сторінка знає, *що* він показує, але не знає, *як*.
 
 
-![Рисунок 6.35 — Схема поля форми: звичайний стан і помилка](figures/fig-06-35.png){width=5.6in}
+Компонент `FormField` обгортає будь-яке поле введення і додає до нього три речі: підпис над полем, рамку і примітку під полем. Примітка показує або підказку (`Hint`), або текст помилки (`Error`), якщо він є (рисунок 6.40).
+
+
+![Рисунок 6.40 — Схема поля форми: звичайний стан і помилка](figures/fig-06-35.png){width=5.6in}
 
 Рішення розмістити помилку під полем, а не в діалозі, випливає з евристики Нільсена про розпізнавання замість запам'ятовування [10] і з досліджень форм [11]: людина бачить, *яке* поле виправити, і не мусить тримати текст діалогу в пам'яті, повертаючись до форми. Помилка зникає, щойно людина змінює значення: ViewModel очищує властивість у частинному методі `OnPhoneChanged`. Тому червона рамка не «висить» над уже виправленим номером.
 
 
-**Лістинг 6.60** — FormField: чотири прив'язувані властивості (`src/GymBooking.Maui/Controls/FormField.cs`)
+**Лістинг 6.64** — FormField: чотири прив'язувані властивості (`src/GymBooking.Maui/Controls/FormField.cs`)
 
 ```csharp
 [ContentProperty(nameof(Input))]
@@ -3555,7 +3877,7 @@ public sealed class FormField : ContentView
 
 Кожна властивість оголошена двома частинами. `BindableProperty.Create` реєструє її в MAUI: ім'я, тип, власник, початкове значення і метод `OnChanged`, який спрацює після кожної зміни. Звичайна властивість C# з тим самим іменем лише читає й записує зареєстроване значення. Саме реєстрація дозволяє написати на сторінці `Error="{Binding PhoneError}"`: до звичайної властивості C# прив'язатися не можна.
 
-**Лістинг 6.61** — FormField: одна точка оновлення (`src/GymBooking.Maui/Controls/FormField.cs`)
+**Лістинг 6.65** — FormField: одна точка оновлення (`src/GymBooking.Maui/Controls/FormField.cs`)
 
 ```csharp
 private void Update()
@@ -3582,14 +3904,14 @@ private void Update()
 
 Три деталі цих двох лістингів заслуговують на увагу.
 
-1.  **Атрибут `ContentProperty`.** Він каже XAML-компілятору, що вкладений елемент стає значенням властивості `Input`. Тому на сторінці поле записують природно, усередині `FormField`, без додаткового рівня `<controls:FormField.Input>` (лістинг 6.62).
+1.  **Атрибут `ContentProperty`.** Він каже XAML-компілятору, що вкладений елемент стає значенням властивості `Input`. Тому на сторінці поле записують природно, усередині `FormField`, без додаткового рівня `<controls:FormField.Input>` (лістинг 6.66).
 
 2.  **Одна точка оновлення.** Усі чотири властивості викликають той самий метод `Update`. Компонент не може опинитися в стані, коли рамка вже червона, а примітка ще показує підказку.
 
 3.  **Підпис прихований від читача екрана.** Якби читач озвучував і підпис, і поле з тим самим описом, людина почула б «Телефон» двічі. Тому підпис виключено з дерева доступності (`AutomationProperties.SetIsInAccessibleTree(_label, false)`), а його текст стає описом самого поля.
 
 
-**Лістинг 6.62** — Сторінка реєстрації: два поля, банер і кнопка (`src/GymBooking.Maui/Views/Members/RegisterMemberPage.xaml`)
+**Лістинг 6.66** — Сторінка реєстрації: два поля, банер і кнопка (`src/GymBooking.Maui/Views/Members/RegisterMemberPage.xaml`)
 
 ```xml
 <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource Space4}">
@@ -3611,14 +3933,14 @@ private void Update()
 </VerticalStackLayout>
 ```
 
-На рисунку 6.35 видно й узгодженість текстів. Підказка обіцяє, що застосунок прийме будь-який запис номера, і value object `PhoneNumber` справді нормалізує «067 123-45-67» і «+38 (067) 1234567» до одного вигляду. Перша версія повідомлення про помилку натомість вимагала «формату +380XXXXXXXXX». Це формат *зберігання*, а не те, що людина має набрати, і повідомлення суперечило підказці над ним. Тепер домен каже: «Потрібен український мобільний номер із 10 цифр, наприклад 067 123 45 67.». Це приклад того, що тексти помилок належать інтерфейсу, навіть коли їх формулює домен: їх читає адміністратор, а не розробник.
+На рисунку 6.40 видно й узгодженість текстів. Підказка обіцяє, що застосунок прийме будь-який запис номера, і value object `PhoneNumber` справді нормалізує «067 123-45-67» і «+38 (067) 1234567» до одного вигляду. Перша версія повідомлення про помилку натомість вимагала «формату +380XXXXXXXXX». Це формат *зберігання*, а не те, що людина має набрати, і повідомлення суперечило підказці над ним. Тепер домен каже: «Потрібен український мобільний номер із 10 цифр, наприклад 067 123 45 67.». Це приклад того, що тексти помилок належать інтерфейсу, навіть коли їх формулює домен: їх читає адміністратор, а не розробник.
 
-Параметри `Keyboard` і `ReturnType` у лістингу 6.62 теж частина зручності. `Keyboard="Telephone"` відкриває цифрову клавіатуру, тож людина не перемикає розкладку. `ReturnType="Next"` на полі імені показує на клавіатурі кнопку переходу до наступного поля, а `ReturnType="Done"` разом із `ReturnCommand` на останньому полі дозволяє зберегти форму, не тягнучись пальцем до кнопки «Зареєструвати».
+Параметри `Keyboard` і `ReturnType` у лістингу 6.66 теж частина зручності. `Keyboard="Telephone"` відкриває цифрову клавіатуру, тож людина не перемикає розкладку. `ReturnType="Next"` на полі імені показує на клавіатурі кнопку переходу до наступного поля, а `ReturnType="Done"` разом із `ReturnCommand` на останньому полі дозволяє зберегти форму, не тягнучись пальцем до кнопки «Зареєструвати».
 
 
 ### Коли прибирати помилку
 
-Помилка біля поля корисна, поки вона правдива. Щойно людина почала редагувати телефон, повідомлення «Клієнт з таким телефоном уже зареєстрований» може вже не стосуватися того, що введено. Тому `RegisterMemberViewModel` прибирає помилку поля в точці розширення `OnPhoneChanged` (лістинг 6.54). Решту помилок форма очищає на початку кожного збереження, у методі `ClearErrors`. Обидва правила разом дають просту поведінку: помилка видима з моменту відповіді сценарію до першої зміни поля або до наступної спроби.
+Помилка біля поля корисна, поки вона правдива. Щойно людина почала редагувати телефон, повідомлення «Клієнт з таким телефоном уже зареєстрований» може вже не стосуватися того, що введено. Тому `RegisterMemberViewModel` прибирає помилку поля в точці розширення `OnPhoneChanged` (лістинг 6.58). Решту помилок форма очищає на початку кожного збереження, у методі `ClearErrors`. Обидва правила разом дають просту поведінку: помилка видима з моменту відповіді сценарію до першої зміни поля або до наступної спроби.
 
 Протилежна стратегія, перевірка під час введення кожного символу, для мобільної форми здебільшого шкодить. Людина ще не дописала номер, а під полем уже червоніє «Неправильний номер». Дослідження зручності форм рекомендують показувати помилку після того, як людина залишила поле або спробувала надіслати форму [11]. GymBooking обирає другий варіант, бо він не потребує перевірок у ViewModel.
 
@@ -3629,17 +3951,17 @@ private void Update()
 
 Форма нового заняття має дві окремі властивості, `Date` і `Time`, бо так працюють елементи `DatePicker` і `TimePicker`. Їх треба поєднати в момент початку заняття типу `DateTimeOffset`, і цей момент залежить від часового поясу студії. У поясі Києва останньої неділі березня о 03:00 годинник переводять на 04:00, тож 28 березня 2027 року моменту «03:30 за київським часом» не існує взагалі. Останньої неділі жовтня навпаки: година з 03:00 до 04:00 повторюється двічі.
 
-> **Визначення 6.28. Недійсний місцевий час** (invalid local time) — значення дати й часу, яке не відповідає жодному моменту в заданому часовому поясі, бо потрапляє в розрив під час переходу на літній час. *Неоднозначний місцевий час* (ambiguous local time) — значення, якому відповідають два моменти, бо воно потрапляє в повторену годину під час переходу на зимовий час.
+> **Визначення 6.29. Недійсний місцевий час** (invalid local time) — значення дати й часу, яке не відповідає жодному моменту в заданому часовому поясі, бо потрапляє в розрив під час переходу на літній час. *Неоднозначний місцевий час* (ambiguous local time) — значення, якому відповідають два моменти, бо воно потрапляє в повторену годину під час переходу на зимовий час.
 
 
-Обидва випадки показано на рисунку 6.36.
+Обидва випадки показано на рисунку 6.41.
 
-![Рисунок 6.36 — Дві особливі ночі року](figures/fig-06-36.png){width=5.6in}
+![Рисунок 6.41 — Дві особливі ночі року](figures/fig-06-36.png){width=5.6in}
 
-Клас `TimeZoneInfo` має методи `IsInvalidTime` і `IsAmbiguousTime` саме для цих випадків. Лістинг 6.63 показує, як форма будує момент початку і що робить із недійсним часом.
+Клас `TimeZoneInfo` має методи `IsInvalidTime` і `IsAmbiguousTime` саме для цих випадків. Лістинг 6.67 показує, як форма будує момент початку і що робить із недійсним часом.
 
 
-**Лістинг 6.63** — Дата й час форми стають моментом у поясі студії (`src/GymBooking.Presentation/ViewModels/Schedule/NewSessionViewModel.cs`)
+**Лістинг 6.67** — Дата й час форми стають моментом у поясі студії (`src/GymBooking.Presentation/ViewModels/Schedule/NewSessionViewModel.cs`)
 
 ```csharp
 private DateTimeOffset? StartInStudioTime()
@@ -3674,7 +3996,7 @@ private DateTimeOffset? StartInStudioTime()
 6.  **Порожній стан підказує наступний крок.** «На цей день занять не заплановано» супроводжується кнопкою «Запланувати заняття», а порожній результат пошуку повторює те, що шукали: «Нікого не знайдено за запитом «Зенон»».
 
 
-Таблиця 6.35 порівнює типові тексти першої версії інтерфейсу з тими, що залишилися після редагування.
+Таблиця 6.37 порівнює типові тексти першої версії інтерфейсу з тими, що залишилися після редагування.
 
 
 | Місце | До | Після | Що змінилося |
@@ -3685,18 +4007,18 @@ private DateTimeOffset? StartInStudioTime()
 | Запис на повне заняття | «Успішно» | «Місць немає: Марта Бойко у листі очікування, позиція 2» | Людина дізнається про результат, який відрізняється від очікуваного |
 | Непередбачена помилка | Текст винятку | «Дію не виконано через технічну помилку. Спробуйте ще раз…» | Технічні деталі — у журнал; людині — що робити |
 
-Таблиця 6.35 — Тексти інтерфейсу: до і після редагування
+Таблиця 6.37 — Тексти інтерфейсу: до і після редагування
 
 Третій рядок таблиці варто запам'ятати окремо. Перша версія попередження містила число «12 годин», а домен (лекція 2) визначає вікно пізнього скасування в дві години. Текст інтерфейсу дублював бізнес-правило і розійшовся з ним. Згодом знайшлося й друге таке місце: діалог підтвердження писав «до початку менше двох годин». Число там було правильним, але все одно дублювало правило і розійшлося б з ним після першої ж зміни правил, тож його теж прибрано. Виправлена версія не називає числа: вона каже лише, що час пізнього скасування настав, а те, чи він настав, вирішує домен (прапорець `CancellationWouldBeLate` у DTO). Це той самий принцип єдиного джерела правди, що й у кроці 6.8: інтерфейс не повинен знати чисел з бізнес-правил, бо вони змінюються незалежно від нього.
 
 
-> **Типова помилка 6.11. Показати код правила замість пояснення.**
+> **Типова помилка 6.13. Показати код правила замість пояснення.**
 >
 > Код потрапляє в текст найчастіше через діалог, де повідомлення складали руками. У застосунку курсу є такий рядок: діалог скасування заняття каже «Усі записи буде скасовано без списання візитів (BR-11)». Знайдіть його в `SessionDetailsViewModel` і виправте; вправа 9 просить тест, який не пропустить наступного.
 >
 > *Як виправити.* Код лишається в `Error.Code` для програми, журналу й тестів. Людина бачить лише `Message`.
 
-> **Типова помилка 6.12. Помилка лише кольором.**
+> **Типова помилка 6.14. Помилка лише кольором.**
 >
 > Червона рамка без тексту нічого не каже людині, яка не розрізняє червоного, і тій, яка слухає екран. Та й решті вона каже лише «погано», без «що робити».
 >
@@ -3710,17 +4032,26 @@ private DateTimeOffset? StartInStudioTime()
 
 ## 6.9 Зручно, видно і доступно
 
+<!-- паспорт -->
+
+> **Вхід:** готові екрани.\
+> **Що робимо:** збираємо візуальну систему, перевіряємо доступність.\
+> **Вихід:** токени, стилі, світла й темна теми.\
+> **Готово, коли:** контраст проходить скрипт, екран читається вголос.
+
+<!-- /паспорт -->
+
 Полудень, рецепція біля вікна. На макеті сірий текст виглядав витончено; під сонцем адміністратор не бачить ні тренера, ні зали. Поруч клієнт простягає гроші, тож телефон в одній руці, а кнопка «Записати» у верхньому куті. Жодне правило не порушено, і працювати неможливо.
 
 ### Для кого й де
 
 Дотепер ми питали, як побудувати екран. Тепер питання інше: яким він має бути. Місце кнопки, слово на ній і колір напису часто обирають «на смак», і тоді суперечку виграє той, хто голосніший. Але більша частина цих рішень спирається на речі, які можна виміряти: контраст тексту з тлом, розмір цілі дотику, поведінка при збільшеному шрифті, розрізнення станів без опори на колір. Вимоги до них зібрано у стандарті WCAG [12] і настановах платформ [13], [14], а закономірності руху й вибору виміряно ще в минулому столітті. Далі ми беремо кожну вимогу, знаходимо для неї число або перевірку і лише тоді ухвалюємо рішення. І робимо це в одному місці, у двох файлах ресурсів, а не окремими виправленнями на кожній сторінці.
 
-> **Визначення 6.29. Зручність використання** (usability) — міра, в якій система, продукт чи послуга може бути використана певними користувачами для досягнення певних цілей з результативністю, ефективністю та задоволенням у заданому контексті використання [15].
+> **Визначення 6.30. Зручність використання** (usability) — міра, в якій система, продукт чи послуга може бути використана певними користувачами для досягнення певних цілей з результативністю, ефективністю та задоволенням у заданому контексті використання [15].
 
-> **Визначення 6.30. Досвід користувача** (user experience, UX) — сприйняття і реакції людини, що виникають внаслідок використання або очікуваного використання системи, продукту чи послуги [16].
+> **Визначення 6.31. Досвід користувача** (user experience, UX) — сприйняття і реакції людини, що виникають внаслідок використання або очікуваного використання системи, продукту чи послуги [16].
 
-У визначенні 6.29 ключові слова — «певні користувачі» і «заданий контекст». Зручність не є властивістю екрана самого по собі: одна й та сама форма може бути зручною за столом і незручною біля стійки реєстрації, коли перед адміністратором стоїть черга. Тому проєктування починається з опису контексту використання. Для GymBooking він випливає із розмов зі студією в лекції 1 (таблиця 6.36).
+У визначенні 6.30 ключові слова — «певні користувачі» і «заданий контекст». Зручність не є властивістю екрана самого по собі: одна й та сама форма може бути зручною за столом і незручною біля стійки реєстрації, коли перед адміністратором стоїть черга. Тому проєктування починається з опису контексту використання. Для GymBooking він випливає із розмов зі студією в лекції 1 (таблиця 6.38).
 
 
 | Складова контексту | Для GymBooking | Наслідок для дизайну |
@@ -3731,13 +4062,13 @@ private DateTimeOffset? StartInStudioTime()
 | Обладнання | Телефон на Android, часто в одній руці | Цілі дотику не менше 48 dp; часті дії в нижній частині екрана |
 | Наслідки помилки | Зайво списаний візит — це гроші клієнта; скасоване заняття — десятки людей  | Підтвердження лише для дій із серйозними наслідками; наслідок називається прямо |
 
-Таблиця 6.36 — Контекст використання GymBooking і його наслідки для дизайну
+Таблиця 6.38 — Контекст використання GymBooking і його наслідки для дизайну
 
 ### Два кольори і число
 
 Почнімо з того, що можна порахувати. Слова «погано видно» перетворює на число формула зі стандарту WCAG [12].
 
-**Лістинг 6.64** — Контраст двох кольорів і його перевірка (`lab/Step9_Contrast.cs`)
+**Лістинг 6.68** — Контраст двох кольорів і його перевірка (`lab/Step9_Contrast.cs`)
 
 ```csharp
 namespace GymBooking.Screens.Lab.Step9;
@@ -3766,8 +4097,8 @@ public class ContrastTests
     [Theory]
     [InlineData("#000000", "#FFFFFF", 21.0)]
     [InlineData("#9AA5A1", "#FFFFFF", 2.54)]       // «красивий сірий» з макета
-    [InlineData("#4A5A55", "#FFFFFF", 7.28)]       // OnSurfaceVariant
-    [InlineData("#1F6F5C", "#FFFFFF", 6.02)]       // Primary
+    [InlineData("#4C5C56", "#FFFFFF", 7.06)]       // OnSurfaceVariant
+    [InlineData("#17614F", "#FFFFFF", 7.34)]       // Primary
     public void Known_pairs(string text, string background, double expected) =>
         Contrast.Ratio(text, background).ShouldBe(expected, tolerance: 0.01);
 
@@ -3777,39 +4108,39 @@ public class ContrastTests
 }
 ```
 
-Рисунок 6.37 показує, що стоїть за числами. Подивіться на нього з відстані витягнутої руки.
+Рисунок 6.42 показує, що стоїть за числами. Подивіться на нього з відстані витягнутої руки.
 
-![Рисунок 6.37 — Той самий напис чотирма кольорами на білому тлі](figures/fig-06-37.png){width=5.6in}
+![Рисунок 6.42 — Той самий напис чотирма кольорами на білому тлі](figures/fig-06-37.png){width=5.6in}
 
 Текст, який погано видно, — найпоширеніша проблема доступності інтерфейсів. Ідеться не лише про людей зі зниженим зором: адміністратор біля вікна в сонячний день бачить екран так само погано. WCAG 2.2 формулює вимогу через числовий показник [12].
 
-> **Визначення 6.31. Коефіцієнт контрасту** (contrast ratio) — відношення (L₁ + 0,05) / (L₂ + 0,05), де L₁ і L₂ — *відносна яскравість* (relative luminance) світлішого і темнішого кольорів. Відносна яскравість — зважена сума лінеаризованих каналів sRGB: L = 0,2126·R + 0,7152·G + 0,0722·B, де кожен канал c ∈ [0; 1] лінеаризують як c / 12,92 при c ≤ 0,04045 і ((c + 0,055) / 1,055)^2,4 інакше [12]. Коефіцієнт змінюється від 1:1 (однакові кольори) до 21:1 (чорний на білому).
+> **Визначення 6.32. Коефіцієнт контрасту** (contrast ratio) — відношення (L₁ + 0,05) / (L₂ + 0,05), де L₁ і L₂ — *відносна яскравість* (relative luminance) світлішого і темнішого кольорів. Відносна яскравість — зважена сума лінеаризованих каналів sRGB: L = 0,2126·R + 0,7152·G + 0,0722·B, де кожен канал c ∈ [0; 1] лінеаризують як c / 12,92 при c ≤ 0,04045 і ((c + 0,055) / 1,055)^2,4 інакше [12]. Коефіцієнт змінюється від 1:1 (однакові кольори) до 21:1 (чорний на білому).
 
-Ваги каналів відображають чутливість ока: зелений внесок майже в десять разів більший за синій. Тому два кольори однакової «яскравості» в редакторі можуть мати зовсім різну відносну яскравість. Порахуймо контраст основного кольору GymBooking на білій картці.
-
-
-1.  #1F6F5C → канали (31, 111, 92) / 255 = (0,1216; 0,4353; 0,3608).
-
-2.  Лінеаризація: (0,0137; 0,1590; 0,1070).
-
-3.  L = 0,2126·0,0137 + 0,7152·0,1590 + 0,0722·0,1070 = 0,1243.
-
-4.  Для білого L = 1, тож контраст = (1 + 0,05) / (0,1243 + 0,05) = **6,02 : 1**.
+Ваги каналів відображають чутливість ока: зелений внесок майже в десять разів більший за синій. Тому два кольори однакової «яскравості» в редакторі можуть мати зовсім різну відносну яскравість. Порахуймо контраст основного кольору GymBooking на білому тлі.
 
 
-Яких значень треба досягти, визначають чотири критерії стандарту (таблиця 6.37).
+1.  #17614F → канали (23, 97, 79) / 255 = (0,0902; 0,3804; 0,3098).
+
+2.  Лінеаризація: (0,0086; 0,1195; 0,0782).
+
+3.  L = 0,2126·0,0086 + 0,7152·0,1195 + 0,0722·0,0782 = 0,0930.
+
+4.  Для білого L = 1, тож контраст = (1 + 0,05) / (0,0930 + 0,05) = **7,34 : 1**.
+
+
+Яких значень треба досягти, визначають чотири критерії стандарту (таблиця 6.39).
 
 
 | Критерій | Рівень | Вимога | Як виконано в GymBooking |
 |:----------|:----|:------------|:--------------|
 | 1.4.3 Контраст (мінімальний) | AA | Текст ≥ 4,5:1; великий текст (від 18 pt або 14 pt жирним) ≥ 3:1 | Усі пари «текст / тло» ≥ 4,5:1 незалежно від розміру |
-| 1.4.6 Контраст (підвищений) | AAA | Текст ≥ 7:1 | Основний текст 13,8–16,5:1; другорядний 6,4–9,1:1 |
-| 1.4.11 Контраст нетекстових елементів | AA | Межі елементів керування і значущі графічні об'єкти ≥ 3:1 до сусіднього кольору | Межі полів `OutlineStrong` 3,9–6,3:1 |
+| 1.4.6 Контраст (підвищений) | AAA | Текст ≥ 7:1 | Основний текст 14,9–16,9:1; другорядний 6,2–8,7:1 |
+| 1.4.11 Контраст нетекстових елементів | AA | Межі елементів керування і значущі графічні об'єкти ≥ 3:1 до сусіднього кольору | Межі полів `OutlineStrong` 4,5–5,7:1; диски штанги 3,6–6,6:1 |
 | 1.4.1 Використання кольору | A | Колір не є єдиним способом передати інформацію | Кожен статус має текст, вибір має рамку чи позначку |
 
-Таблиця 6.37 — Критерії WCAG 2.2, що стосуються кольору і контрасту [12]
+Таблиця 6.39 — Критерії WCAG 2.2, що стосуються кольору і контрасту [12]
 
-Для неактивних елементів керування стандарт робить виняток: текст вимкненої кнопки може мати будь-який контраст. GymBooking ним не користується, і вимкнена кнопка має пару `OnNeutralContainer` / `NeutralContainer` із контрастом 7,9:1. Людина має прочитати напис, щоб зрозуміти, *яку* дію зараз недоступно.
+Для неактивних елементів керування стандарт робить виняток: текст вимкненої кнопки може мати будь-який контраст. GymBooking ним не користується, і вимкнена кнопка має пару `OnNeutralContainer` / `NeutralContainer` із контрастом 6,2:1. Людина має прочитати напис, щоб зрозуміти, *яку* дію зараз недоступно.
 
 
 ### Токени
@@ -3818,56 +4149,59 @@ public class ContrastTests
 
 Перша версія інтерфейсу будь-якого навчального проєкту зазвичай містить кольори прямо в розмітці: `TextColor="#555"` на одній сторінці, `TextColor="Gray"` на іншій, `BackgroundColor="#2E7D32"` на кнопці. Кожне таке значення окремо виглядає розумним, але разом вони дають три проблеми. По-перше, однакові ролі отримують різні відтінки, і інтерфейс виглядає зібраним з частин. По-друге, темну тему неможливо додати без проходу по всіх сторінках. По-третє, контраст неможливо перевірити, бо невідомо, які пари «текст на тлі» взагалі існують.
 
-> **Визначення 6.32. Дизайн-токен** (design token) — іменоване значення візуального атрибута (кольору, розміру, відступу, радіуса), на яке посилаються стилі й компоненти замість самого значення. Ім'я токена описує *роль* значення в інтерфейсі («текст на поверхні», «межа поля»), а не його вигляд («темно-сірий»), тому одне ім'я може мати різні значення в різних темах [13].
+> **Визначення 6.33. Дизайн-токен** (design token) — іменоване значення візуального атрибута (кольору, розміру, відступу, радіуса), на яке посилаються стилі й компоненти замість самого значення. Ім'я токена описує *роль* значення в інтерфейсі («текст на поверхні», «межа поля»), а не його вигляд («темно-сірий»), тому одне ім'я може мати різні значення в різних темах [13].
 
-Різниця між роллю і виглядом принципова. Токен `OnSurface` означає «основний текст на поверхні картки». У світлій темі це майже чорний #17211E, у темній — майже білий #E3ECE8. Якби токен називався `DarkGray`, у темній темі ім'я суперечило б значенню, і наступний розробник поставив би його туди, де потрібен справді темний колір. Назви ролей у GymBooking запозичено з колірної системи Material Design 3 [13]: Primary і `OnPrimary`, Surface і `OnSurface`, Container і `OnContainer`. Префікс On позначає колір, який кладуть *поверх* відповідного тла, тож кожна пара «тло / текст» видна вже з назв.
+Різниця між роллю і виглядом принципова. Токен `OnSurface` означає «основний текст на поверхні». У світлій темі це майже чорний #10201B, у темній — майже білий #EEF3F1. Якби токен називався `DarkGray`, у темній темі ім'я суперечило б значенню, і наступний розробник поставив би його туди, де потрібен справді темний колір. Назви ролей у GymBooking запозичено з колірної системи Material Design 3 [13]: Primary і `OnPrimary`, Surface і `OnSurface`, Container і `OnContainer`. Префікс On позначає колір, який кладуть *поверх* відповідного тла, тож кожна пара «тло / текст» видна вже з назв.
 
 
 | Роль | Світла тема | Темна тема | Де використано |
 |:----------|:----------|:----------|:--------------|
-| Primary | #1F6F5C | #7BD8BE | Основна кнопка, плаваюча кнопка, час заняття на картці, обраний день |
-| `OnPrimary` | #FFFFFF | #00382C | Текст на основній кнопці і на обраному дні |
-| `PrimaryContainer` / `OnPrimaryContainer` | #CDEDE3 / #0B3A2F | #13503F / #C2F0E1 | Другорядна кнопка, увімкнений фільтр, аватар, обраний варіант абонемента |
-| Background | #F6F8F7 | #0F1513 | Тло сторінки |
-| Surface | #FFFFFF | #18201D | Картки, поля форм, нижня панель вкладок |
-| `OnSurface` | #17211E | #E3ECE8 | Основний текст |
-| `OnSurfaceVariant` | #4A5A55 | #A9BAB4 | Другорядний текст, підказки, неактивні вкладки |
-| Outline | #C3CFCA | #3E4D48 | Декоративні межі карток і роздільники |
-| `OutlineStrong` | #6F7F7A | #8A9A95 | Межі полів введення і контурних кнопок |
-| Danger | #B3261E | #FFB4AB | Текст помилки під полем, межа поля з помилкою, кнопка руйнівної дії |
+| Primary | #17614F | #8FD9C2 | Основна кнопка, текст дій у рядках, рамка обраного тарифу |
+| `OnPrimary` | #FFFFFF | #04291F | Текст на основній кнопці |
+| `PrimaryContainer` / `OnPrimaryContainer` | #D3E8E0 / #0B3A2F | #1D4D40 / #D3E8E0 | Другорядна кнопка, увімкнений фільтр, обраний варіант абонемента |
+| Field / `OnField` | #17614F / #FFFFFF | #0F4437 / #FFFFFF | Зелене поле вгорі: день, заняття або ім'я клієнта |
+| `PlateYellow` / `OnPlateYellow` | #FFCB05 / #10201B | #FFCB05 / #10201B | Обраний день, плаваюча кнопка |
+| `PlateGreen`, `PlateBlue`, `PlateRed`, `PlateIron` | чотири кольори | чотири світліші кольори | Диски штанги |
+| Background | #FFFFFF | #17201D | Тло сторінки |
+| Surface | #FFFFFF | #17201D | Поля форм, нижня панель вкладок |
+| `OnSurface` | #10201B | #EEF3F1 | Основний текст |
+| `OnSurfaceVariant` | #4C5C56 | #AFBFB9 | Другорядний текст, підказки, неактивні вкладки |
+| Outline | #C9D3CF | #3C4B46 | Роздільники й рамки необраних тарифів |
+| `OutlineStrong` | #6B7B75 | #8B9B95 | Межі полів, контурних кнопок і порожніх місць на штанзі |
+| Danger | #B71F33 | #FF9AA5 | Текст помилки під полем, межа поля з помилкою, кнопка руйнівної дії |
 | Success, Warning, Danger, Info, Neutral + Container | п'ять пар тло / текст | п'ять пар тло / текст | Плашки статусу і банери |
 
-Таблиця 6.38 — Колірні ролі GymBooking (файл Colors.xaml)
+Таблиця 6.40 — Колірні ролі GymBooking (файл Colors.xaml)
 
-Токени зібрано у файлі Resources/Styles/Colors.xaml. Кожна роль має два ключі з суфіксами Light і Dark, а стилі обирають потрібний через `AppThemeBinding` (лістинг 6.67). Розмітка сторінок посилається лише на стилі, тож колір проходить три шари, перш ніж потрапити на екран (рисунок 6.38).
+Токени зібрано у файлі Resources/Styles/Colors.xaml. Кожна роль має два ключі з суфіксами Light і Dark, а стилі обирають потрібний через `AppThemeBinding` (лістинг 6.71). Розмітка сторінок посилається лише на стилі, тож колір проходить три шари, перш ніж потрапити на екран (рисунок 6.43).
 
 
-**Лістинг 6.65** — Токени ролі Primary: по два значення на роль (`src/GymBooking.Maui/Resources/Styles/Colors.xaml`)
+**Лістинг 6.69** — Токени ролі Primary: по два значення на роль (`src/GymBooking.Maui/Resources/Styles/Colors.xaml`)
 
 ```xml
-<Color x:Key="PrimaryLight">#1F6F5C</Color>
-<Color x:Key="PrimaryDark">#7BD8BE</Color>
+<Color x:Key="PrimaryLight">#17614F</Color>
+<Color x:Key="PrimaryDark">#8FD9C2</Color>
 <Color x:Key="OnPrimaryLight">#FFFFFF</Color>
-<Color x:Key="OnPrimaryDark">#00382C</Color>
-<Color x:Key="PrimaryContainerLight">#CDEDE3</Color>
-<Color x:Key="PrimaryContainerDark">#13503F</Color>
+<Color x:Key="OnPrimaryDark">#04291F</Color>
+<Color x:Key="PrimaryContainerLight">#D3E8E0</Color>
+<Color x:Key="PrimaryContainerDark">#1D4D40</Color>
 <Color x:Key="OnPrimaryContainerLight">#0B3A2F</Color>
-<Color x:Key="OnPrimaryContainerDark">#C2F0E1</Color>
+<Color x:Key="OnPrimaryContainerDark">#D3E8E0</Color>
 ```
 
 Стиль не знає жодного відтінку, він називає роль і просить потрібне значення для теми. Два приклади, основна кнопка й плаваюча:
 
-**Лістинг 6.66** — Стиль основної кнопки разом зі станом «вимкнено» (`src/GymBooking.Maui/Resources/Styles/Styles.xaml`)
+**Лістинг 6.70** — Стиль основної кнопки разом зі станом «вимкнено» (`src/GymBooking.Maui/Resources/Styles/Styles.xaml`)
 
 ```xml
 <Style TargetType="Button">
     <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
     <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnPrimaryLight}, Dark={StaticResource OnPrimaryDark}}" />
     <Setter Property="FontSize" Value="{StaticResource FontBody}" />
-    <Setter Property="FontAttributes" Value="Bold" />
-    <Setter Property="CornerRadius" Value="24" />
+    <Setter Property="FontFamily" Value="{StaticResource FontStrong}" />
+    <Setter Property="CornerRadius" Value="6" />
     <Setter Property="Padding" Value="24,0" />
-    <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchTarget}" />
+    <Setter Property="MinimumHeightRequest" Value="52" />
     <Setter Property="MinimumWidthRequest" Value="{StaticResource TouchTarget}" />
     <Setter Property="VisualStateManager.VisualStateGroups">
         <VisualStateGroupList>
@@ -3886,47 +4220,44 @@ public class ContrastTests
 </Style>
 ```
 
-**Лістинг 6.67** — Стиль плаваючої кнопки: роль, а не відтінок (`src/GymBooking.Maui/Resources/Styles/Styles.xaml`)
+**Лістинг 6.71** — Стиль плаваючої кнопки: роль, а не відтінок (`src/GymBooking.Maui/Resources/Styles/Styles.xaml`)
 
 ```xml
 <Style x:Key="Fab" TargetType="Button">
-    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
-    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnPrimaryLight}, Dark={StaticResource OnPrimaryDark}}" />
-    <Setter Property="FontSize" Value="28" />
+    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PlateYellowLight}, Dark={StaticResource PlateYellowDark}}" />
+    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnPlateYellowLight}, Dark={StaticResource OnPlateYellowDark}}" />
+    <Setter Property="FontSize" Value="32" />
     <Setter Property="Padding" Value="0" />
-    <Setter Property="WidthRequest" Value="56" />
-    <Setter Property="HeightRequest" Value="56" />
-    <Setter Property="CornerRadius" Value="28" />
+    <Setter Property="WidthRequest" Value="64" />
+    <Setter Property="HeightRequest" Value="64" />
+    <Setter Property="CornerRadius" Value="32" />
     <Setter Property="HorizontalOptions" Value="End" />
     <Setter Property="VerticalOptions" Value="End" />
     <Setter Property="Margin" Value="16" />
-    <Setter Property="Shadow">
-        <Shadow Brush="Black" Offset="0,3" Radius="6" Opacity="0.25" />
-    </Setter>
 </Style>
 ```
 
 Перший стиль не має ключа `x:Key`, тому діє на кожну кнопку застосунку, якщо сторінка не попросила іншого. Такий стиль називають *неявним*.
 
-![Рисунок 6.38 — Шлях кольору від токена до сторінки](figures/fig-06-38.png){width=5.8in}
+![Рисунок 6.43 — Шлях кольору від токена до сторінки](figures/fig-06-38.png){width=5.8in}
 
-Кожен шар знає лише про сусідній. Colors.xaml містить значення і нічого не знає про кнопки. Styles.xaml знає ролі елементів (картка, плашка, кнопка) і бере кольори за назвами токенів. Конвертер `ToneConverter` перетворює статус із ViewModel на назву стилю (крок 6.7). Сторінки знають лише назви стилів, а такі елементи, як картка чи плаваюча кнопка, беруть стиль напряму, без конвертера. Унизу рисунка стоїть перевірка, яка читає перший шар і зупиняє збірку, якщо зміна токена погіршила контраст.
+Кожен шар знає лише про сусідній. Colors.xaml містить значення і нічого не знає про кнопки. Styles.xaml знає ролі елементів (рядок, плашка, кнопка) і бере кольори за назвами токенів. Конвертер `ToneConverter` перетворює статус із ViewModel на назву стилю (крок 6.7). Сторінки знають лише назви стилів, а такі елементи, як рядок списку чи плаваюча кнопка, беруть стиль напряму, без конвертера. Унизу рисунка стоїть перевірка, яка читає перший шар і зупиняє збірку, якщо зміна токена погіршила контраст.
 
 Компоненти, написані на C#, а не в XAML (`FormField`, `StatePanel`), не можуть скористатися розширенням розмітки `AppThemeBinding`. Для них у проєкті є статичний клас `Theme` з методом `SetColor(target, property, "Danger")`, який знаходить у ресурсах обидва ключі, `DangerLight` і `DangerDark`, і викликає `SetAppThemeColor`. Отже, і код компонентів звертається до ролей, а не до відтінків, і реагує на зміну теми так само, як розмітка.
 
 
-На рисунку 6.38 цей шлях читається зліва направо.
+На рисунку 6.43 цей шлях читається зліва направо.
 
-> **Типова помилка 6.13. Колір прямо в розмітці сторінки.**
+> **Типова помилка 6.15. Колір прямо в розмітці сторінки.**
 >
 > `TextColor="#9AA5A1"` на одній сторінці видно всім, на тридцятій не помітить ніхто: ні темна тема, ні перевірка контрасту.
 >
 > *Як виправити.* Сторінка називає стиль, стиль називає роль, роль має значення для кожної теми.
 
-Порахувати 34 пари вручну можна один раз, але не після кожної зміни палітри. Тому в репозиторії є скрипт tools/contrast-check.py (лістинг 6.68). Він читає Colors.xaml, обчислює коефіцієнт для кожної пари з переліку в обох темах і завершується з кодом 1, якщо хоч одна пара нижча за свій поріг. Скрипт запускається окремим кроком у конвеєрі CI, тож зміна токена, що погіршила контраст, не потрапить у головну гілку непоміченою.
+Порахувати 58 пар вручну можна один раз, але не після кожної зміни палітри. Тому в репозиторії є скрипт tools/contrast-check.py (лістинг 6.72). Він читає Colors.xaml, обчислює коефіцієнт для кожної пари з переліку в обох темах і завершується з кодом 1, якщо хоч одна пара нижча за свій поріг. Скрипт запускається окремим кроком у конвеєрі CI, тож зміна токена, що погіршила контраст, не потрапить у головну гілку непоміченою.
 
 
-**Лістинг 6.68** — Перевірка контрасту в конвеєрі (`tools/contrast-check.py`)
+**Лістинг 6.72** — Перевірка контрасту в конвеєрі (`tools/contrast-check.py`)
 
 ```python
 PAIRS = [
@@ -3945,6 +4276,18 @@ PAIRS = [
     ("OnInfoContainer", "InfoContainer", 4.5),
     ("OnNeutralContainer", "NeutralContainer", 4.5),
     ("Danger", "Surface", 4.5),
+    ("OnField", "Field", 4.5),
+    ("OnFieldVariant", "Field", 4.5),
+    ("OnPlateYellow", "PlateYellow", 4.5),
+    ("PlateYellow", "Field", 3.0),
+    ("OnDangerContainer", "Surface", 4.5),
+    ("OnSuccessContainer", "Surface", 4.5),
+    ("OnInfoContainer", "Surface", 4.5),
+    ("OnNeutralContainer", "Surface", 4.5),
+    ("PlateGreen", "Background", 3.0),
+    ("PlateBlue", "Background", 3.0),
+    ("PlateRed", "Background", 3.0),
+    ("PlateIron", "Background", 3.0),
     ("OutlineStrong", "Surface", 3.0),
     ("OutlineStrong", "Background", 3.0),
 ]
@@ -3963,56 +4306,61 @@ def contrast(a: str, b: str) -> float:
 
 | Пара (текст / тло) | Поріг | Світла тема | Темна тема |
 |:------------|:----|:------|:------|
-| `OnSurface` / Surface | 4,5 | 16,50 | 13,80 |
-| `OnSurfaceVariant` / Surface | 4,5 | 7,28 | 8,21 |
-| `OnSurfaceVariant` / `SurfaceVariant` | 4,5 | 6,35 | 6,80 |
-| Primary / Surface | 4,5 | 6,02 | 9,82 |
-| `OnPrimary` / Primary | 4,5 | 6,02 | 7,75 |
+| `OnSurface` / Surface | 4,5 | 16,87 | 14,85 |
+| `OnSurfaceVariant` / Surface | 4,5 | 7,06 | 8,71 |
+| `OnSurfaceVariant` / `SurfaceVariant` | 4,5 | 6,20 | 7,15 |
+| Primary / Surface | 4,5 | 7,34 | 10,21 |
+| `OnPrimary` / Primary | 4,5 | 7,34 | 9,59 |
+| `OnFieldVariant` / Field | 4,5 | 5,73 | 7,56 |
+| `OnPlateYellow` / `PlateYellow` | 4,5 | 11,09 | 11,09 |
+| `PlateYellow` / Field | 3,0 | 4,83 | 7,25 |
 | `OnWarningContainer` / `WarningContainer` | 4,5 | 7,49 | 8,74 |
-| `OnDangerContainer` / `DangerContainer` | 4,5 | 7,13 | 8,91 |
-| Danger / Surface | 4,5 | 6,54 | 9,79 |
-| `OutlineStrong` / Surface | 3,0 | 4,21 | 5,65 |
-| `OutlineStrong` / Background | 3,0 | 3,94 | 6,28 |
+| `OnDangerContainer` / `DangerContainer` | 4,5 | 6,33 | 7,22 |
+| Danger / Surface | 4,5 | 6,45 | 8,26 |
+| `PlateRed` / Background | 3,0 | 4,99 | 5,01 |
+| `OutlineStrong` / Surface | 3,0 | 4,45 | 5,73 |
 
-Таблиця 6.39 — Результат перевірки для вибраних пар (виведення скрипта)
+Таблиця 6.41 — Результат перевірки для вибраних пар (виведення скрипта)
 
-У переліку свідомо немає пари Outline / Surface, хоча Outline теж межа. Її контраст лише 1,6:1 у світлій темі і 1,87:1 у темній. Це не порушення: Outline обводить картки, а картку ідентифікує її вміст, а не рамка. Критерій 1.4.11 вимагає 3:1 лише для тих меж, без яких елемент не розпізнати, як-от поле введення без тексту. Якби межі карток мали контраст 3:1, список із десяти карток перетворився б на сітку темних ліній, що конкурують із текстом. Тому в системі два токени для меж із різним призначенням, і перевірка стосується лише одного з них.
+У переліку свідомо немає пари Outline / Surface, хоча Outline теж межа. Її контраст лише 1,53:1 у світлій темі і 1,81:1 у темній. Це не порушення: Outline обводить тарифи, які ще не обрано, а тариф упізнають за назвою, а не за рамкою. Критерій 1.4.11 вимагає 3:1 лише для тих меж, без яких елемент не розпізнати, як-от поле введення без тексту. Саме тому порожнє місце на штанзі обведено `OutlineStrong`: крім контуру, там немає нічого.
+
+З тієї самої перевірки видно, чого *не можна* робити. Жовтий на білому дає лише 1,52:1, тому жовтого тексту на білому тлі в застосунку немає. На зеленому полі той самий жовтий дає 4,83:1. Колір сам по собі не буває «добрим» чи «поганим», перевіряють завжди пару.
 
 
 ### Світла й темна
 
-GymBooking не має власного перемикача теми і слідує системному налаштуванню телефона. Розширення розмітки `AppThemeBinding` підписується на подію зміни теми, тож коли людина вмикає темний режим у налаштуваннях Android, кольори змінюються на відкритій сторінці без перезапуску. Саме тому конвертер `ToneConverter` повертає стиль, а не колір (крок 6.7): колір, обчислений конвертером один раз, залишився б кольором світлої теми, а стиль містить `AppThemeBinding` і переключається сам.
+За замовчуванням GymBooking слідує системному налаштуванню телефона, а на вкладці «Студія» тему можна закріпити: «Як у системі», «Світла» або «Темна». Розширення розмітки `AppThemeBinding` підписується на подію зміни теми, тож коли людина вмикає темний режим, кольори змінюються на відкритій сторінці без перезапуску. Саме тому конвертер `ToneConverter` повертає стиль, а не колір (крок 6.7): колір, обчислений конвертером один раз, залишився б кольором світлої теми, а стиль містить `AppThemeBinding` і переключається сам.
 
 
-Рисунок 6.39 ставить дві теми поруч.
+Рисунок 6.44 ставить дві теми поруч.
 
-![Рисунок 6.39 — Схема екрана «Розклад» у світлій і темній темах](figures/fig-06-39.png){width=5in}
+![Рисунок 6.44 — Екран «Розклад» у світлій і темній темах](figures/fig-06-39.png){width=6in}
 
-Темна тема — не інверсія світлої. Три відмінності видно в таблиці 6.38.
+Темна тема — не інверсія світлої. Три відмінності видно в таблиці 6.40.
 
-1.  **Тло не чорне.** `BackgroundDark` дорівнює #0F1513, а не #000000. На OLED-екрані чистий чорний поруч зі світлим текстом дає ефект «розмазування» під час прокручування, а великі чорні площини виглядають як вимкнений екран.
+1.  **Тло не чорне.** `BackgroundDark` дорівнює #17201D, а не #000000. На OLED-екрані чистий чорний поруч зі світлим текстом дає ефект «розмазування» під час прокручування, а великі чорні площини виглядають як вимкнений екран.
 
-2.  **Глибина передається світлішою поверхнею.** У світлій темі картка (#FFFFFF) світліша за тло сторінки (#F6F8F7), і тінь не потрібна. У темній темі тіні майже не видно, тому картку теж роблять світлішою за тло: #18201D на #0F1513. Відношення «картка світліша за тло» зберігається в обох темах.
+2.  **Поле лишається найяскравішою площиною.** Зелене поле вгорі темніше, ніж удень (#0F4437 замість #17614F), але воно й далі відрізняється від тла сторінки. Так структура екрана — «де я» вгорі, «що тут» нижче — зберігається в обох темах без тіней, яких у темряві майже не видно.
 
-3.  **Акцентні кольори світліші й менш насичені.** Насичений зелений #1F6F5C на темній картці дав би лише 2,76:1, менше навіть за поріг 3:1 для меж, не кажучи про 4,5:1 для тексту. Тому `PrimaryDark` — світлий м'ятний #7BD8BE, а текст на ньому, навпаки, темний (`OnPrimaryDark` = #00382C).
+3.  **Акцентні кольори світліші й менш насичені.** Насичений зелений #17614F на темному тлі дав би лише 2,27:1, менше навіть за поріг 3:1 для меж, не кажучи про 4,5:1 для тексту. Тому `PrimaryDark` — світлий м'ятний #8FD9C2, а текст на ньому, навпаки, темний (`OnPrimaryDark` = #04291F). Світлішими стали й диски штанги.
 
-Колір екрана запуску задано в проєктному файлі (`MauiSplashScreen` `Color="#1F6F5C"`) і в токені Brand. Це єдине місце, де фірмовий колір записано літералом: екран запуску показує операційна система ще до того, як MAUI завантажить словники ресурсів.
+Колір екрана запуску задано в проєктному файлі (`MauiSplashScreen` `Color="#17614F"`) і в токені Brand. Це єдине місце, де фірмовий колір записано літералом: екран запуску показує операційна система ще до того, як MAUI завантажить словники ресурсів.
 
 
 ### Не лише кольором
 
-Приблизно 8 % чоловіків і 0,5 % жінок мають порушення сприйняття кольору, найчастіше червоного й зеленого. Для такої людини зелена плашка «вільно» і помаранчева «повне» можуть виглядати майже однаково. Критерій 1.4.1 WCAG вимагає, щоб інформацію, яку передає колір, можна було отримати й іншим способом [12]. У GymBooking це правило виконано на трьох рівнях.
+Приблизно 8 % чоловіків і 0,5 % жінок мають порушення сприйняття кольору, найчастіше червоного й зеленого. Для такої людини зелений диск «вільно» і червоний «повне» можуть виглядати майже однаково: між ними лише 1,17:1. Критерій 1.4.1 WCAG вимагає, щоб інформацію, яку передає колір, можна було отримати й іншим способом [12]. У GymBooking це правило виконано на трьох рівнях.
 
-По-перше, кожен статус має текст. Колір плашки визначає конвертер, а текст формує ViewModel, і обидва беруться з одного значення переліку (таблиця 6.40). Людина, яка не розрізняє кольорів, читає «Повне · у черзі 2»; людина, яка розрізняє, бачить те саме швидше, бо колір підказує, куди дивитися.
+По-перше, кожен статус має текст. Колір визначає конвертер, а текст формує ViewModel, і обидва беруться з одного значення переліку (таблиця 6.42). Людина, яка не розрізняє кольорів, читає «Повне, у черзі 2»; людина, яка розрізняє, бачить те саме швидше, бо колір підказує, куди дивитися. Навіть на самій штанзі повне заняття видно без кольору: порожніх контурів немає.
 
 
-| Значення у ViewModel | Тон (стиль плашки) | Текст на плашці |
+| Значення у ViewModel | Тон (стиль) | Текст |
 |:----------|:--------|:----------|
 | `SessionBadge.Open` | Success | «Вільно: 7 місць» |
-| `SessionBadge.Full` | Warning | «Повне · у черзі 2» |
+| `SessionBadge.Full` | Danger | «Повне, у черзі 2» |
 | `SessionBadge.InProgress` | Info | «Іде зараз» |
 | `SessionBadge.Completed` | Neutral | «Завершено» |
-| `SessionBadge.Cancelled` | Danger | «Скасовано» |
+| `SessionBadge.Cancelled` | Neutral | «Скасовано» |
 | `AttendeeStatus.Booked` | Info | «Записано» |
 | `AttendeeStatus.Attended` | Success | «Візит відмічено» |
 | `AttendeeStatus.NoShow` | Danger | «Неявка» |
@@ -4021,22 +4369,22 @@ GymBooking не має власного перемикача теми і слі�
 | `MembershipStatus.Frozen` | Info | «Заморожено до 15 бер. 2027» |
 | `MembershipStatus.Exhausted` | Warning | «Візити вичерпано» |
 
-Таблиця 6.40 — Статуси, їхні тони і тексти
+Таблиця 6.42 — Статуси, їхні тони і тексти
 
-По-друге, обраний стан елемента керування відрізняється не лише заливкою. Обраний день у стрічці має заливку Primary (6,02:1 до білого тла), а не світлий відтінок, і втрачає рамку. Увімкнений фільтр «Лише з вільними місцями» отримує знак «✓» перед текстом. Обраний варіант абонемента обведено рамкою товщиною 2 dp кольору Primary, хоча його заливка `PrimaryContainer` відрізняється від білого лише на 1,25:1. Саме рамка, а не заливка, виконує тут вимогу 1.4.11.
+По-друге, обраний стан елемента керування відрізняється не лише кольором. Обраний день стоїть на диску, а сьогоднішній лише має жовте число: їх розрізняє форма. Увімкнений фільтр «Ще можна записатися» отримує знак «✓» перед текстом. Обраний варіант абонемента обведено рамкою товщиною 2 dp кольору Primary, бо його заливка `PrimaryContainer` відрізняється від білого лише на 1,28:1. Саме рамка, а не заливка, виконує тут вимогу 1.4.11.
 
 По-третє, помилка у формі позначається не тільки червоним кольором рамки. Рамка стає вдвічі товщою, підпис поля теж змінює колір, а під полем з'являється текст помилки. Людина, яка не бачить червоного, бачить товщу рамку і читає текст.
 
 
-**Лістинг 6.69** — Таблиця «статус, тон» (`src/GymBooking.Maui/Converters/ToneConverter.cs`)
+**Лістинг 6.73** — Таблиця «статус, тон» (`src/GymBooking.Maui/Converters/ToneConverter.cs`)
 
 ```csharp
 internal static string ToneOf(object? value) => value switch
 {
     SessionBadge.Open => "Success",
-    SessionBadge.Full => "Warning",
+    SessionBadge.Full => "Danger",
     SessionBadge.InProgress => "Info",
-    SessionBadge.Cancelled => "Danger",
+    SessionBadge.Cancelled => "Neutral",
     SessionBadge.Completed => "Neutral",
 
     AttendeeStatus.Booked => "Info",
@@ -4054,41 +4402,51 @@ internal static string ToneOf(object? value) => value switch
 };
 ```
 
-Вибір тонів має свою логіку. Зелений (Success) означає «можна діяти»: є місця, абонемент чинний, візит відмічено. Помаранчевий (Warning) означає «можна, але з наслідками»: заняття повне і запис піде в чергу, абонемент вичерпано, скасування було пізнім. Червоний (Danger) зарезервовано для подій, що вже мали негативний наслідок: заняття скасовано, клієнт не прийшов. Синій (Info) позначає нейтральний стан, що триває: заняття йде, клієнт записаний, абонемент заморожено. Сірий (Neutral) позначає те, що завершилося і не потребує уваги. Якби червоним позначали й «повне», і «скасовано», адміністратор перестав би помічати червоний колір, і справжні проблеми губилися б серед звичайних.
+Вибір тонів має свою логіку. Зелений (Success) означає «можна діяти»: є місця, абонемент чинний, візит відмічено. Помаранчевий (Warning) означає «можна, але з наслідками»: абонемент вичерпано, скасування було пізнім. Червоний (Danger) означає «тут уже нічого не вміститься або щось утрачено»: місць немає, клієнт не прийшов. Синій (Info) позначає стан, що триває: заняття йде, клієнт записаний, абонемент заморожено. Сірий (Neutral) позначає те, що більше не потребує уваги: заняття завершене або скасоване.
+
+Перша версія робила навпаки: «повне» було помаранчевим, а «скасовано» червоним. На розкладі виявилося, що найяскравішим був рядок, з яким уже нічого не зробиш. Скасоване заняття стало сірим, а червоний отримало повне: саме його адміністратор має помітити, перш ніж пообіцяти клієнтові місце.
 
 
 ### Розміри, які ростуть
 
-Система розмірів так само складається з токенів (таблиця 6.41). Розміри тексту утворюють шкалу з шести кроків, а відступи кратні 4 dp. Обидва рішення поширені в мобільних дизайн-системах [13], [14]: обмежений набір значень змушує вибирати з кількох варіантів замість підбору «на око», і сусідні елементи природно вирівнюються.
+Система розмірів так само складається з токенів (таблиця 6.43). Розміри тексту утворюють шкалу з шести кроків, а відступи кратні 4 dp. Обидва рішення поширені в мобільних дизайн-системах [13], [14]: обмежений набір значень змушує вибирати з кількох варіантів замість підбору «на око», і сусідні елементи природно вирівнюються.
 
 
 | Токен | Значення | Де використано |
 |:--------|:--------|:----------------|
-| `FontDisplay` | 28, жирний | Великий заголовок екрана запуску |
-| `FontTitleLarge`  | 22, жирний | Заголовок дня в розкладі, назва заняття |
-| `FontTitleMedium` | 18, жирний | Заголовки розділів, час і назва на картці |
+| `FontDisplay` | 44, вузький важкий | Заголовок дня, час заняття, ім'я клієнта |
+| `FontTitleLarge`  | 34, вузький важкий | Назва заняття на його сторінці |
+| `FontTitleMedium` | 24, вузький важкий | Заголовки розділів, назва заняття, ім'я клієнта |
 | `FontBody` | 16 | Основний текст, поля введення, кнопки |
 | `FontBodySmall` | 14 | Другорядний текст, підказки, помилки |
 | `FontCaption` | 13 | Плашки статусу, кількість місць, назва дня тижня |
 | Space1…Space6 | 4, 8, 12, 16, 24, 32 | Відступи між елементами і всередині карток |
 | `TouchTarget` | 48 | Мінімальна висота кнопок і полів  |
 
-Таблиця 6.41 — Шрифтова шкала і відступи (Styles.xaml)
+Таблиця 6.43 — Шрифтова шкала і відступи (Styles.xaml)
 
 Найменший розмір тексту в застосунку 13 dp. Менший текст на телефоні важко читати навіть людям із нормальним зором, а основний текст 16 dp відповідає рекомендації платформ для тексту, який читають, а не лише переглядають [13].
 
+Шрифт у GymBooking свій, Sofia Sans: одна родина у двох ширинах. Вузький важкий варіант узято для часу, імен і чисел, бо «18:00» такого самого розміру займає вдвічі менше місця. Щоб підключити шрифт, потрібні три дії:
+
+1. Покласти файл .ttf у теку Resources/Fonts. У проєктному файлі вже є рядок `<MauiFont Include="Resources\Fonts\*" />`.
+2. Дати файлові псевдонім у `ConfigureFonts` (лістинг 6.20), наприклад `fonts.AddFont("SofiaSans-Bold.ttf", "SofiaSansBold")`.
+3. Послатися на псевдонім у стилі: `<Setter Property="FontFamily" Value="SofiaSansBold" />`.
+
+Помилка в псевдонімі збірку не зупинить: напис просто з'явиться системним шрифтом. І перевіряйте ліцензію: Sofia Sans поширюється за SIL Open Font License, її текст лежить поруч із кодом (docs/SofiaSans-OFL.txt).
+
 Розміри в MAUI за замовчуванням масштабуються разом із системним налаштуванням розміру шрифту: властивість `FontAutoScalingEnabled` має значення `true`. Людина, яка в налаштуваннях Android обрала шрифт 200 %, побачить усі підписи вдвічі більшими. Це вимога критерію 1.4.4 WCAG (збільшення тексту до 200 % без втрати змісту) [12], і її не можна вимикати заради «гарного макета». Але масштабування перевіряє макет на міцність: будь-який елемент із *фіксованою* висотою чи шириною обріже збільшений текст.
 
-Саме така помилка була в стрічці днів GymBooking. Стрічку було побудовано як горизонтальний `CollectionView` із `HeightRequest="80"`, а кожен день мав фіксовані `WidthRequest="56"` і `HeightRequest="68"`. За стандартного шрифту все вміщалося, а за 200 % номер дня обрізався знизу. Виправлення складається з двох кроків: фіксовані розміри чипа замінено мінімальними (`MinimumWidthRequest`, `MinimumHeightRequest`), а `CollectionView`, якому для горизонтальної прокрутки потрібна задана висота, замінено на `ScrollView` з `HorizontalStackLayout` і `BindableLayout`. Чотирнадцять днів не потребують віртуалізації (крок 6.7), тож стрічка тепер просто росте разом із текстом. Загальне правило: задавайте елементам із текстом мінімальні, а не точні розміри, і перевіряйте кожен екран на найбільшому системному шрифті.
+Саме така помилка була в стрічці днів GymBooking. Стрічку було побудовано як горизонтальний `CollectionView` із `HeightRequest="80"`, а кожен день мав фіксовані `WidthRequest="56"` і `HeightRequest="68"`. За стандартного шрифту все вміщалося, а за 200 % номер дня обрізався знизу. Виправлення складається з двох кроків: фіксовані розміри дня замінено мінімальними (`MinimumWidthRequest`, `MinimumHeightRequest` у стилі `DayDisc`), а `CollectionView`, якому для горизонтальної прокрутки потрібна задана висота, замінено на `ScrollView` з `HorizontalStackLayout` і `BindableLayout`. Чотирнадцять днів не потребують віртуалізації (крок 6.7), тож стрічка тепер просто росте разом із текстом. Загальне правило: задавайте елементам із текстом мінімальні, а не точні розміри, і перевіряйте кожен екран на найбільшому системному шрифті.
 
-Кнопки «Візит» і «Неявка» в рядку учасника розміщено у `FlexLayout` з `Wrap="Wrap"` з тієї ж причини: за великого шрифту вони переходять на новий рядок, а не виштовхують ім'я клієнта за межу екрана.
+У рядку учасника ім'я стоїть у колонці `*`, а кнопки в колонці `Auto`. За великого шрифту кнопки беруть стільки, скільки їм треба, а ім'я переноситься на другий рядок. Навпаки було б гірше: перенесене ім'я прочитати можна, а обрізану кнопку ні.
 
 
 ### Влучити пальцем
 
-> **Визначення 6.33. Закон Фіттса** — емпірична залежність, згідно з якою час переміщення до цілі зростає з відстанню до неї і зменшується зі збільшенням її розміру [17]. У формулюванні Шеннона, яке запропонував МакКензі [18], середній час руху *MT* = *a* + *b* · log₂(*D* / *W* + 1), де *D* — відстань до цілі, *W* — ширина цілі уздовж напрямку руху, а *a* і *b* — емпіричні коефіцієнти для конкретного пристрою введення.
+> **Визначення 6.34. Закон Фіттса** — емпірична залежність, згідно з якою час переміщення до цілі зростає з відстанню до неї і зменшується зі збільшенням її розміру [17]. У формулюванні Шеннона, яке запропонував МакКензі [18], середній час руху *MT* = *a* + *b* · log₂(*D* / *W* + 1), де *D* — відстань до цілі, *W* — ширина цілі уздовж напрямку руху, а *a* і *b* — емпіричні коефіцієнти для конкретного пристрою введення.
 
-З закону випливають два практичні наслідки. Перший: часті цілі мають бути великими. Для сенсорних екранів це підсилюється тим, що палець закриває ціль і точність дотику нижча за точність курсору. Другий: часті цілі мають бути близько до того місця, де палець уже є. Таблиця 6.42 зводить мінімальні розміри цілей дотику за різними настановами.
+З закону випливають два практичні наслідки. Перший: часті цілі мають бути великими. Для сенсорних екранів це підсилюється тим, що палець закриває ціль і точність дотику нижча за точність курсору. Другий: часті цілі мають бути близько до того місця, де палець уже є. Таблиця 6.44 зводить мінімальні розміри цілей дотику за різними настановами.
 
 
 | Джерело | Вимога | Одиниця |
@@ -4099,14 +4457,14 @@ internal static string ToneOf(object? value) => value switch
 | Apple Human Interface Guidelines [14] | Не менше 44 × 44 | pt (точки) |
 | GymBooking | Ресурс `TouchTarget` = 48; усі кнопки і поля мають мінімальну висоту 48, плаваюча кнопка — 56 × 56 | незалежні одиниці MAUI |
 
-Таблиця 6.42 — Мінімальний розмір цілі дотику
+Таблиця 6.44 — Мінімальний розмір цілі дотику
 
 MAUI вимірює розміри в незалежних від пристрою одиницях, які на Android відповідають dp, а на iOS — pt. Тому `HeightRequest="48"` означає однаковий фізичний розмір на телефонах із різною щільністю екрана, приблизно 7–9 мм. Значення 48 задовольняє всі чотири джерела одночасно.
 
-Другий наслідок закону Фіттса пов'язаний із тим, як люди тримають телефон. Спостереження Хубера [19] показали, що майже половина взаємодій відбувається однією рукою, великим пальцем. Для адміністратора, який другою рукою приймає абонемент чи ключ від шафки, це типова ситуація. Великий палець легко дістає до нижньої та центральної частини екрана і з зусиллям — до верхніх кутів (рисунок 6.40).
+Другий наслідок закону Фіттса пов'язаний із тим, як люди тримають телефон. Спостереження Хубера [19] показали, що майже половина взаємодій відбувається однією рукою, великим пальцем. Для адміністратора, який другою рукою приймає абонемент чи ключ від шафки, це типова ситуація. Великий палець легко дістає до нижньої та центральної частини екрана і з зусиллям — до верхніх кутів (рисунок 6.45).
 
 
-![Рисунок 6.40 — Куди дістає великий палець і де стоять дії GymBooking](figures/fig-06-40.png){width=4.4in}
+![Рисунок 6.45 — Куди дістає великий палець і де стоять дії GymBooking](figures/fig-06-40.png){width=4.4in}
 
 З цього випливає розміщення елементів GymBooking. Вкладки — внизу, а не в бічному меню, яке відкривається кнопкою у верхньому куті. Головна дія розкладу, «Нове заняття», — плаваюча кнопка в правому нижньому куті, а не пункт панелі інструментів угорі. Кнопка збереження форми стоїть в кінці форми і займає всю ширину: її ширина *W* максимальна. Угорі екрана залишено те, що людина переважно читає: заголовок дня, зведення заняття. Небезпечна дія «Скасувати заняття» свідомо розміщена в самому кінці сторінки заняття, після списків: до неї треба прокрутити, і випадково натиснути її замість «Записати клієнта» неможливо.
 
@@ -4124,41 +4482,43 @@ MAUI вимірює розміри в незалежних від пристро
 
 ### Кнопки різної ваги
 
-MAUI дає три механізми повторного використання, і вибір між ними залежить від того, що саме треба повторити (таблиця 6.43).
+MAUI дає три механізми повторного використання, і вибір між ними залежить від того, що саме треба повторити (таблиця 6.45).
 
 
 | Механізм | Що повторює | Коли доречний | Приклади в GymBooking |
 |:----------|:----------|:------------|:----------|
-| Стиль (Style) | Значення властивостей одного елемента | Елемент той самий, змінюється лише вигляд | Card, `Pill.Success`, Fab, `TonalButton`, `FilterChip` |
+| Стиль (Style) | Значення властивостей одного елемента | Елемент той самий, змінюється лише вигляд | Row, `Pill.Success`, Fab, `TonalButton`, `FilterChip` |
 | Шаблон елемента (`ControlTemplate`) | Візуальне дерево наявного елемента керування | Поведінка й семантика стандартні, вигляд зовсім інший | `PlanCardTemplate` для `RadioButton` |
 | Власний елемент (`ContentView` + `BindableProperty`) | Розмітку, поведінку і стан | Кілька елементів працюють разом і реагують на спільний стан | `FormField`, `StatePanel` |
+| Власний рисунок (`GraphicsView` + `IDrawable`) | Геометрію, яку рахує код | Вигляду немає серед стандартних елементів | `BarbellView` |
 
-Таблиця 6.43 — Механізми повторного використання в MAUI
+Таблиця 6.45 — Механізми повторного використання в MAUI
 
-Правило вибору просте: беріть найслабший механізм, якого достатньо. Стиль не додає нових класів і не має логіки. Шаблон зберігає семантику стандартного елемента, тож читач екрана й далі бачить звичайну радіокнопку. Власний елемент потрібен лише тоді, коли частини залежать одна від одної: у `FormField` поява помилки змінює одночасно рамку, підпис, примітку і підказку для читача екрана.
-
-
-Для простих елементів окремий клас не потрібен: досить іменованого стилю. Найважливіша група таких стилів — кнопки. На екрані зазвичай кілька дій різної ваги, і людина має з першого погляду бачити, яка з них головна. Material Design називає це ієрархією наголосу [13]: що важливіша дія, то більше візуальної ваги має її кнопка (таблиця 6.44).
+Правило вибору просте: беріть найслабший механізм, якого достатньо. Стиль не додає нових класів і не має логіки. Шаблон зберігає семантику стандартного елемента, тож читач екрана й далі бачить звичайну радіокнопку. Власний елемент потрібен лише тоді, коли частини залежать одна від одної: у `FormField` поява помилки змінює одночасно рамку, підпис, примітку і підказку для читача екрана. Рисунок на полотні найдорожчий: він не має ні тексту для читача екрана, ні реакції на тему, про все дбаєте ви.
 
 
-Рисунок 6.41 і таблиця після нього показують цю ієрархію.
+Для простих елементів окремий клас не потрібен: досить іменованого стилю. Найважливіша група таких стилів — кнопки. На екрані зазвичай кілька дій різної ваги, і людина має з першого погляду бачити, яка з них головна. Material Design називає це ієрархією наголосу [13]: що важливіша дія, то більше візуальної ваги має її кнопка (таблиця 6.46).
 
-![Рисунок 6.41 — Чотири кнопки за спаданням ваги](figures/fig-06-41.png){width=5in}
+
+Рисунок 6.46 і таблиця після нього показують цю ієрархію.
+
+![Рисунок 6.46 — Шість кнопок за спаданням ваги](figures/fig-06-41.png){width=5in}
 
 | Стиль | Вигляд | Призначення | Приклад |
 |:------|:------------|:----------|:----------|
-| Fab | Кругла кнопка 56 dp із тінню, у правому нижньому куті | Створення нового об'єкта зі списку | «+» на розкладі і в списку клієнтів |
-| `Button` (неявний) | Заливка Primary, жирний текст | Основна дія екрана, одна на екран  | «Запланувати», «Зареєструвати», «Оформити» |
+| Fab | Жовтий диск 64 dp у правому нижньому куті | Створення нового об'єкта зі списку | «+» на розкладі і в списку клієнтів |
+| `Button` (неявний) | Заливка Primary, напівжирний текст | Основна дія екрана, одна на екран  | «Запланувати», «Зареєструвати», «Оформити» |
 | `TonalButton` | Заливка `PrimaryContainer` | Позитивна дія в рядку списку | «Візит» |
-| `OutlineButton` | Прозора, рамка `OutlineStrong` | Тиха дія в рядку, що не є головною | «Неявка», «Скасувати запис» |
+| `OutlineButton` | Прозора, рамка `OutlineStrong` | Тиха дія поза списком | «Заморозити» |
+| `RowButton` | Лише текст, без рамки | Дія в рядку списку: рядків багато, і рамка в кожному забирала б увагу від імен | «Неявка», «Скасувати запис», «Більше не працює» |
 | `DangerButton` | Прозора, червоні текст і рамка | Руйнівна дія з підтвердженням | «Скасувати заняття» |
-| `FilterChip` | Невелика кнопка з рамкою; увімкнений стан тонований і має «✓» | Перемикач фільтра | «Лише з вільними місцями» |
+| `FilterChip` | Невелика кнопка з рамкою; увімкнений стан тонований і має «✓» | Перемикач фільтра | «Ще можна записатися» |
 
-Таблиця 6.44 — Кнопки GymBooking за спаданням візуальної ваги
+Таблиця 6.46 — Кнопки GymBooking за спаданням візуальної ваги
 
 Правило «одна основна кнопка на екран» має просте пояснення: якщо головних дій дві, жодна з них не головна, і людина витрачає час на вибір. Руйнівна дія навмисно має *меншу* вагу, ніж основна: людина не повинна натиснути «Скасувати заняття» мимохідь. Червоний колір лише позначає, що дія руйнівна, а захищає від помилки діалог підтвердження у ViewModel.
 
-Поверхні мають свою, коротшу ієрархію. Стиль Card (поверхня Surface, межа Outline, радіус 16, відступ 16) групує пов'язані дані: одне заняття, один абонемент. Стилі `Banner.Info`, `Banner.Warning`, `Banner.Danger` позначають повідомлення, що стосується всієї сторінки, як-от «Заняття скасовано» чи попередження про пізнє скасування. Стилі `Pill.*` позначають статус одного об'єкта. Отже, розмір і форма елемента вже кажуть, до чого він відноситься: плашка — до рядка, банер — до сторінки.
+Поверхні мають свою, коротшу ієрархію. Зелене поле (стиль Field) каже, де ми. Рядки списку (стиль Row) не мають ні рамки, ні тла: їх розділяють повітря і штанга. Картка з рамкою лишилася одна — тариф, бо його *обирають*, і рамка показує вибір. Стилі `Banner.Info`, `Banner.Warning`, `Banner.Danger` позначають повідомлення, що стосується всієї сторінки, як-от «Заняття скасовано» чи попередження про пізнє скасування. Стилі `Pill.*` позначають статус одного об'єкта. Отже, розмір і форма елемента вже кажуть, до чого він відноситься: плашка — до рядка, банер — до сторінки.
 
 
 ### Почути екран
@@ -4166,9 +4526,9 @@ MAUI дає три механізми повторного використан�
 Попередні кроки вже багато разів згадували читач екрана, контраст і розмір цілей дотику. Зберімо ці вимоги в одну систему й подивімося, як їх перевіряти. Доступність не є окремою функцією для невеликої групи людей. Великий шрифт використовують мільйони людей із цілком звичайним зором, достатній контраст потрібен кожному, хто читає екран на сонці, а великі цілі дотику — кожному, хто тримає телефон однією рукою.
 
 
-> **Визначення 6.34. Доступність** (accessibility) — міра, в якій продукт, систему чи послугу можуть використовувати люди з найширшим діапазоном потреб, характеристик і можливостей для досягнення визначених цілей у визначеному контексті використання [15]. Значення англійського терміна ширше за побутове «для людей з інвалідністю»: воно охоплює і тимчасові обмеження (зайнята рука), і ситуаційні (яскраве сонце, шумне приміщення).
+> **Визначення 6.35. Доступність** (accessibility) — міра, в якій продукт, систему чи послугу можуть використовувати люди з найширшим діапазоном потреб, характеристик і можливостей для досягнення визначених цілей у визначеному контексті використання [15]. Значення англійського терміна ширше за побутове «для людей з інвалідністю»: воно охоплює і тимчасові обмеження (зайнята рука), і ситуаційні (яскраве сонце, шумне приміщення).
 
-Стандарт WCAG 2.2 [12] групує вимоги за чотирма принципами: інтерфейс має бути *сприйнятним* (perceivable), *керованим* (operable), *зрозумілим* (understandable) і *надійним* (robust). Хоча стандарт написано для вебу, його критерії використовують і для мобільних застосунків: на нього посилаються європейський стандарт EN 301 549 [21] і настанови Android та iOS [13], [14]. Таблиця 6.45 показує, як кожен принцип реалізовано в GymBooking.
+Стандарт WCAG 2.2 [12] групує вимоги за чотирма принципами: інтерфейс має бути *сприйнятним* (perceivable), *керованим* (operable), *зрозумілим* (understandable) і *надійним* (robust). Хоча стандарт написано для вебу, його критерії використовують і для мобільних застосунків: на нього посилаються європейський стандарт EN 301 549 [21] і настанови Android та iOS [13], [14]. Таблиця 6.47 показує, як кожен принцип реалізовано в GymBooking.
 
 
 | Принцип | Критерії (приклади) | Реалізація |
@@ -4178,51 +4538,50 @@ MAUI дає три механізми повторного використан�
 | Зрозумілість  | 3.3.1 ідентифікація помилок; 3.3.2 підписи або інструкції; 3.3.3 підказка щодо виправлення | `FormField` із підписом, підказкою і помилкою під полем; помилки кажуть, що ввести |
 | Надійність | 4.1.2 назва, роль, значення; 4.1.3 повідомлення про стан | Стандартні елементи замість саморобних (`RadioButton` у PlanCard); «обрано» в назві дня; оголошення помилки завантаження |
 
-Таблиця 6.45 — Принципи WCAG і їхня реалізація в GymBooking
+Таблиця 6.47 — Принципи WCAG і їхня реалізація в GymBooking
 
 Читач екрана не бачить пікселів. Він працює з деревом доступності: спрощеним деревом елементів, де кожен вузол має назву, роль і стан.
 
-> **Визначення 6.35. Дерево доступності** (accessibility tree) — представлення інтерфейсу, яке операційна система передає допоміжним технологіям (читачам екрана, перемикачам, голосовому керуванню). Кожен вузол дерева має назву (що це), роль (кнопка, заголовок, поле) і стан (обрано, вимкнено). Дерево доступності не збігається з візуальним деревом: декоративні елементи в ньому пропущені, а кілька візуальних частин можуть бути одним вузлом.
+> **Визначення 6.36. Дерево доступності** (accessibility tree) — представлення інтерфейсу, яке операційна система передає допоміжним технологіям (читачам екрана, перемикачам, голосовому керуванню). Кожен вузол дерева має назву (що це), роль (кнопка, заголовок, поле) і стан (обрано, вимкнено). Дерево доступності не збігається з візуальним деревом: декоративні елементи в ньому пропущені, а кілька візуальних частин можуть бути одним вузлом.
 
-Стандартні елементи MAUI самі повідомляють свою роль і текст: `Button` читається як кнопка зі своїм написом, `Entry` як поле введення. Для решти випадків є п'ять інструментів [22] (таблиця 6.46).
+Стандартні елементи MAUI самі повідомляють свою роль і текст: `Button` читається як кнопка зі своїм написом, `Entry` як поле введення. Для решти випадків є п'ять інструментів [22] (таблиця 6.48).
 
 
 | Інструмент | Що робить | Де використано |
 |:------------|:----------|:----------------|
-| `SemanticProperties.Description` | Замінює назву елемента для читача екрана | «Нове заняття» для «+»; опис картки заняття одним реченням; «Скасувати запис: Олена Шевчук» |
+| `SemanticProperties.Description` | Замінює назву елемента для читача екрана | «Нове заняття» для «+»; опис заняття одним реченням; «Скасувати запис: Олена Шевчук» |
 | `SemanticProperties.Hint` | Додає пояснення, що станеться після дії | «Відкрити заняття»; підказка фільтра; помилка поля в `FormField` |
 | `SemanticProperties.HeadingLevel` | Позначає елемент як заголовок, по яких можна переходити | Стилі Display, `TitleLarge` (рівень 1) і `SectionHeader` (рівень 2) |
-| `AutomationProperties.IsInAccessibleTree`, `ExcludedWithChildren` | Вилучає елемент (або елемент із вмістом) з дерева доступності | Підпис у `FormField`; аватари з ініціалами; значок у `StatePanel`; номер у черзі |
+| `AutomationProperties.IsInAccessibleTree`, `ExcludedWithChildren` | Вилучає елемент (або елемент із вмістом) з дерева доступності | Підпис у `FormField`; штанга; значок у `StatePanel`; номер у черзі |
 | `SemanticScreenReader.Announce` | Примусово зачитує повідомлення | Помилка завантаження в `StatePanel` |
 
-Таблиця 6.46 — Інструменти доступності MAUI і їх використання в GymBooking
+Таблиця 6.48 — Інструменти доступності MAUI і їх використання в GymBooking
 
-Різниця між описом і підказкою важлива. Опис каже, *що* це за елемент, і читається завжди. Підказка каже, *що станеться*, і читається після паузи; досвідчений користувач часто переходить далі, не дослухавши її. Тому все суттєве має бути в описі, а підказка лише уточнює. Правильний приклад — картка заняття: статус «Повне» входить у опис, а підказка лише каже «Відкрити заняття» (рисунок 6.42).
+Різниця між описом і підказкою важлива. Опис каже, *що* це за елемент, і читається завжди. Підказка каже, *що станеться*, і читається після паузи; досвідчений користувач часто переходить далі, не дослухавши її. Тому все суттєве має бути в описі, а підказка лише уточнює. Правильний приклад — картка заняття: статус «Повне» входить у опис, а підказка лише каже «Відкрити заняття» (рисунок 6.47).
 
 
-**Лістинг 6.70** — День у стрічці: назва для читача екрана (`src/GymBooking.Maui/Views/Schedule/SchedulePage.xaml`)
+**Лістинг 6.74** — День у стрічці: назва для читача екрана (`src/GymBooking.Maui/Views/Schedule/SchedulePage.xaml`)
 
 ```xml
-<Border Style="{StaticResource DayChip}"
-        SemanticProperties.Description="{Binding AccessibleName}"
-        SemanticProperties.Hint="Показати розклад на цей день">
-    <Border.GestureRecognizers>
+<VerticalStackLayout Spacing="2" SemanticProperties.Description="{Binding AccessibleName}"
+                     SemanticProperties.Hint="Показати розклад на цей день">
+    <VerticalStackLayout.GestureRecognizers>
         <TapGestureRecognizer Command="{Binding SelectDayCommand, Source={RelativeSource AncestorType={x:Type vm:ScheduleViewModel}}, x:DataType=vm:ScheduleViewModel}"
                               CommandParameter="{Binding .}" />
-    </Border.GestureRecognizers>
+    </VerticalStackLayout.GestureRecognizers>
 ```
 
-TalkBack проходить елементи в порядку їхнього розташування на екрані: згори вниз і зліва направо. Тому логічний порядок візуальних блоків (крок 6.7) автоматично дає і логічний порядок для читача. Рисунок 6.42 показує зупинки фокуса на екрані розкладу і текст, який має прозвучати для кожної з них. Текст виведено зі значень семантичних властивостей; службові слова («кнопка», «заголовок», пропозиція двічі торкнутися) додає сам TalkBack, і їхнє формулювання залежить від версії.
+TalkBack проходить елементи в порядку їхнього розташування на екрані: згори вниз і зліва направо. Тому логічний порядок візуальних блоків (крок 6.7) автоматично дає і логічний порядок для читача. Рисунок 6.47 показує зупинки фокуса на екрані розкладу і текст, який має прозвучати для кожної з них. Текст виведено зі значень семантичних властивостей; службові слова («кнопка», «заголовок», пропозиція двічі торкнутися) додає сам TalkBack, і їхнє формулювання залежить від версії.
 
 
-![Рисунок 6.42 — Порядок зупинок TalkBack і те, що має прозвучати](figures/fig-06-42.png){width=5in}
+![Рисунок 6.47 — Порядок зупинок TalkBack і те, що має прозвучати](figures/fig-06-42.png){width=5in}
 
-Досвід підготовки цієї схеми показовий. Перша версія третьої зупинки звучала б як «вівторок, 19 січня» — без жодної згадки про те, який день обрано. Зряча людина бачить обраний день по заливці, а незряча не мала б способу це дізнатися, що порушує критерій 4.1.2. Виправлення додало до назви слово «обрано» і зробило назву обчислюваною властивістю, яка повідомляє про зміну разом із `IsSelected` (атрибут `[NotifyPropertyChangedFor(nameof(AccessibleName))]`). Тест `Screen_reader_hears_which_day_is_selected` фіксує цю поведінку. Це приклад того, що доступність можна тестувати на рівні ViewModel, без емулятора: текст для читача екрана — такий самий рядок, як і будь-який інший.
+Досвід підготовки цього рисунка показовий. Перша версія третьої зупинки звучала б як «п'ятниця, 25 грудня» — без жодної згадки про те, який день обрано. Зряча людина бачить диск, а незряча не мала б способу це дізнатися, що порушує критерій 4.1.2. Виправлення додало до назви слово «обрано» і зробило назву обчислюваною властивістю, яка повідомляє про зміну разом із `IsSelected` (атрибут `[NotifyPropertyChangedFor(nameof(AccessibleName))]`). Тест `Screen_reader_hears_which_day_is_selected` фіксує цю поведінку. Це приклад того, що доступність можна тестувати на рівні ViewModel, без емулятора: текст для читача екрана — такий самий рядок, як і будь-який інший.
 
-Зворотний бік тієї самої проблеми — зайве озвучення. Аватар з ініціалами поруч із повним ім'ям, знак «!» у колі над текстом помилки, номер «№ 1» перед іменем, опис якого вже містить позицію в черзі, — усе це допомагає оку, але для слуху стає шумом. У GymBooking стиль Avatar вилучає аватар разом із вмістом (`AutomationProperties.ExcludedWithChildren`), і те саме зроблено для значка в `StatePanel` і для номера в черзі. Різниця між `IsInAccessibleTree="False"` і `ExcludedWithChildren` суттєва: перша властивість приховує лише сам контейнер, і напис усередині нього TalkBack усе одно прочитає; друга приховує й усіх нащадків.
+Зворотний бік тієї самої проблеми — зайве озвучення. Штанга поруч із числом «4 з 4», знак «!» у колі над текстом помилки, номер «№ 1» перед іменем, опис якого вже містить позицію в черзі, — усе це допомагає оку, але для слуху стає шумом. У GymBooking `BarbellView` сама виходить із дерева доступності (`IsInAccessibleTree="False"`), а значок у `StatePanel` і номер у черзі вилучено разом із вмістом (`AutomationProperties.ExcludedWithChildren`). Різниця між `IsInAccessibleTree="False"` і `ExcludedWithChildren` суттєва: перша властивість приховує лише сам контейнер, і напис усередині нього TalkBack усе одно прочитає; друга приховує й усіх нащадків.
 
 
-Перевірка доступності складається з автоматичної і ручної частин. Автоматична ловить те, що можна обчислити: контраст пар кольорів (скрипт у CI), тексти для читача екрана (тести ViewModel), узгодження числівників і формат дат. Ручна ловить те, що залежить від платформи й пристрою: порядок фокуса, обрізаний текст, роботу жестів. Таблиця 6.47 містить мінімальний набір ручних перевірок для Android, який варто пройти на власному пристрої.
+Перевірка доступності складається з автоматичної і ручної частин. Автоматична ловить те, що можна обчислити: контраст пар кольорів (скрипт у CI), тексти для читача екрана (тести ViewModel), узгодження числівників і формат дат. Ручна ловить те, що залежить від платформи й пристрою: порядок фокуса, обрізаний текст, роботу жестів. Таблиця 6.49 містить мінімальний набір ручних перевірок для Android, який варто пройти на власному пристрої.
 
 
 | Перевірка | Як виконати | Очікуваний результат |
@@ -4235,7 +4594,7 @@ TalkBack проходить елементи в порядку їхнього р
 | Автоматичний сканер | Запустити застосунок Accessibility Scanner і просканувати кожен екран | Немає зауважень щодо розміру цілей, контрасту і відсутніх назв; кожне зауваження або виправлене, або обґрунтоване |
 | Помилки форм | З увімкненим TalkBack зберегти порожню форму реєстрації | Після повернення до поля TalkBack читає його назву і текст помилки |
 
-Таблиця 6.47 — Ручна перевірка доступності на Android
+Таблиця 6.49 — Ручна перевірка доступності на Android
 
 Останній рядок таблиці показує чесне обмеження поточної реалізації. Коли після натискання «Зареєструвати» під полем з'являється помилка, фокус читача залишається на кнопці, і людина дізнається про помилку, лише повернувшись до поля. Краще рішення — після невдалого збереження перенести фокус на перше поле з помилкою або оголосити помилку через `SemanticScreenReader.Announce`. ViewModel не може цього зробити сама, бо не знає про елементи сторінки, тож це завдання для порту інтерфейсу (крок 6.4). Це вправа 4 наприкінці частини.
 
@@ -4247,7 +4606,7 @@ TalkBack проходить елементи в порядку їхнього р
 
 ### Евристики як список перевірки
 
-Найвідоміший набір принципів проєктування інтерфейсів — десять евристик Якоба Нільсена [10]. Вони сформульовані для евристичної оцінки, тобто для перевірки готового інтерфейсу експертом, але так само корисні як контрольний список під час проєктування. Таблиця 6.48 показує, як кожну з них втілено в GymBooking.
+Найвідоміший набір принципів проєктування інтерфейсів — десять евристик Якоба Нільсена [10]. Вони сформульовані для евристичної оцінки, тобто для перевірки готового інтерфейсу експертом, але так само корисні як контрольний список під час проєктування. Таблиця 6.50 показує, як кожну з них втілено в GymBooking.
 
 
 | Евристика | Суть | Втілення в GymBooking |
@@ -4258,12 +4617,12 @@ TalkBack проходить елементи в порядку їхнього р
 | 4\. Узгодженість і стандарти | Однакові речі виглядають і поводяться однаково | Спільні стилі та компоненти (кроки 6.8 і 6.9); системні елементи вибору дати й часу |
 | 5\. Запобігання помилкам | Краще не дати помилитися, ніж пояснювати помилку | Мінімальна дата — сьогодні; місткість не більша за зал; довжина назви обмежена правилом домену |
 | 6\. Впізнавання замість згадування | Не змушувати пам'ятати | Тренер і зал вибираються зі списку; пошук клієнта за частиною імені або телефону |
-| 7\. Гнучкість і ефективність | Прискорення для досвідчених | Фільтр «Лише з вільними місцями»; фокус на першому полі форми реєстрації; тип клавіатури для телефону |
+| 7\. Гнучкість і ефективність | Прискорення для досвідчених | Фільтр «Ще можна записатися»; фокус на першому полі форми реєстрації; тип клавіатури для телефону |
 | 8\. Естетичний і мінімалістичний дизайн | Нічого зайвого | Картка заняття має лише час, назву, статус, тренера й зал, заповненість |
 | 9\. Допомога розпізнати й виправити помилку | Помилка простою мовою, із виходом | Помилка біля поля (крок 6.8); стан помилки з кнопкою повтору; немає кодів помилок у тексті |
 | 10\. Довідка й документація | Підказка там, де вона потрібна | Підказки під полями («Наприклад, «Ранкова йога»», формат телефону); порожній стан з дією «Запланувати заняття» |
 
-Таблиця 6.48 — Евристики Нільсена в GymBooking
+Таблиця 6.50 — Евристики Нільсена в GymBooking
 
 > **Зупиніться й поясніть.** Стрічка днів показує «обрано» заливкою, крапкою «сьогодні» і словом у назві для читача. Приберіть подумки кожен зі способів по черзі. Хто втратить інформацію?
 
@@ -4283,7 +4642,7 @@ TalkBack проходить елементи в порядку їхнього р
 
 ## Довідник: симптом, причина, рішення
 
-У попередніх кроках кожну проблему розглянуто поруч із рішенням. Тут вони зібрані разом як довідник: за симптомом можна знайти причину і крок, де пояснено рішення. Таблиця 6.49 містить проблеми, які трапляються в навчальних проєктах найчастіше, а позначка «знайдено» вказує на ті, що були в самому GymBooking і вже виправлені.
+У попередніх кроках кожну проблему розглянуто поруч із рішенням. Тут вони зібрані разом як довідник: за симптомом можна знайти причину і крок, де пояснено рішення. Таблиця 6.51 містить проблеми, які трапляються в навчальних проєктах найчастіше, а позначка «знайдено» вказує на ті, що були в самому GymBooking і вже виправлені.
 
 
 | № | Симптом | Причина | Рішення | Крок |
@@ -4298,14 +4657,14 @@ TalkBack проходить елементи в порядку їхнього р
 | 8 | Подвійна межа поля на Android | Нативне підкреслення поверх рамки `FormField` | Mapper обробника, прозорий відтінок фону | 6.7 |
 | 9 | Після «Назад» людина повертається до вже заповненої форми | Перехід уперед додає форму до стека | Відносний маршрут `../member` замінює форму | 6.6 |
 | 10  | За великого шрифту текст обрізаний (знайдено) | Фіксовані `HeightRequest`, `WidthRequest` | Мінімальні розміри; макет, що росте з текстом | 6.9 |
-| 11  | Діапазон часу переноситься в картці на два рядки (знайдено) | Текст ширший за фіксовану колонку | Коротша форма даних для вузького місця («до 19:00») | 6.7 |
+| 11  | Діапазон часу переноситься у списку на два рядки (знайдено) | Текст ширший за фіксовану колонку | Коротша форма даних для вузького місця («до 19:00») | 6.7 |
 | 12  | Обраний стан не чути в TalkBack (знайдено) | Стан передано лише кольором заливки | Стан у тексті назви: «…, обрано» | 6.9 |
-| 13  | TalkBack читає ініціали і номери перед іменем (знайдено) | Декоративні елементи в дереві доступності | `ExcludedWithChildren` для декоративних контейнерів | 6.9 |
+| 13  | TalkBack читає номер черги перед іменем (знайдено) | Декоративні елементи в дереві доступності | `ExcludedWithChildren` для декоративних контейнерів | 6.9 |
 | 14  | Повідомлення містить код правила або формат зберігання (знайдено) | Технічний текст потрапив в інтерфейс | Повідомлення кажуть, що зробити, без кодів і внутрішніх форматів | 6.8 |
 | 15  | «1 візитів», «Записаний» для клієнтки (знайдено) | Рядкова інтерполяція без граматики | `StudioFormat.Plural`; безособові формулювання | 6.8, 6.7 |
 | 16  | Число в інтерфейсі розійшлося з правилом домену | Інтерфейс повторює число з бізнес-правила | Інтерфейс описує наслідок, а не правило | 6.8 |
 
-Таблиця 6.49 — Типові проблеми, їх симптоми, причини і рішення
+Таблиця 6.51 — Типові проблеми, їх симптоми, причини і рішення
 
 За причинами ці проблеми утворюють чотири групи.
 
@@ -4361,7 +4720,7 @@ TalkBack проходить елементи в порядку їхнього р
 **В. Дослідження**
 
 7. **Великий шрифт.** Увімкніть найбільший системний шрифт і масштаб екрана. Зробіть знімки всіх дванадцяти сторінок, знайдіть обрізаний текст і перекриття, виправте їх.
-8. **Аудит TalkBack.** Не дивлячись на екран, запишіть клієнта на повне заняття і скасуйте інший запис. Занотуйте все, що прозвучало, у форматі рисунка 6.42 і запропонуйте три покращення.
+8. **Аудит TalkBack.** Не дивлячись на екран, запишіть клієнта на повне заняття і скасуйте інший запис. Занотуйте все, що прозвучало, у форматі рисунка 6.47 і запропонуйте три покращення.
 9. **Тест текстів.** Напишіть тест, який не пропустить у жодне повідомлення для людини код `BR-` чи `UC-`. Де він має жити і як зібрати повідомлення без ручного переліку? Врахуйте діалоги ViewModel, а не лише помилки домену.
 
 # Підсумок лекції

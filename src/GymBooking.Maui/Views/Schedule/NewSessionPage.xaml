@@ -41,7 +41,7 @@
                         <DatePicker Date="{Binding Date}" MinimumDate="{Binding MinimumDate}" Format="d MMM yyyy" />
                     </controls:FormField>
                     <controls:FormField Grid.Column="1" Label="Початок">
-                        <TimePicker Time="{Binding Time}" Format="HH:mm" />
+                        <TimePicker Time="{Binding Time}" Format="HH:mm" VerticalOptions="Center" />
                     </controls:FormField>
                 </Grid>
                 <controls:FormField Label="Тривалість" Error="{Binding SelectedDurationError}">

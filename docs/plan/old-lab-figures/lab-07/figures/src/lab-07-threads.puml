@@ -1,0 +1,37 @@
+@startuml
+!include ../../../theme.puml
+hide footbox
+skinparam ParticipantPadding 12
+actor "Користувач" as U
+box "потік інтерфейсу" #F3F4F6
+participant "Сторінка" as P
+participant "ViewModel" as V $focus
+end box
+box "фоновий потік" #FFFFFF
+participant "ISender:\nTask.Run +\nобласть на операцію" as S
+participant "Обробник\nзапиту" as H
+database "SQLite" as DB
+end box
+U -> P : дотик «Оновити»
+P -> V : LoadCommand
+V -> V : State = Loading
+V -> S : QueryAsync(GetItems)
+activate S
+note over P, V
+потік інтерфейсу вільний:
+дотики й анімація тривають
+end note
+S -> S : нова область DI,\nновий DbContext
+S -> H : Handle(запит)
+activate H
+H -> DB : SELECT ... (синхронно)
+DB --> H : рядки
+H --> S : Result<IReadOnlyList<Dto>>
+deactivate H
+S -> S : область закрито,\nDbContext звільнено
+S --> V : продовження після await\nна потоці інтерфейсу
+deactivate S
+V -> V : Items = ...;\nState = Content
+V --> P : PropertyChanged
+P --> U : новий список
+@enduml

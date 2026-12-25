@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Cafe"
+             x:Class="Cafe.Pages.DateTimePage"
+             Title="DatePicker і TimePicker">
+    <VerticalStackLayout Padding="16" Spacing="12">
+        <Label Text="Забронювати столик" FontAttributes="Bold" />
+        <DatePicker x:Name="Day" Date="2027-01-18" MinimumDate="2027-01-01" MaximumDate="2027-01-31"
+                    Format="dddd, d MMMM" />
+        <TimePicker x:Name="Hour" Time="18:30" Format="HH:mm" />
+    </VerticalStackLayout>
+</ContentPage>

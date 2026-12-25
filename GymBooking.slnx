@@ -3,7 +3,9 @@
     <Project Path="src/GymBooking.Domain/GymBooking.Domain.csproj" />
     <Project Path="src/GymBooking.Application/GymBooking.Application.csproj" />
     <Project Path="src/GymBooking.Infrastructure/GymBooking.Infrastructure.csproj" />
+    <Project Path="src/GymBooking.Api/GymBooking.Api.csproj" />
     <Project Path="src/GymBooking.Presentation/GymBooking.Presentation.csproj" />
+    <Project Path="src/GymBooking.Client/GymBooking.Client.csproj" />
     <Project Path="src/GymBooking.Maui/GymBooking.Maui.csproj">
       <Deploy />
     </Project>
@@ -12,6 +14,7 @@
     <Project Path="tests/GymBooking.Domain.Tests/GymBooking.Domain.Tests.csproj" />
     <Project Path="tests/GymBooking.Application.Tests/GymBooking.Application.Tests.csproj" />
     <Project Path="tests/GymBooking.Infrastructure.Tests/GymBooking.Infrastructure.Tests.csproj" />
+    <Project Path="tests/GymBooking.Api.Tests/GymBooking.Api.Tests.csproj" />
     <Project Path="tests/GymBooking.Presentation.Tests/GymBooking.Presentation.Tests.csproj" />
     <Project Path="tests/GymBooking.ArchitectureTests/GymBooking.ArchitectureTests.csproj" />
     <File Path="tests/Directory.Build.props" />

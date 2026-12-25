@@ -187,7 +187,7 @@ namespace GymBooking.Infrastructure.Persistence.Migrations
 
             // Додано вручну: EF Core 10 не вміє оголосити в моделі індекс на властивість складного типу
             // (Slot.Start), а розклад шукає заняття саме за часом початку. Модель про цей індекс не знає,
-            // тож наступні міграції його не чіпатимуть (лекція 5, розділ 2.6).
+            // тож наступні міграції його не чіпатимуть (лекція 2, розділ 2.14).
             migrationBuilder.CreateIndex(
                 name: "IX_ClassSessions_Start",
                 table: "ClassSessions",

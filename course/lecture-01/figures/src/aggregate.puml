@@ -1,0 +1,31 @@
+@startuml
+!include ../../../diagrams/theme.puml
+package "Агрегат «Замовлення»" #FFFFFF {
+class Order <<корінь>> #DCE6F2 {
++Id : OrderId
++Status : OrderStatus
++/Total : Money
+--
++Add(product, price, quantity) : Result
++Place(now) : Result
++Ship() : Result
++Cancel(now) : Result
+}
+class OrderLine {
++Quantity : int
++Sum : Money
+--
+~Increase(quantity)
+}
+class Money <<value object>> {
++Amount : decimal
++Currency : string
+}
+Order *-- "0..*" OrderLine
+OrderLine *-- "1" Money : ціна
+}
+class Customer <<корінь іншого агрегата>>
+class Product <<корінь іншого агрегата>>
+Order ..> Customer : CustomerId
+OrderLine ..> Product : ProductId
+@enduml

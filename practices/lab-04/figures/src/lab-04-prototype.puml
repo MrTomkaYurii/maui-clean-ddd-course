@@ -2,20 +2,20 @@
 !include ../../../theme.puml
 hide footbox
 actor "Користувач" as U
-participant "CorePage\n(код сторінки)" as P $focus
+participant "Program.cs\n(метод команди)" as P $focus
 participant "Сховище\n(SQLite, файл\nабо список)" as S
-U -> P : дотик «Виконати дію»
+U -> P : команда «виконати дію»
 activate P
-P -> U : запитати дані\n(DisplayPrompt або поле)
+P -> U : запитати дані\n(Console.ReadLine)
 U --> P : введене значення
 P -> S : прочитати стан\n(SELECT або пошук у списку)
 S --> P : рядки
-P -> P : перевірити правило\n(if прямо в обробнику)
+P -> P : перевірити правило\n(if прямо в методі)
 alt правило дозволяє
   P -> S : записати зміну
-  P -> P : перемалювати список
+  P -> P : надрукувати список
 else правило забороняє
-  P -> U : DisplayAlert з текстом,\nвигаданим тут-таки
+  P -> U : рядок з текстом,\nвигаданим тут-таки
 end
 deactivate P
 @enduml

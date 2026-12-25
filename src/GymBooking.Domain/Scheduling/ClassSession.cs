@@ -33,7 +33,7 @@ public sealed class ClassSession : AggregateRoot<ClassSessionId>
 
     /// <summary>
     /// Конструктор для EF Core. Він лише відновлює (reconstitution) заняття, яке колись створила фабрика
-    /// <see cref="Schedule"/>, тому інваріанти тут не перевіряються (лекція 3, розділ 2.7; лекція 5, розділ 1.4).
+    /// <see cref="Schedule"/>, тому інваріанти тут не перевіряються (лекція 1, розділ 1.19; лекція 2, розділ 2.12).
     /// Закритий модифікатор не дає викликати його ні з якого іншого коду.
     /// </summary>
 #pragma warning disable CS8618 // Властивості заповнить EF Core одразу після створення об'єкта.
@@ -108,7 +108,7 @@ public sealed class ClassSession : AggregateRoot<ClassSessionId>
 
     /// <summary>
     /// Те саме правило без екземпляра агрегата. Ним користуються моделі читання, які отримують
-    /// з бази лише кілька колонок заняття (лекція 5, розділ 2.5): правило лишається в домені в одному місці.
+    /// з бази лише кілька колонок заняття (лекція 2, розділ 2.16): правило лишається в домені в одному місці.
     /// </summary>
     public static SessionPhase PhaseOf(bool isCancelled, TimeSlot slot, DateTimeOffset now)
     {
@@ -235,7 +235,7 @@ public sealed class ClassSession : AggregateRoot<ClassSessionId>
 
     /// <summary>
     /// Політика P8: коли вікно відмітки минуло, усі невідмічені записи стають неявками.
-    /// Команду подає не людина, а час (фонова перевірка, лекція 6).
+    /// Команду подає не людина, а час (фонова перевірка, лекція 3, розділ 3.14).
     /// </summary>
     /// <returns>Кількість зафіксованих неявок.</returns>
     public int RecordNoShowsAfterMarkingWindow(DateTimeOffset now)

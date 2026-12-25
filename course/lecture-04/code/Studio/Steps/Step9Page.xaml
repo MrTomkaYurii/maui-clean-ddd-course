@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Studio"
+             x:Class="Studio.Steps.Step9Page"
+             Title="Крок 9" SafeAreaEdges="Container">
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="12">
+            <Button Text="Записати клієнта" />
+
+            <Label Text="Записані" Style="{StaticResource SectionHeader}" />
+            <VerticalStackLayout BindableLayout.ItemsSource="{x:Static local:Sample.Bookings}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="local:SampleAttendee">
+                        <Grid ColumnDefinitions="*,Auto" Padding="0,10">
+                            <VerticalStackLayout VerticalOptions="Center">
+                                <Label Text="{Binding Name}" Style="{StaticResource TitleMedium}" />
+                                <Label Text="{Binding StatusText}" Style="{StaticResource Caption}" />
+                            </VerticalStackLayout>
+                            <Button Text="Скасувати запис" Grid.Column="1"
+                                    Style="{StaticResource RowButton}" />
+                        </Grid>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <Label Text="Лист очікування" Style="{StaticResource SectionHeader}" />
+            <VerticalStackLayout BindableLayout.ItemsSource="{x:Static local:Sample.Waitlist}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="local:SampleWaiting">
+                        <Grid ColumnDefinitions="28,*,Auto" Padding="0,10">
+                            <Label Text="{Binding PositionText}" Style="{StaticResource TitleMedium}"
+                                   VerticalOptions="Center" />
+                            <Label Text="{Binding Name}" Style="{StaticResource TitleMedium}"
+                                   Grid.Column="1" VerticalOptions="Center" />
+                            <Button Text="Прибрати" Grid.Column="2"
+                                    Style="{StaticResource RowButton}" />
+                        </Grid>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <Button Text="Скасувати заняття" Style="{StaticResource DangerButton}" Margin="0,24,0,0" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

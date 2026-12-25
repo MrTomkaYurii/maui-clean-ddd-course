@@ -1,0 +1,30 @@
+@startuml
+!include ../../../diagrams/theme.puml
+allowmixing
+package "Active Record" {
+  class "Reader" as R1 {
+    +Id
+    +Name
+    +Take()
+    +Save()
+    +Delete()
+  }
+  database "База" as D1
+  R1 --> D1 : SQL
+}
+package "Data Mapper" {
+  class "Reader" as R2 #DCE6F2 {
+    +Id
+    +Name
+    +Take()
+  }
+  class "ReaderMapper" as M {
+    +Find(id) : Reader
+    +Insert(reader)
+    +Update(reader)
+  }
+  database "База" as D2
+  M --> R2 : створює, читає
+  M --> D2 : SQL
+}
+@enduml

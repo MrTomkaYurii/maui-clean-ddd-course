@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-  Студія (лекція 7): тренери, зали і відомості про застосунок. Списки короткі (кілька тренерів
+  Студія (лекція 7, розділ 7.8): тренери, зали і відомості про застосунок. Списки короткі (кілька тренерів
   і залів), тому це BindableLayout у ScrollView, а не CollectionView: вся сторінка гортається разом.
 -->
 <views:ViewModelPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
                      xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
                      xmlns:views="clr-namespace:GymBooking.Maui.Views"
                      xmlns:controls="clr-namespace:GymBooking.Maui.Controls"
+                     xmlns:services="clr-namespace:GymBooking.Presentation.Services;assembly=GymBooking.Presentation"
                      xmlns:vm="clr-namespace:GymBooking.Presentation.ViewModels.Studio;assembly=GymBooking.Presentation"
                      x:Class="GymBooking.Maui.Views.Studio.StudioPage"
                      x:DataType="vm:StudioViewModel"
@@ -30,21 +31,15 @@
                 <VerticalStackLayout Spacing="{StaticResource Space2}" BindableLayout.ItemsSource="{Binding Trainers}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="vm:TrainerRowViewModel">
-                            <Border Style="{StaticResource Card}" Padding="12">
+                            <Border Style="{StaticResource Row}">
                                 <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="8">
                                     <VerticalStackLayout Spacing="4" VerticalOptions="Center"
                                                          SemanticProperties.Description="{Binding AccessibleDescription}">
-                                        <Label Text="{Binding Name}" FontAttributes="Bold" />
-                                        <Border Style="{StaticResource Pill.Success}" HorizontalOptions="Start"
-                                                IsVisible="{Binding IsActive}">
-                                            <Label Text="{Binding StatusText}" Style="{StaticResource PillText.Success}" />
-                                        </Border>
-                                        <Border Style="{StaticResource Pill.Neutral}" HorizontalOptions="Start"
-                                                IsVisible="{Binding IsActive, Converter={StaticResource Not}}">
-                                            <Label Text="{Binding StatusText}" Style="{StaticResource PillText.Neutral}" />
-                                        </Border>
+                                        <Label Text="{Binding Name}" Style="{StaticResource TitleMedium}" />
+                                        <Label Text="{Binding StatusText}" Style="{StaticResource PillText.Success}" IsVisible="{Binding IsActive}" />
+                                        <Label Text="{Binding StatusText}" Style="{StaticResource PillText.Neutral}" IsVisible="{Binding IsActive, Converter={StaticResource Not}}" />
                                     </VerticalStackLayout>
-                                    <Button Grid.Column="1" Style="{StaticResource OutlineButton}" Text="Більше не працює"
+                                    <Button Grid.Column="1" Style="{StaticResource RowButton}" Text="Більше не працює"
                                             VerticalOptions="Center" IsVisible="{Binding IsActive}"
                                             Command="{Binding DeactivateTrainerCommand, Source={RelativeSource AncestorType={x:Type vm:StudioViewModel}}, x:DataType=vm:StudioViewModel}"
                                             CommandParameter="{Binding .}"
@@ -67,10 +62,10 @@
                 <VerticalStackLayout Spacing="{StaticResource Space2}" BindableLayout.ItemsSource="{Binding Halls}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="vm:HallRowViewModel">
-                            <Border Style="{StaticResource Card}" Padding="12"
+                            <Border Style="{StaticResource Row}"
                                     SemanticProperties.Description="{Binding AccessibleDescription}">
                                 <VerticalStackLayout Spacing="2">
-                                    <Label Text="{Binding Name}" FontAttributes="Bold" />
+                                    <Label Text="{Binding Name}" Style="{StaticResource TitleMedium}" />
                                     <Label Text="{Binding CapacityText}" Style="{StaticResource Secondary}" />
                                 </VerticalStackLayout>
                             </Border>
@@ -78,12 +73,29 @@
                     </BindableLayout.ItemTemplate>
                 </VerticalStackLayout>
 
+                <!-- Вигляд -->
+                <controls:FormField Label="Тема застосунку" Margin="0,16,0,0">
+                    <Picker ItemsSource="{Binding Themes}"
+                            ItemDisplayBinding="{Binding Name, x:DataType=services:ThemeOption}"
+                            SelectedItem="{Binding SelectedTheme}"
+                            SemanticProperties.Description="Тема застосунку" />
+                </controls:FormField>
+
+                <!-- Хто працює (лише застосунок із сервером) -->
+                <Border Style="{StaticResource Row}" Margin="0,16,0,0"
+                        IsVisible="{Binding AccountText, Converter={StaticResource NotEmpty}}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <Label Text="{Binding AccountText}" Style="{StaticResource TitleMedium}" VerticalOptions="Center" />
+                        <Button Grid.Column="1" Style="{StaticResource RowButton}" Text="Вийти" Command="{Binding SignOutCommand}" />
+                    </Grid>
+                </Border>
+
                 <!-- Про застосунок -->
                 <Label Text="Про застосунок" Style="{StaticResource SectionHeader}" Margin="0,16,0,0"
                        SemanticProperties.HeadingLevel="Level2" />
-                <Border Style="{StaticResource Card}" Padding="12">
+                <Border Style="{StaticResource Row}">
                     <VerticalStackLayout Spacing="{StaticResource Space2}">
-                        <Label Text="{Binding VersionText}" FontAttributes="Bold" />
+                        <Label Text="{Binding VersionText}" FontFamily="{StaticResource FontStrong}" />
                         <Label Style="{StaticResource Secondary}"
                                Text="Якщо застосунок повідомив про технічну помилку, надішліть журнал розробникові. Журнал містить лише технічні записи про збої, зберігається на цьому пристрої 7 днів і нікуди не надсилається без вашої дії." />
                         <Button Style="{StaticResource OutlineButton}" Text="Поділитися журналом помилок"

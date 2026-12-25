@@ -1,0 +1,17 @@
+@startuml
+!include ../../../diagrams/theme.puml
+allowmixing
+left to right direction
+class "Сценарій" as U
+interface IOrderRepository #DCE6F2 {
++FindAsync(id) : Order?
++Add(order)
+}
+class Order <<корінь агрегата>>
+class "SQL-реалізація" as Q
+database "База" as DB
+U --> IOrderRepository : просить мовою моделі
+IOrderRepository ..> Order : віддає цілим
+IOrderRepository <|.. Q
+Q --> DB
+@enduml

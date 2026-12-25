@@ -1,0 +1,19 @@
+@startuml
+!include ../../../diagrams/theme.puml
+hide footbox
+participant "ForecastClient" as c
+participant "RetryHandler" as r
+participant "TokenHandler" as t
+participant "HttpClientHandler" as h
+c -> r : запит
+r -> t : спроба 1
+t -> h : + Authorization
+h --> t : 503
+t --> r : 503
+note over r : пауза
+r -> t : спроба 2
+t -> h : + Authorization
+h --> t : 200
+t --> r : 200
+r --> c : відповідь
+@enduml

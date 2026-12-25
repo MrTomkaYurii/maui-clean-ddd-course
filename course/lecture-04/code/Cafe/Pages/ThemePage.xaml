@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Cafe"
+             x:Class="Cafe.Pages.ThemePage"
+             Title="Теми">
+    <VerticalStackLayout Padding="16" Spacing="12"
+                         BackgroundColor="{AppThemeBinding Light=White, Dark=#1E1814}">
+        <Label Text="Капучино" FontSize="28"
+               TextColor="{AppThemeBinding Light={StaticResource Ink},
+                                           Dark={StaticResource Surface}}" />
+        <Label Text="65 грн"
+               TextColor="{AppThemeBinding Light=#6F4E37, Dark=#D9B08C}" />
+        <Button Text="Замовити"
+                BackgroundColor="{AppThemeBinding Light=#6F4E37, Dark=#D9B08C}"
+                TextColor="{AppThemeBinding Light=White, Dark=#1E1814}" />
+    </VerticalStackLayout>
+</ContentPage>

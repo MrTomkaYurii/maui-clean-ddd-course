@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Cafe"
+             x:Class="Cafe.Pages.AdaptivePage"
+             Title="Телефон і планшет">
+    <Grid Padding="16" RowSpacing="12" ColumnSpacing="16"
+          RowDefinitions="Auto,*" ColumnDefinitions="{OnIdiom Phone='*', Tablet='2*,3*'}">
+        <Image Source="terrace.png" Aspect="AspectFill"
+               HeightRequest="{OnIdiom Phone=140, Tablet=300}" />
+        <CollectionView ItemsSource="{x:Static local:Menu.All}"
+                        Grid.Row="{OnIdiom Phone=1, Tablet=0}"
+                        Grid.RowSpan="{OnIdiom Phone=1, Tablet=2}"
+                        Grid.Column="{OnIdiom Phone=0, Tablet=1}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="local:Drink">
+                    <Grid Padding="16,10" ColumnDefinitions="40,*,Auto" ColumnSpacing="12">
+                        <Image Source="{Binding Image}" HeightRequest="32" />
+                        <Label Text="{Binding Name}" Grid.Column="1" VerticalOptions="Center" />
+                        <Label Text="{Binding Price, StringFormat='{0} грн'}" Grid.Column="2"
+                               VerticalOptions="Center" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

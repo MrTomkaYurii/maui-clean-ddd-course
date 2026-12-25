@@ -1,0 +1,33 @@
+@startuml
+!include ../../../theme.puml
+set separator none
+skinparam nodesep 45
+skinparam ranksep 40
+hide empty members
+package "<Product>.Presentation" as P {
+  class "…ViewModel" as VM
+  interface ISender $focus {
+    +SendAsync(повідомлення) : Task<Result<…>>
+  }
+  VM ..> ISender : <U+00A0>знає лише порт
+}
+package "<Product>.Maui, з ЛР6" as L {
+  class LocalSender
+}
+package "<Product>.Client, нове" as C {
+  class HttpSender $focus
+  class "HttpClient\n+ токен, повтор читання" as Http
+  HttpSender ..> Http
+}
+package "<Product>.Api, з ЛР4" as W {
+  class "маршрути" as R
+}
+package "<Product>.Application" as A {
+  interface IDispatcher
+}
+ISender <|.. LocalSender
+ISender <|.. HttpSender
+Http ..> R : <U+00A0>HTTP і JSON
+LocalSender ..> IDispatcher : <U+00A0>у процесі\n<U+00A0>застосунку
+R ..> IDispatcher : <U+00A0>у процесі сервера
+@enduml

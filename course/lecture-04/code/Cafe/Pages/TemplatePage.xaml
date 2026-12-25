@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Cafe"
+             x:Class="Cafe.Pages.TemplatePage"
+             Title="ControlTemplate">
+    <ContentPage.Resources>
+        <ControlTemplate x:Key="Chip">
+            <Border Padding="16,8" StrokeShape="RoundRectangle 18" Stroke="{StaticResource Brand}">
+                <VisualStateManager.VisualStateGroups>
+                    <VisualStateGroup x:Name="CheckedStates">
+                        <VisualState x:Name="Checked">
+                            <VisualState.Setters>
+                                <Setter Property="BackgroundColor" Value="{StaticResource Surface}" />
+                                <Setter Property="StrokeThickness" Value="2" />
+                            </VisualState.Setters>
+                        </VisualState>
+                        <VisualState x:Name="Unchecked" />
+                    </VisualStateGroup>
+                </VisualStateManager.VisualStateGroups>
+                <ContentPresenter />
+            </Border>
+        </ControlTemplate>
+    </ContentPage.Resources>
+    <HorizontalStackLayout Padding="16" Spacing="8" VerticalOptions="Start"
+                           RadioButtonGroup.GroupName="Size">
+        <RadioButton Content="200 мл" ControlTemplate="{StaticResource Chip}" />
+        <RadioButton Content="300 мл" ControlTemplate="{StaticResource Chip}" IsChecked="True" />
+        <RadioButton Content="400 мл" ControlTemplate="{StaticResource Chip}" />
+    </HorizontalStackLayout>
+</ContentPage>

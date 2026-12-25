@@ -1,0 +1,25 @@
+@startuml
+!include ../../../diagrams/theme.puml
+object "січень : Customer" as a {
+Id = 7
+Ім'я = "Олена Коваль"
+Email = "olena@mail.ua"
+}
+object "червень : Customer" as b {
+Id = 7
+Ім'я = "Олена Шевчук"
+Email = "shevchuk@mail.ua"
+}
+object "перша : Customer" as c {
+Id = 7
+Ім'я = "Олена Коваль"
+}
+object "друга : Customer" as d {
+Id = 12
+Ім'я = "Олена Коваль"
+}
+a -right- b : та сама людина:\nзмінилося все, крім Id
+c -right- d : різні люди:\nзбіглося все, крім Id
+a -down[hidden]- c
+b -down[hidden]- d
+@enduml

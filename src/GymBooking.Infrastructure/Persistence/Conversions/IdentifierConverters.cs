@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace GymBooking.Infrastructure.Persistence.Conversions;
 
-// Перетворювачі строго типізованих ідентифікаторів (лекція 3, розділ 1.3) на Guid і назад.
+// Перетворювачі строго типізованих ідентифікаторів (лекція 1, розділ 1.17) на Guid і назад.
 // Кожен — один рядок: обгортку знімають під час запису і надягають під час читання.
 // Підключає їх GymBookingDbContext.ConfigureConventions для всіх властивостей відповідного типу.
 

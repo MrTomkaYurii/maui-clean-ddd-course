@@ -17,6 +17,10 @@ public sealed record PlanOption(string Name, int? Visits, int DurationDays, Time
         ? $"{VisitsText}, лише на заняття до {time:HH\\:mm}"
         : VisitsText;
 
+    public bool HasVisitLimit => Visits is not null;
+
+    public int VisitCount => Visits ?? 0;
+
     private string VisitsText => Visits is int v
         ? $"{StudioFormat.Plural(v, "візит", "візити", "візитів")} за {Days}"
         : $"Без обмеження візитів, {Days}";

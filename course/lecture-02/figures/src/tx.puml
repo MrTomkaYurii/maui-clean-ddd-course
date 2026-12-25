@@ -1,0 +1,13 @@
+@startuml
+!include ../../../diagrams/theme.puml
+left to right direction
+state "Активна" as A : команди виконуються
+state "Зафіксовано" as C : зміни збережено назавжди
+state "Відкочено" as R : змін наче не було
+[*] --> A : BEGIN
+A --> A : INSERT, UPDATE, DELETE
+A --> C : COMMIT
+A --> R : ROLLBACK,\nпомилка, збій
+C --> [*]
+R --> [*]
+@enduml

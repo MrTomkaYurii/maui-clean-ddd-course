@@ -1,18 +1,15 @@
 @startuml
 !include ../../../theme.puml
-hide empty description
-state "Detached" as Det : контекст не знає об'єкта
-state "Added" as Add : INSERT
-state "Unchanged" as Unc : нічого
-state "Modified" as Mod $focus : UPDATE змінених колонок
-state "Deleted" as Del : DELETE
-[*] --> Det
-Det --> Add : Add(…) або новий об'єкт\nу списку відстежуваного агрегата
-Det --> Unc : прочитано запитом\n(без AsNoTracking)
-Unc --> Mod : метод агрегата змінив\nвластивість (DetectChanges)
-Unc --> Del : Remove(…) або об'єкт\nвипав зі списку агрегата
-Mod --> Unc : SaveChanges успішний
-Add --> Unc : SaveChanges успішний
-Del --> Det : SaveChanges успішний
-Add --> Det : Remove(…) до збереження
+state "Loading" as L : індикатор і текст,\nщо саме вантажиться
+state "Content" as C $focus : список, картка\nабо форма
+state "Empty" as E : чому порожньо\nі кнопка наступного кроку
+state "Error" as X : що сталося\nі «Спробувати ще раз»
+[*] --> L : екран з'явився
+L --> C : запит успішний,\nдані є
+L --> E : запит успішний,\nданих немає
+L --> X : Result з помилкою\nабо виняток
+C --> L : інший фільтр,\nповернення на екран
+E --> L : інший фільтр
+X --> L : повтор
+C --> C : оновлення жестом\nбез індикатора
 @enduml

@@ -7,9 +7,10 @@
 ## Шари і правило залежностей
 
 ```
-GymBooking.Maui ───────► GymBooking.Presentation ──► GymBooking.Application ──► GymBooking.Domain
-        │                                                     ▲
-        └──────────────► GymBooking.Infrastructure ───────────┘
+GymBooking.Maui ──► GymBooking.Client ──► GymBooking.Presentation ──► GymBooking.Application ──► GymBooking.Domain
+        │                                                                     ▲
+        └────────────► GymBooking.Infrastructure ─────────────────────────────┤
+GymBooking.Api ──────► GymBooking.Infrastructure ─────────────────────────────┘
 ```
 
 | Проєкт | Що містить | Може залежати від |
@@ -18,7 +19,9 @@ GymBooking.Maui ───────► GymBooking.Presentation ──► GymBo
 | `GymBooking.Application` | Use cases (команди й запити), порти, DTO | Domain |
 | `GymBooking.Infrastructure` | EF Core + SQLite, реалізації портів | Application (а через нього Domain) |
 | `GymBooking.Presentation` | ViewModels (CommunityToolkit.Mvvm), без MAUI | Application |
-| `GymBooking.Maui` | XAML-сторінки, Shell, платформи, composition root | Presentation, Infrastructure |
+| `GymBooking.Client` | Клієнт сервера: ті самі порти через HTTP | Presentation |
+| `GymBooking.Maui` | XAML-сторінки, Shell, платформи, composition root | Presentation, Client, Infrastructure |
+| `GymBooking.Api` | Сервер: Minimal API, вхід за токеном, стан здоров'я | Application, Infrastructure |
 
 Правило залежностей: залежності в коді спрямовані лише всередину, до домену.
 Внутрішній шар нічого не знає про зовнішній. Правило перевіряють тести в
@@ -40,10 +43,21 @@ GymBooking.Maui ───────► GymBooking.Presentation ──► GymBo
    ```
    Або відкрийте `GymBooking.slnx` у Visual Studio 2026 і запустіть проєкт `GymBooking.Maui`.
 
+4. Сервер студії:
+   ```
+   dotnet run --project src/GymBooking.Api
+   ```
+   Застосунок, який працює через нього (адреса комп'ютера з боку емулятора):
+   ```
+   dotnet build src/GymBooking.Maui/GymBooking.Maui.csproj -t:Run -f net11.0-android -p:StudioServer=http://10.0.2.2:5080
+   ```
+
 ## Структура репозиторію
 
 - `src/` — код застосунку за шарами.
 - `tests/` — тести.
 - `docs/design/` — проєктні документи DDD: Event Storming, карти контекстів, канваси, глосарій.
 - `docs/architecture/adr/` — записи архітектурних рішень.
-- `lectures/` — лекції курсу; `practices/` — інструкції до практичних занять.
+- `course/` — **сім лекцій курсу** (Markdown і Word), приклади коду і [презентації](course/presentations/README.md). Почніть із [course/README.md](course/README.md).
+- `practices/` — вісім лабораторних робіт і курсова автоперевірка.
+- `lectures/`, `presentations/` — попередня редакція матеріалів, залишена для довідки.

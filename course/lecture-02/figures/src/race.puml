@@ -1,0 +1,16 @@
+@startuml
+!include ../../../diagrams/theme.puml
+participant "Бібліотекар 1" as A
+participant "База" as D
+participant "Бібліотекар 2" as B
+A -> D : скільки примірників?
+D --> A : 1
+B -> D : скільки примірників?
+D --> B : 1
+note over A, B : обоє бачать один вільний примірник
+A -> D : запиши 0
+D --> A : готово
+B -> D : запиши 0
+D --> B : готово
+note over A, B #DCE6F2 : видано двічі, на полиці був один
+@enduml

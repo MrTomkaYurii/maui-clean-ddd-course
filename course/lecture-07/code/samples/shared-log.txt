@@ -1,0 +1,8 @@
+Запис до спортзалу 1.0 (збірка 31)
+Android 15
+Створено 2027-01-23 09:41 UTC
+
+=== gymbooking-20270123.log ===
+2027-01-23T09:12:04.517Z ERR GymBooking.Maui.Services.LoggerErrorReporter[1000] Неочікувана помилка: SessionDetailsViewModel.Execute
+    System.InvalidOperationException: ...
+       at GymBooking....

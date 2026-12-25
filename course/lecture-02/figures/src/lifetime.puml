@@ -1,0 +1,24 @@
+@startuml
+!include ../../../diagrams/theme.puml
+participant "Дія «видати»" as A
+participant "Контекст 1" as C1
+database "База" as D
+participant "Контекст 2" as C2
+participant "Дія «показати»" as B
+create C1
+A -> C1 : відкрити
+A -> C1 : прочитати читача
+C1 -> D : SELECT
+D --> C1 : рядки
+A -> C1 : SaveChanges
+C1 -> D : BEGIN, INSERT, COMMIT
+A -> C1 : закрити
+destroy C1
+create C2
+B -> C2 : відкрити
+B -> C2 : прочитати читача
+C2 -> D : SELECT
+D --> C2 : свіжі рядки
+B -> C2 : закрити
+destroy C2
+@enduml

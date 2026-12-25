@@ -1,0 +1,28 @@
+@startuml
+!include ../../../diagrams/theme.puml
+abstract class Page {
+  Title
+  OnAppearing()
+  OnDisappearing()
+}
+class ContentPage {
+  Content: один макет
+}
+class NavigationPage {
+  стопка сторінок
+}
+class TabbedPage {
+  рівноправні сторінки
+}
+class FlyoutPage {
+  меню і вміст
+}
+class Shell {
+  вкладки, меню, адреси
+}
+Page <|-- ContentPage
+Page <|-- NavigationPage
+Page <|-- TabbedPage
+Page <|-- FlyoutPage
+Page <|-- Shell
+@enduml

@@ -1,0 +1,40 @@
+@startuml
+!include ../../../diagrams/theme.puml
+hide footbox
+skinparam sequenceMessageAlign left
+actor "Марина" as U
+box "Телефон" #F9FAFB
+participant "MemberPicker\nViewModel" as V
+participant "HttpSender" as C
+end box
+box "Сервер" #F9FAFB
+participant "Session\nEndpoints" as E
+participant "BookSession\nHandler" as H
+participant "ClassSession" as S
+participant "Membership\nGateway" as G
+participant "EfUnitOfWork" as W
+end box
+database "База" as D
+U -> V : торкнутися рядка
+activate V
+V -> C : BookSession\n(заняття, клієнт)
+C -> E : POST …/bookings\n+ токен
+note over E : роль,\nвалідація
+E -> H : BookSession
+activate H
+H -> D : три SELECT: заняття, записи, черга
+H -> G : чи може прийти\nцього дня?
+G -> D : два SELECT:\nклієнт, абонементи
+G --> H : можна
+H -> S : Book(клієнт, зараз)
+S --> H : Booked або\nWaitlisted
+H -> W : SaveChangesAsync
+W -> D : транзакція:\nзапис, версія, outbox
+W -> W : доставити\nподію
+H --> E : Result
+deactivate H
+E --> C : 200, {"status":\n"Booked"}
+C --> V : BookingOutcome
+V --> U : «Запис підтверджено»
+deactivate V
+@enduml

@@ -1,0 +1,408 @@
+{
+  "slug": "lab-08-release-change",
+  "number": 8,
+  "title": "Випуск і зміна вимог: версія 1.0 і версія 1.1",
+  "max_points": 12.5,
+  "criteria": [
+    {
+      "id": "pipeline",
+      "group": "Випуск 1.0",
+      "title": "Конвеєр: поріг покриття і релізний пакет",
+      "description": "Поріг 80 % рядків окремо для Domain і Application. Android збирається лише після успіху тестів (needs). AAB і APK викладаються як артефакт. Права contents: read.",
+      "weight": 1.3,
+      "type": "StructuralAST",
+      "prompt": "Поріг має діяти для кожної збірки окремо, а не для середнього. Де лежить: .github/workflows/ci.yml.",
+      "file_patterns": [
+        ".github/workflows/*.yml",
+        ".github/workflows/*.yaml",
+        "tools/coverage-gate.*"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Крок порогу покриття 80 або більше для Domain і Application"
+        },
+        {
+          "id": "p2",
+          "text": "Завдання Android залежить від завдання тестів (needs)"
+        },
+        {
+          "id": "p3",
+          "text": "Релізний пакет викладається через upload-artifact"
+        },
+        {
+          "id": "p4",
+          "text": "permissions: contents: read"
+        }
+      ]
+    },
+    {
+      "id": "signing-version",
+      "group": "Випуск 1.0",
+      "title": "Підпис і номер версії",
+      "description": "Ключ відновлюється із секретів і видаляється кроком if: always(). Паролі передаються через file:. ApplicationVersion у конвеєрі — github.run_number; ApplicationId постійний.",
+      "weight": 1.0,
+      "type": "StructuralAST",
+      "prompt": "Пароль або ключ відкритим текстом у файлах — жодного пункту не зараховуй. Де лежить: .github/workflows/ci.yml, src/<Product>.Maui/<Product>.Maui.csproj.",
+      "file_patterns": [
+        ".github/workflows/*.yml",
+        ".github/workflows/*.yaml",
+        "**/*.Maui/*.csproj"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Крок відновлення ключа із секретів"
+        },
+        {
+          "id": "p2",
+          "text": "Крок видалення ключа з умовою always()"
+        },
+        {
+          "id": "p3",
+          "text": "Номер збірки береться з github.run_number"
+        },
+        {
+          "id": "p4",
+          "text": "У .csproj задано ApplicationId, ApplicationDisplayVersion і ApplicationVersion"
+        }
+      ]
+    },
+    {
+      "id": "file-log",
+      "group": "Випуск 1.0",
+      "title": "Журнал на пристрої без персональних даних",
+      "description": "Файл на день, старі видаляються, розмір обмежено. Журнал не кидає винятків назовні. Повідомлення оголошено через LoggerMessage без персональних параметрів. Тест відтворює збій зі справжньою особою: запис є, персональних даних немає.",
+      "weight": 1.3,
+      "type": "SemanticAI",
+      "prompt": "Тест, що перевіряє лише відсутність телефону в порожньому журналі, не зараховуй. Де лежить: src/<Product>.Infrastructure/, tests/<Product>.Infrastructure.Tests/.",
+      "file_patterns": [
+        "**/*.Infrastructure/**/*Log*.cs",
+        "**/*.Infrastructure/**/Diagnostics/**/*.cs",
+        "**/*.Infrastructure.Tests/**/*Log*.cs",
+        "**/*.Application/**/*Log*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Файловий журнал із файлом на день і видаленням старих"
+        },
+        {
+          "id": "p2",
+          "text": "Обмеження розміру або перехоплення помилок запису"
+        },
+        {
+          "id": "p3",
+          "text": "Повідомлення через LoggerMessage"
+        },
+        {
+          "id": "p4",
+          "text": "Тест: запис про збій є, а персональних даних у ньому немає"
+        }
+      ]
+    },
+    {
+      "id": "data-protection",
+      "group": "Випуск 1.0",
+      "title": "Захист даних: копія, перенесення, видалення",
+      "description": "allowBackup=\"false\" і dataExtractionRules (або обґрунтування в ADR). Сценарій видалення чи знеособлення даних людини щонайменше з двома тестами. privacy.md: які дані, де, хто читає, як видалити.",
+      "weight": 1.1,
+      "type": "SemanticAI",
+      "prompt": "Якщо студент обрав інше рішення щодо копії, доказом є цитата обґрунтування. Де лежить: src/<Product>.Maui/Platforms/Android/, src/<Product>.Application/, docs/release/privacy.md.",
+      "file_patterns": [
+        "**/*.Maui/Platforms/Android/AndroidManifest.xml",
+        "**/*.Maui/Platforms/Android/Resources/xml/*.xml",
+        "**/docs/release/privacy.md",
+        "**/*.Application/**/*Delete*.cs",
+        "**/*.Application/**/*Anonym*.cs",
+        "**/*.Application/**/*Erase*.cs",
+        "**/*.Application/**/*Forget*.cs",
+        "**/*.Domain/**/*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "allowBackup вимкнено або вибір обґрунтовано"
+        },
+        {
+          "id": "p2",
+          "text": "Правила вилучення даних (dataExtractionRules)"
+        },
+        {
+          "id": "p3",
+          "text": "Сценарій видалення або знеособлення персональних даних"
+        },
+        {
+          "id": "p4",
+          "text": "privacy.md описує, які дані зберігаються і як їх видалити"
+        }
+      ]
+    },
+    {
+      "id": "server-image",
+      "group": "Випуск 1.0",
+      "title": "Образ сервера, /health і димова перевірка",
+      "description": "Двоетапний Dockerfile; програма працює не від адміністратора. /health без входу: 200, якщо база доступна, інакше 503. Без ключа підпису сервер не запускається й пояснює чому. Димова перевірка запускається в конвеєрі й прибирає контейнер навіть після невдачі.",
+      "weight": 1.2,
+      "type": "SemanticAI",
+      "prompt": "Перевірка здоров'я, що не торкається бази, — другий пункт не зараховуй. Де лежить: src/<Product>.Api/Dockerfile, src/<Product>.Api/, tools/server-smoke.*.",
+      "file_patterns": [
+        "**/Dockerfile",
+        "**/*.Api/Program.cs",
+        "**/*.Api/**/*Health*.cs",
+        "tools/server-smoke.*",
+        "tools/*smoke*",
+        ".github/workflows/*.yml",
+        ".github/workflows/*.yaml"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Dockerfile із двома етапами і користувачем не root"
+        },
+        {
+          "id": "p2",
+          "text": "Перевірка здоров'я читає базу"
+        },
+        {
+          "id": "p3",
+          "text": "Відсутній ключ підпису зупиняє запуск із поясненням"
+        },
+        {
+          "id": "p4",
+          "text": "Конвеєр запускає димову перевірку"
+        }
+      ]
+    },
+    {
+      "id": "release-docs",
+      "group": "Випуск 1.0",
+      "title": "ADR про випуск, trimming і ручний перелік",
+      "description": "ADR: щонайменше сім пунктів рішення і два мінуси. trim-warnings.md: код, джерело, кількість, рішення; власного коду серед джерел немає. checklist.md: щонайменше вісім пунктів із результатами для 1.0 і 1.1.",
+      "weight": 0.8,
+      "type": "SemanticAI",
+      "prompt": "Перелік без результатів проходження — неповний. Де лежить: docs/adr/*release*.md, docs/release/.",
+      "file_patterns": [
+        "**/docs/adr/*release*.md",
+        "**/docs/release/trim-warnings.md",
+        "**/docs/release/checklist.md",
+        "**/docs/adr/*.md"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "ADR про випуск із рішеннями про версії, підпис, журнал і дані"
+        },
+        {
+          "id": "p2",
+          "text": "ADR називає щонайменше два мінуси"
+        },
+        {
+          "id": "p3",
+          "text": "Таблиця попереджень trimming із рішеннями"
+        },
+        {
+          "id": "p4",
+          "text": "Ручний перелік щонайменше з восьми пунктів із результатами"
+        }
+      ]
+    },
+    {
+      "id": "change-analysis",
+      "group": "Зміна вимог",
+      "title": "Запит на зміну й аналіз впливу",
+      "description": "Запит мовою замовника, щонайменше п'ять запитань із відповідями, нове правило BR-xx. Щонайменше шість межових випадків, серед них старі дані й подія без нового поля. Карта впливу для кожного проєкту в src, прогноз ціни.",
+      "weight": 1.1,
+      "type": "SemanticAI",
+      "prompt": "Порядок комітів перевіряє викладач; тут оціни зміст. Де лежить: docs/design/11-change-request.md, docs/design/11-change-impact.md, docs/design/09-rules.md.",
+      "file_patterns": [
+        "**/docs/design/11-change-request.md",
+        "**/docs/design/11-change-impact.md",
+        "**/docs/design/09-rules.md"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Запит замовника і щонайменше п'ять запитань із відповідями"
+        },
+        {
+          "id": "p2",
+          "text": "Щонайменше шість межових випадків з очікуваною відповіддю"
+        },
+        {
+          "id": "p3",
+          "text": "Для кожного проєкту сказано, що зачеплено або що ні"
+        },
+        {
+          "id": "p4",
+          "text": "Прогноз кількості файлів або часу"
+        }
+      ]
+    },
+    {
+      "id": "new-rule",
+      "group": "Зміна вимог",
+      "title": "Нове правило в моделі з межовими тестами",
+      "description": "Правило записано в одному місці моделі. Щонайменше п'ять тестів меж: до межі, рівно на межі, після, відсутнє значення, комбінація з іншим правилом. Номер BR-xx є в назві або коментарі тесту.",
+      "weight": 1.3,
+      "type": "SemanticAI",
+      "prompt": "Номер нового правила візьми з 11-change-request.md і шукай його в коді й тестах. Рядки InlineData рахуються як окремі випадки. Де лежить: src/<Product>.Domain/, tests/<Product>.Domain.Tests/.",
+      "file_patterns": [
+        "**/docs/design/11-change-request.md",
+        "**/*.Domain/**/*.cs",
+        "**/*.Domain.Tests/**/*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Нове правило реалізовано методом або значенням моделі"
+        },
+        {
+          "id": "p2",
+          "text": "Є код помилки нового правила"
+        },
+        {
+          "id": "p3",
+          "text": "Тести рівно на межі і за межею"
+        },
+        {
+          "id": "p4",
+          "text": "Тест старих даних без нового значення"
+        }
+      ]
+    },
+    {
+      "id": "migration-upgrade",
+      "group": "Сумісність",
+      "title": "Міграція і тест оновлення з версії 1.0",
+      "description": "Нова міграція; наявні не змінено. Тест: база версії 1.0 з даними сирим SQL, стара подія в outbox, звичайний ініціалізатор. Перевірено дані, нові поля і доставку старої події. Повторний запуск нічого не змінює.",
+      "weight": 1.5,
+      "type": "SemanticAI",
+      "prompt": "Тест, що одразу піднімає базу до останньої міграції, оновлення не перевіряє. Де лежить: src/<Product>.Infrastructure/Persistence/Migrations/, tests/<Product>.Infrastructure.Tests/.",
+      "file_patterns": [
+        "**/*.Infrastructure.Tests/**/*Upgrade*.cs",
+        "**/*.Infrastructure.Tests/**/*Migration*.cs",
+        "**/*.Infrastructure/**/*Initializ*.cs",
+        "**/Migrations/*_*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Друга міграція додає стовпець або таблицю"
+        },
+        {
+          "id": "p2",
+          "text": "Тест піднімає базу лише до міграції версії 1.0 (IMigrator або MigrateAsync з назвою)"
+        },
+        {
+          "id": "p3",
+          "text": "Тест вставляє старі дані сирим SQL і перевіряє їх після оновлення"
+        },
+        {
+          "id": "p4",
+          "text": "Стара подія з outbox обробляється після оновлення"
+        },
+        {
+          "id": "p5",
+          "text": "Тест повторного запуску ініціалізатора"
+        }
+      ]
+    },
+    {
+      "id": "event-compat",
+      "group": "Сумісність",
+      "title": "Сумісність подій і запитань між контекстами",
+      "description": "Нове поле події необов'язкове й стоїть у кінці; старі поля не перейменовано. Тест читає дослівний JSON версії 1.0. Обробник знає, що робити з подією без нового поля.",
+      "weight": 1.0,
+      "type": "SemanticAI",
+      "prompt": "Якщо зміна зачепила не подію, а запитання між контекстами, доказом є розширений порт з окремою причиною відмови і тест до нього. Де лежить: src/<Product>.Domain/**/Events/, tests/<Product>.Infrastructure.Tests/.",
+      "file_patterns": [
+        "**/*Tests/**/*Compat*.cs",
+        "**/*.Domain/**/Events/**/*.cs",
+        "**/*.Domain/**/*Event*.cs",
+        "**/*.Application/**/EventHandlers/**/*.cs",
+        "**/*.Infrastructure.Tests/**/*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Подія має необов'язкове поле зі значенням за замовчуванням або порт розширено причиною відмови"
+        },
+        {
+          "id": "p2",
+          "text": "Тест десеріалізує JSON версії 1.0, записаний константою"
+        },
+        {
+          "id": "p3",
+          "text": "Обробник явно обробляє відсутнє нове значення"
+        }
+      ]
+    },
+    {
+      "id": "api-contract",
+      "group": "Сумісність",
+      "title": "Старий застосунок і новий сервер",
+      "description": "Нове поле запиту необов'язкове; без нього діє поведінка версії 1.0. Тест надсилає дослівне тіло запиту версії 1.0. Другий тест: заборонене новим правилом повертає звичний ProblemDetails. Таблиця чотирьох зустрічей у звіті.",
+      "weight": 1.0,
+      "type": "SemanticAI",
+      "prompt": "Тіло запиту в тесті має бути рядком, а не серіалізованим об'єктом нового типу. Де лежить: tests/<Product>.Api.Tests/, src/<Product>.Api/, docs/labs/lab-08.md.",
+      "file_patterns": [
+        "**/*.Api.Tests/**/*Contract*.cs",
+        "**/*.Api/**/*Endpoint*.cs",
+        "**/docs/labs/lab-08.md",
+        "**/*.Api.Tests/**/*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Нове поле запиту необов'язкове"
+        },
+        {
+          "id": "p2",
+          "text": "Тест із дослівним JSON версії 1.0"
+        },
+        {
+          "id": "p3",
+          "text": "Тест відмови нового правила для старого клієнта"
+        },
+        {
+          "id": "p4",
+          "text": "Таблиця чотирьох зустрічей старого й нового"
+        }
+      ]
+    },
+    {
+      "id": "screen-comparison",
+      "group": "Сумісність",
+      "title": "Екран версії 1.1 і чесне порівняння з прототипом",
+      "description": "Людина бачить нове обмеження до відмови; є тест ViewModel. ApplicationDisplayVersion — 1.1, екран показує версію і збірку. Таблиця порівняння з числами (щонайменше 8 рядків) і межа, коли простіша версія краща.",
+      "weight": 0.9,
+      "type": "SemanticAI",
+      "prompt": "Висновок «каркас завжди кращий» без межі застосування — останній пункт не зараховуй. Де лежить: src/<Product>.Presentation/, docs/labs/lab-08.md.",
+      "file_patterns": [
+        "**/docs/labs/lab-08.md",
+        "**/*.Maui/*.csproj",
+        "**/*.Presentation/**/*.cs",
+        "**/*.Presentation.Tests/**/*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "ViewModel показує нове обмеження або варіант"
+        },
+        {
+          "id": "p2",
+          "text": "ApplicationDisplayVersion дорівнює 1.1"
+        },
+        {
+          "id": "p3",
+          "text": "Таблиця порівняння прототипу й каркаса з числами"
+        },
+        {
+          "id": "p4",
+          "text": "Висновок називає випадок, коли простіша версія краща"
+        }
+      ]
+    }
+  ]
+}

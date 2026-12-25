@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Cafe"
+             x:Class="Cafe.Pages.AlignPage"
+             Title="Вирівнювання">
+    <VerticalStackLayout Padding="16" Spacing="8" BackgroundColor="#CFE3EE" VerticalOptions="Start">
+        <Label Text="Fill" HorizontalOptions="Fill" BackgroundColor="#E9B44C" />
+        <Label Text="Start" HorizontalOptions="Start" BackgroundColor="#E9B44C" />
+        <Label Text="Center" HorizontalOptions="Center" BackgroundColor="#E9B44C" />
+        <Label Text="End" HorizontalOptions="End" BackgroundColor="#E9B44C" />
+        <Label Text="Fill + HorizontalTextAlignment=Center" HorizontalTextAlignment="Center"
+               BackgroundColor="#E9B44C" />
+    </VerticalStackLayout>
+</ContentPage>

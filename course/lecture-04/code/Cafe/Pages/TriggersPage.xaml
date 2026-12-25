@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Cafe"
+             x:Class="Cafe.Pages.TriggersPage"
+             Title="Trigger і Behavior">
+    <VerticalStackLayout Padding="16" Spacing="12">
+        <Entry Placeholder="Скільки чашок?" Text="дві" Keyboard="Numeric">
+            <Entry.Behaviors>
+                <local:NumberBehavior />
+            </Entry.Behaviors>
+        </Entry>
+        <Entry x:Name="NameEntry" Placeholder="Ім'я на чашці" />
+        <Button Text="Замовити">
+            <Button.Triggers>
+                <DataTrigger TargetType="Button" Value="0" x:DataType="Entry"
+                             Binding="{Binding Text.Length, Source={Reference NameEntry},
+                                               FallbackValue=0, TargetNullValue=0}">
+                    <Setter Property="IsEnabled" Value="False" />
+                    <Setter Property="Text" Value="Впишіть ім'я" />
+                </DataTrigger>
+            </Button.Triggers>
+        </Button>
+    </VerticalStackLayout>
+</ContentPage>

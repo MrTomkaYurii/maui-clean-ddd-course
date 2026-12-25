@@ -1,0 +1,19 @@
+# Запити для Visual Studio: зелена стрілка біля кожного надсилає його й показує відповідь.
+# Облікові записи існують лише в середовищі розробки (appsettings.Development.json).
+@host = http://localhost:5080
+
+# @name login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "login": "marina", "password": "admin-demo-2027" }
+
+### Розклад на тиждень
+GET {{host}}/api/schedule?from=2027-01-18&to=2027-01-24
+Authorization: Bearer {{login.response.body.$.token}}
+
+### Вхід тренера
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "login": "koval", "password": "trainer-demo-2027" }

@@ -1,0 +1,26 @@
+@startuml
+!include ../../../diagrams/theme.puml
+package "Продажі (нижчий контекст)" {
+class "Оформлення замовлення" as S
+interface IStock #DCE6F2 {
++IsAvailable(product, quantity) : bool
+}
+class WarehouseTranslator #DCE6F2 {
++IsAvailable(product, quantity) : bool
+}
+}
+package "Програма складу (вищий контекст)" {
+class WmsClient {
++GetItem(code) : WmsItem
+}
+class WmsItem {
++qty_total : int
++qty_reserved : int
++status_cd : string
+}
+}
+S --> IStock : питає своєю мовою
+IStock <|.. WarehouseTranslator
+WarehouseTranslator --> WmsClient : питає чужою мовою
+WmsClient ..> WmsItem : повертає
+@enduml

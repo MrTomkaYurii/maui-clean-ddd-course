@@ -1,0 +1,26 @@
+@startuml
+!include ../../../theme.puml
+participant "Сценарій\n(команда)" as H
+participant "EfUnitOfWork" as U
+database "SQLite" as F
+participant "Диспетчер\noutbox" as D
+participant "Обробник події\n(інший контекст)" as P
+H -> U : SaveChangesAsync()
+U -> U : зібрати події агрегатів\nі перетворити на рядки
+group одна транзакція
+U -> F : UPDATE/INSERT агрегатів
+U -> F : INSERT OutboxMessages
+end
+F --> U : зафіксовано
+U ->x D : процес зупинився\n(батарея, система)
+== перезапуск застосунку ==
+D -> F : SELECT … WHERE ProcessedAt IS NULL
+F --> D : подія чекає
+D -> P : HandleAsync(подія)
+P -> P : чи вже оброблено?\nні: змінити свій агрегат
+P --> D : Result.Success
+D -> F : UPDATE OutboxMessages\nSET ProcessedAt = …
+== повторна доставка (збій перед позначкою) ==
+D -> P : HandleAsync(та сама подія)
+P --> D : уже зроблено, нічого не змінено
+@enduml

@@ -1,0 +1,29 @@
+@startsalt
+skinparam dpi 220
+skinparam defaultFontName "Liberation Sans"
+skinparam defaultFontSize 12
+{
+{T
++ <repo>/
+++ docs/
++++ design/10-screens.md          | + таблиця переходів
++++ labs/lab-06.md                | <b>нове</b>: звіт з KPI
+++ src/
++++ <Product>.Presentation/       | <b>новий проєкт</b>
+++++ Services/                    | ISender, INavigator, IDialogService, Routes
+++++ Forms/                       | таблиця «код → поле»
+++++ ViewModels/                  | ViewModelBase, PageState, екрани
++++ <Product>.Maui/               | розширюється
+++++ MauiProgram.cs               | корінь композиції
+++++ AppShell.xaml(.cs)           | маршрути з класу Routes
+++++ Services/                    | <b>нове</b>: адаптери портів
+++++ Views/                       | лише x:DataType і назви властивостей
+++++ Sample/                      | <b>зникає</b>
+++ tests/
++++ <Product>.Presentation.Tests/ | <b>нове</b>: ≥ 20 тестів
++++ <Product>.Infrastructure.Tests/ | + тест кореня композиції
++++ <Product>.ArchitectureTests/  | + «ViewModel бачить лише DTO»
+++ checks/CourseChecks/           | без змін
+}
+}
+@endsalt

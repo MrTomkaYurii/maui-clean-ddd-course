@@ -1,0 +1,44 @@
+@startuml
+!include ../../../theme.puml
+skinparam nodesep 40
+skinparam ranksep 60
+package "Контекст A (основний)" as PA {
+  entity "<Довідник>" as R {
+    * Id : TEXT <<PK>>
+    --
+    * Name : TEXT <<UQ>>
+  }
+  entity "<ОсновнийАгрегат>" as S $focus {
+    * Id : TEXT <<PK>>
+    --
+    * <Довідник>Id : TEXT <<FK>>
+    * Start : INTEGER <<IX>>
+    * Version : INTEGER
+  }
+  entity "<ДочірняСутність>" as C $focus {
+    * Id : TEXT <<PK>>
+    --
+    * <ОсновнийАгрегат>Id : TEXT <<FK>>
+    * <АгрегатB>Id : TEXT <<IX>>
+    ClosedAt : INTEGER
+  }
+}
+package "Контекст B" as PB {
+  entity "<АгрегатB>" as B {
+    * Id : TEXT <<PK>>
+    --
+    * Version : INTEGER
+  }
+}
+package "Технічна таблиця" as PT {
+  entity "__EFMigrationsHistory" as H {
+    * MigrationId : TEXT <<PK>>
+    --
+    * ProductVersion : TEXT
+  }
+}
+R ||-right-o{ S : Restrict
+S ||-right-o{ C : Cascade
+C .right. B : ключа немає,\nлише індекс
+S -[hidden]down- H
+@enduml

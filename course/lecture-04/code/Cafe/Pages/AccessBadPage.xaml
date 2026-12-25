@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Cafe"
+             x:Class="Cafe.Pages.AccessBadPage"
+             Title="Екран до">
+    <VerticalStackLayout Padding="16" Spacing="12">
+        <Label Text="Капучино" FontSize="14" TextColor="#B8AEA5" HeightRequest="18" />
+        <HorizontalStackLayout Spacing="2">
+            <ImageButton Source="cup.png" WidthRequest="22" HeightRequest="22" />
+            <ImageButton Source="cake.png" WidthRequest="22" HeightRequest="22" />
+        </HorizontalStackLayout>
+        <Label Text="Помилка" TextColor="#E8A79C" FontSize="14" HeightRequest="18" />
+    </VerticalStackLayout>
+</ContentPage>

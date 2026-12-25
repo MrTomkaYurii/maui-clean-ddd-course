@@ -1,0 +1,20 @@
+@startuml
+!include ../../../diagrams/theme.puml
+actor "Менеджер" as M
+participant "Застосунок" as A
+participant "Сервер" as S
+M -> A : логін і пароль
+A -> S : POST /login
+S -> S : звірити геш пароля
+S --> A : 200, токен на 8 годин
+note over A : пароль забуто, токен збережено
+A -> S : GET /orders\nAuthorization: Bearer …
+S -> S : підпис, термін, роль
+alt роль дозволяє
+  S --> A : 200, замовлення
+else роль не та
+  S --> A : 403
+else токена немає або він прострочений
+  S --> A : 401, увійдіть знову
+end
+@enduml

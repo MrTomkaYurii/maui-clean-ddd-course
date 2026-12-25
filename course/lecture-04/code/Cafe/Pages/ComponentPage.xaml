@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Cafe"
+             x:Class="Cafe.Pages.ComponentPage"
+             Title="Власний компонент"
+             xmlns:controls="clr-namespace:Cafe.Controls">
+    <VerticalStackLayout Padding="16" Spacing="12">
+        <controls:DrinkCard DrinkName="Капучино" Price="65" />
+        <controls:DrinkCard DrinkName="Лате" Price="70" />
+    </VerticalStackLayout>
+</ContentPage>

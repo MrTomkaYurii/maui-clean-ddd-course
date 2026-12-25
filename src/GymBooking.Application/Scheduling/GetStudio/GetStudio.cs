@@ -6,7 +6,7 @@ using GymBooking.Domain.SharedKernel;
 namespace GymBooking.Application.Scheduling.GetStudio;
 
 /// <summary>
-/// Усі тренери і зали для вкладки «Студія» (лекція 7). На відміну від <see cref="GetStudioResources.GetStudioResources"/>,
+/// Усі тренери і зали для вкладки «Студія» (лекція 7, розділ 7.8). На відміну від <see cref="GetStudioResources.GetStudioResources"/>,
 /// тут потрібні й неактивні тренери: власник має бачити, хто вже не працює.
 /// </summary>
 public sealed record GetStudio : IQuery<StudioDto>;

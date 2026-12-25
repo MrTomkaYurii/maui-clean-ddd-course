@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(NetVersion)</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>GymBooking.Workshop.Tests</RootNamespace>
+    <NoWarn>$(NoWarn);CA1707;xUnit1051;CA1515</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="NetArchTest.Rules" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Workshop\Workshop.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- TestApp і сховище в пам'яті ті самі, що й у тестах основного рішення. -->
+    <Compile Include="..\..\..\..\..\tests\GymBooking.Application.Tests\TestApp.cs" Link="Shared\TestApp.cs" />
+    <Compile Include="..\..\..\..\..\tests\GymBooking.Application.Tests\ResultAssertions.cs" Link="Shared\ResultAssertions.cs" />
+    <Compile Include="..\..\..\..\..\tests\GymBooking.Application.Tests\Fakes\*.cs" LinkBase="Shared\Fakes" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="Shouldly" />
+    <Using Include="GymBooking.Domain.SharedKernel" />
+    <Using Include="GymBooking.Domain.Scheduling" />
+    <Using Include="GymBooking.Application.Tests" />
+  </ItemGroup>
+</Project>

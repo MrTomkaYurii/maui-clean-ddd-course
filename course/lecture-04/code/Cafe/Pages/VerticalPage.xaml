@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Cafe"
+             x:Class="Cafe.Pages.VerticalPage"
+             Title="VerticalStackLayout">
+    <VerticalStackLayout Padding="16" Spacing="8">
+        <Label Text="Еспресо" BackgroundColor="{StaticResource Surface}" />
+        <Label Text="Капучино" BackgroundColor="{StaticResource Surface}" />
+        <Label Text="Лате" BackgroundColor="{StaticResource Surface}" />
+    </VerticalStackLayout>
+</ContentPage>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:core="clr-namespace:Todo.Core;assembly=Todo.Core"
+             xmlns:local="clr-namespace:Todo.App"
+             x:Class="Todo.App.StateView" x:Name="Self" x:DataType="local:StateView"
+             BackgroundColor="White">
+    <ContentView.Triggers>
+        <DataTrigger TargetType="ContentView" Value="{x:Static core:PageState.Content}"
+                     Binding="{Binding State, Source={x:Reference Self}}">
+            <Setter Property="IsVisible" Value="False" />
+        </DataTrigger>
+    </ContentView.Triggers>
+    <VerticalStackLayout BindingContext="{x:Reference Self}" Spacing="16" VerticalOptions="Center">
+        <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}"
+                           Color="{StaticResource Brand}" />
+        <Label Text="{Binding Message}" HorizontalTextAlignment="Center" />
+        <Button Text="Спробувати ще раз" IsVisible="{Binding IsError}"
+                Command="{Binding RetryCommand}" HorizontalOptions="Center" />
+    </VerticalStackLayout>
+</ContentView>

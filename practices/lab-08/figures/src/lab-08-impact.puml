@@ -10,6 +10,9 @@ package "<Product>.Presentation" {
  component "ViewModel форми,\nде задають нову умову" as Vm $focus
  component "інші ViewModels" as Vx
 }
+package "<Product>.Api і .Client" {
+ component "маршрут і карта клієнта\n(+ необов'язкове поле)" as Ap $focus
+}
 package "<Product>.Application" {
  component "команда, яка\nстворює агрегат" as Cmd $focus
  component "порт між контекстами\n(ACL)" as Gw $focus
@@ -27,7 +30,8 @@ package "<Product>.Infrastructure" {
  component "інші репозиторії,\nмоделі читання" as Rx
 }
 Pg ..> Vm
-Vm ..> Cmd
+Vm ..> Ap
+Ap ..> Cmd
 Vx ..> Qs
 Cmd ..> Ag
 Ag ..> Vo

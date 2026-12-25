@@ -1,0 +1,14 @@
+@startuml
+!include ../../../diagrams/theme.puml
+hide footbox
+participant "Правило\nна сервері" as r
+participant "Маршрут" as m
+participant "ForecastClient" as c
+participant "ViewModel" as v
+actor Олена as h
+r --> m : Report.Celsius
+m --> c : 400, ProblemDetails, code
+note over c : єдине місце,\nде знають коди HTTP
+c --> v : Failure(Trouble.Refused,\nтекст, код)
+v --> h : текст під полем
+@enduml

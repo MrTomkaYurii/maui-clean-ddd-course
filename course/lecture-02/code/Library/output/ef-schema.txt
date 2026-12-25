@@ -1,0 +1,51 @@
+CREATE TABLE "Author" (
+    "Id" INTEGER NOT NULL CONSTRAINT "PK_Author" PRIMARY KEY AUTOINCREMENT,
+    "Name" TEXT NOT NULL
+);
+
+
+CREATE TABLE "Books" (
+    "Id" INTEGER NOT NULL CONSTRAINT "PK_Books" PRIMARY KEY AUTOINCREMENT,
+    "Title" TEXT NOT NULL,
+    "Year" INTEGER NOT NULL
+);
+
+
+CREATE TABLE "Readers" (
+    "Id" INTEGER NOT NULL CONSTRAINT "PK_Readers" PRIMARY KEY AUTOINCREMENT,
+    "Name" TEXT NOT NULL,
+    "Phone" TEXT NULL
+);
+
+
+CREATE TABLE "AuthorBook" (
+    "AuthorsId" INTEGER NOT NULL,
+    "BookId" INTEGER NOT NULL,
+    CONSTRAINT "PK_AuthorBook" PRIMARY KEY ("AuthorsId", "BookId"),
+    CONSTRAINT "FK_AuthorBook_Author_AuthorsId" FOREIGN KEY ("AuthorsId") REFERENCES "Author" ("Id") ON DELETE CASCADE,
+    CONSTRAINT "FK_AuthorBook_Books_BookId" FOREIGN KEY ("BookId") REFERENCES "Books" ("Id") ON DELETE CASCADE
+);
+
+
+CREATE TABLE "Loan" (
+    "Id" INTEGER NOT NULL CONSTRAINT "PK_Loan" PRIMARY KEY AUTOINCREMENT,
+    "BookId" INTEGER NOT NULL,
+    "ReturnedOn" TEXT NULL,
+    "ReaderId" INTEGER NOT NULL,
+    "DueOn" TEXT NOT NULL,
+    "TakenOn" TEXT NOT NULL,
+    CONSTRAINT "FK_Loan_Books_BookId" FOREIGN KEY ("BookId") REFERENCES "Books" ("Id") ON DELETE CASCADE,
+    CONSTRAINT "FK_Loan_Readers_ReaderId" FOREIGN KEY ("ReaderId") REFERENCES "Readers" ("Id") ON DELETE CASCADE
+);
+
+
+CREATE INDEX "IX_AuthorBook_BookId" ON "AuthorBook" ("BookId");
+
+
+CREATE INDEX "IX_Loan_BookId" ON "Loan" ("BookId");
+
+
+CREATE INDEX "IX_Loan_ReaderId" ON "Loan" ("ReaderId");
+
+
+CREATE UNIQUE INDEX "IX_Readers_Phone" ON "Readers" ("Phone");

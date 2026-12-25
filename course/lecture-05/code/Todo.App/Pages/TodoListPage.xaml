@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:core="clr-namespace:Todo.Core;assembly=Todo.Core"
+             xmlns:local="clr-namespace:Todo.App"
+             x:Class="Todo.App.Pages.TodoListPage"
+             x:DataType="core:TodoListViewModel"
+             Title="Мої справи">
+    <Grid RowDefinitions="Auto,*,Auto" Padding="16" RowSpacing="12">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <Entry Text="{Binding NewTitle}" Placeholder="Що зробити?"
+                   ReturnCommand="{Binding AddCommand}" />
+            <Button Grid.Column="1" Text="Додати" Command="{Binding AddCommand}" />
+        </Grid>
+
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Items}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="core:TodoItemViewModel">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <CheckBox IsChecked="{Binding Done}" Color="{StaticResource Brand}" />
+                        <Label Grid.Column="1" Text="{Binding Title}" VerticalOptions="Center" />
+                        <Button Grid.Column="2" Text="Прибрати"
+                                BackgroundColor="Transparent" TextColor="{StaticResource Danger}"
+                                Command="{Binding RemoveCommand, x:DataType=core:TodoListViewModel,
+                                    Source={RelativeSource AncestorType={x:Type core:TodoListViewModel}}}"
+                                CommandParameter="{Binding .}" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <local:StateView Grid.Row="1" State="{Binding State}" ErrorText="{Binding ErrorMessage}"
+                         RetryCommand="{Binding LoadCommand}" />
+
+        <Label Grid.Row="2" Text="{Binding LeftText}" FontAttributes="Bold" />
+    </Grid>
+</ContentPage>

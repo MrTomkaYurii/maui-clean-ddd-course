@@ -1,24 +1,27 @@
 @startuml
 !include ../../../diagrams/theme.puml
 skinparam nodesep 40
-interface "ICommandHandler<TCommand, TResult>" as I {
- HandleAsync(command)
+interface "IPipelineBehavior<TRequest, TResponse>" as I <<MediatR>> {
+ Handle(request, next)
 }
-class "ValidatingCommandHandler<TCommand, TResult>" as V <<декоратор>> #DCE6F2 {
- inner
+class "LoggingBehavior<TRequest, TResponse>" as L {
+ logger
+}
+class "ValidationBehavior<TRequest, TResponse>" as V #DCE6F2 {
  validators
- HandleAsync(command)
 }
-class BookSessionHandler {
- HandleAsync(command)
-}
-interface "IValidator<TCommand>" as W {
+interface "IValidator<T>" as W {
  Validate(request): IEnumerable<Error>
 }
 class BookSessionValidator
+interface "IFailable<TSelf>" as F {
+ {static} Fail(reason): TSelf
+}
+class "Result<TValue>" as R
+I <|.. L
 I <|.. V
-I <|.. BookSessionHandler
-V o--> "1" I : inner
 V --> "0..*" W
 W <|.. BookSessionValidator
+V ..> F : TResponse.Fail(…)
+F <|.. R
 @enduml

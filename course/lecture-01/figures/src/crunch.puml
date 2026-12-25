@@ -1,0 +1,20 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam ActivityBackgroundColor white
+skinparam ActivityBorderColor #1F2937
+skinparam ActivityDiamondBackgroundColor white
+start
+:Узяти конкретний випадок
+з роботи організації;
+repeat
+:Описати його моделлю:
+поняття, зв'язки, правила;
+:Перевірити модель
+іншим випадком;
+backward:Запитати експерта
+й уточнити модель;
+repeat while (Модель відповідає?) is (ні) not (так)
+:Записати нове слово
+або правило;
+stop
+@enduml

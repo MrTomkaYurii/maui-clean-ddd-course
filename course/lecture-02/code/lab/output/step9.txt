@@ -1,0 +1,19 @@
+Запит у циклі   занять 20, команд SQL 21, об'єктів у трекері 0
+Агрегати        занять 20, команд SQL  5, об'єктів у трекері 300
+Модель читання  занять 20, команд SQL  1, об'єктів у трекері 0
+
+SELECT "c"."Id", "c"."Title", "t"."Name" AS "TrainerName", "h"."Name" AS "HallName", "c"."Duration", "c"."Start", "c"."Capacity", (
+    SELECT COUNT(*)
+    FROM "Bookings" AS "b"
+    WHERE "c"."Id" = "b"."ClassSessionId" AND "b"."Status" IN ('Active', 'Attended', 'NoShow')) AS "Occupied", (
+    SELECT COUNT(*)
+    FROM "WaitlistEntries" AS "w"
+    WHERE "c"."Id" = "w"."ClassSessionId") AS "Waitlisted", "c"."IsCancelled"
+FROM "ClassSessions" AS "c"
+INNER JOIN "Trainers" AS "t" ON "c"."TrainerId" = "t"."Id"
+INNER JOIN "Halls" AS "h" ON "c"."HallId" = "h"."Id"
+WHERE "c"."Start" >= @from AND "c"."Start" < @to
+ORDER BY "c"."Start"
+
+Обчислювана властивість у Where:
+InvalidOperationException: The LINQ expression 'DbSet<ClassSession>()     .Where(c => c.FreePlaces > 0)' could not be translated. Additional information: Translation of member 'FreePlaces' on entity type 'ClassSession' failed. This commonly occurs when the specified member is unmapped

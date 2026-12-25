@@ -1,0 +1,36 @@
+@startuml
+!include ../../../diagrams/theme.puml
+entity "Readers" as R {
+  * Id : INTEGER <<PK>>
+  --
+  * Name : TEXT
+  Phone : TEXT <<UQ>>
+}
+entity "Loans" as L {
+  * Id : INTEGER <<PK>>
+  --
+  * BookId : INTEGER <<FK>>
+  * ReaderId : INTEGER <<FK>>
+  * TakenOn : TEXT
+  ReturnedOn : TEXT
+}
+entity "Books" as B {
+  * Id : INTEGER <<PK>>
+  --
+  * Title : TEXT
+  * Year : INTEGER
+}
+entity "BookAuthors" as BA {
+  * BookId : INTEGER <<PK, FK>>
+  * AuthorId : INTEGER <<PK, FK>>
+}
+entity "Authors" as A {
+  * Id : INTEGER <<PK>>
+  --
+  * Name : TEXT
+}
+R ||-right-o{ L : бере
+L }o-right-|| B : стосується
+B ||--o{ BA
+A ||-right-o{ BA
+@enduml

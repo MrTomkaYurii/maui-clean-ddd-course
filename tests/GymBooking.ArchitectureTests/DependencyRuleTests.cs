@@ -92,4 +92,18 @@ public sealed class DependencyRuleTests
         result.IsSuccessful.ShouldBeTrue(
             $"Порушено правило залежностей. Типи-порушники: {string.Join(", ", offenders)}");
     }
+
+    [Fact]
+    public void Only_application_knows_the_mediator_library()
+    {
+        // MediatR схований за IDispatcher: заміна бібліотеки має зачепити лише Application.
+        foreach (var assembly in new[]
+        {
+            typeof(GymBooking.Domain.SharedKernel.Result).Assembly,
+            typeof(GymBooking.Presentation.DependencyInjection).Assembly,
+        })
+        {
+            assembly.GetReferencedAssemblies().Select(a => a.Name).ShouldNotContain(n => n!.StartsWith("MediatR"));
+        }
+    }
 }

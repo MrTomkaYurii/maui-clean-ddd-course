@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace CourseChecks;
 
-/// <summary>ЛР6 «Збереження в SQLite»: міграції, перетворювачі, outbox, конкуренція (FRAME §4, §6).</summary>
+/// <summary>ЛР6 «MVVM»: ViewModels без MAUI, навігація через порт, тести.</summary>
 [UpTo(6)]
 public sealed class Lab6Checks
 {
@@ -10,153 +10,114 @@ public sealed class Lab6Checks
 
     [Fact]
     [Trait("Lab", "6")]
-    public void ЛР6_Міграції_і_жодного_EnsureCreated()
+    public void ЛР6_Presentation_не_знає_Microsoft_Maui()
     {
-        Repo.Require("Infrastructure", 6);
-        var migrations = Migrations();
-        Fail.IfBelow(migrations.Count, "Lab6.Migrations", $"міграцій EF Core у теці Migrations проєкту src/{Repo.Product}.Infrastructure",
-            $"{Where}, частина 1: dotnet ef migrations add … --project src/{Repo.Product}.Infrastructure.", migrations);
+        var p = Repo.Product;
+        var presentation = Repo.Require("Presentation", 6);
+        var problems = new List<string>();
+        problems.AddRange(Repo.PackageReferences(Repo.CsprojOf("Presentation"))
+            .Where(pkg => pkg.StartsWith("Microsoft.Maui", StringComparison.OrdinalIgnoreCase) || pkg.StartsWith("CommunityToolkit.Maui", StringComparison.OrdinalIgnoreCase))
+            .Select(pkg => $"src/{p}.Presentation/{p}.Presentation.csproj: пакет {pkg}"));
+        var csprojText = File.ReadAllText(Repo.CsprojOf("Presentation"));
+        if (Regex.IsMatch(csprojText, @"<UseMaui>\s*true\s*</UseMaui>", RegexOptions.IgnoreCase))
+        {
+            problems.Add($"src/{p}.Presentation/{p}.Presentation.csproj: <UseMaui>true</UseMaui>");
+        }
 
-        var ensureCreated = Repo.CsFiles(Repo.PathOf("src"))
-            .Where(f => Regex.IsMatch(Repo.CodeWithoutComments(f), @"\bEnsureCreated(Async)?\s*\("))
+        problems.AddRange(Arch.ReferencedAssemblies(presentation, "Microsoft.Maui", "CommunityToolkit.Maui").Select(a => $"збірка посилається на {a}"));
+        problems.AddRange(Arch.Violations(presentation, ["Microsoft.Maui", "CommunityToolkit.Maui"]));
+        Fail.IfAny(problems,
+            $"ЛР6: ViewModels і решта Presentation не посилаються на Microsoft.Maui — так вони тестуються на будь-якій ОС ({Where}). Порушення:");
+    }
+
+    [Fact]
+    [Trait("Lab", "6")]
+    public void ЛР6_Посилання_Presentation_і_Maui()
+    {
+        var p = Repo.Product;
+        Repo.Require("Presentation", 6);
+        Fail.Unless(Repo.HasSrc("Maui"), $"Немає проєкту src/{p}.Maui/{p}.Maui.csproj: для ЛР6 він обов'язковий.");
+        var presentation = Repo.ProjectReferences(Repo.CsprojOf("Presentation"));
+        var maui = Repo.ProjectReferences(Repo.CsprojOf("Maui"));
+        var problems = presentation.Where(r => r != $"{p}.Application").Select(r => $"{p}.Presentation → {r}: заборонене посилання (дозволено лише {p}.Application)")
+            .Concat(new[] { $"{p}.Presentation", $"{p}.Infrastructure" }.Except(maui, StringComparer.Ordinal).Select(r => $"{p}.Maui → {r}: бракує обов'язкового посилання"))
+            .Concat(maui.Except([$"{p}.Presentation", $"{p}.Infrastructure", $"{p}.Client"], StringComparer.Ordinal).Select(r => $"{p}.Maui → {r}: зайве посилання"))
+            .ToList();
+        if (!presentation.Contains($"{p}.Application"))
+        {
+            problems.Add($"{p}.Presentation → {p}.Application: бракує обов'язкового посилання");
+        }
+
+        problems.AddRange(Arch.Violations(Repo.Require("Presentation", 6), [$"{p}.Infrastructure", "Microsoft.EntityFrameworkCore", "Microsoft.Data.Sqlite"]));
+        Fail.IfAny(problems, $"ЛР6: екрани знають лише сценарії, а MAUI є коренем композиції ({Where}). Порушення:");
+    }
+
+    [Fact]
+    [Trait("Lab", "6")]
+    public void ЛР6_ViewModels_нащадки_ObservableObject()
+    {
+        var p = Repo.Product;
+        var presentation = Repo.Require("Presentation", 6);
+        Fail.Unless(Repo.PackageReferences(Repo.CsprojOf("Presentation")).Any(pkg => pkg.Equals("CommunityToolkit.Mvvm", StringComparison.OrdinalIgnoreCase)),
+            $"ЛР6: src/{p}.Presentation має посилатися на пакет CommunityToolkit.Mvvm.");
+
+        var viewModels = Repo.TypesOf(presentation)
+            .Where(t => t.IsClass && !t.IsAbstract && t.Name.EndsWith("ViewModel", StringComparison.Ordinal))
+            .ToList();
+        var observable = viewModels.Where(t => Names.DerivesFrom(t, "ObservableObject")).ToList();
+
+        // Незмінний рядок списку (лише get-властивості, без команд) може бути простим класом або record:
+        // йому нема про що сповіщати інтерфейс. Усе, що має стан чи команди, — нащадок ObservableObject.
+        var broken = viewModels.Except(observable).Where(HasStateOrCommands).Select(t => t.FullName ?? t.Name);
+        Fail.IfAny(broken,
+            $"ЛР6: ViewModel зі станом або командами має бути нащадком ObservableObject з CommunityToolkit.Mvvm, інакше екран не дізнається про зміни ({Where}). Не успадковують:");
+        Fail.IfBelow(observable.Count, "Lab6.ViewModels", $"ViewModels екранів (нащадків ObservableObject) у src/{p}.Presentation",
+            $"{Where}.", observable.Select(t => t.Name));
+    }
+
+    private static bool HasStateOrCommands(Type t)
+    {
+        var properties = t.GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
+        var hasSetter = properties.Any(pr => pr.SetMethod is { IsPublic: true } setter &&
+                                             !setter.ReturnParameter.GetRequiredCustomModifiers().Any(m => m.Name == "IsExternalInit"));
+        var hasCommand = properties.Any(pr => pr.PropertyType.Name.EndsWith("Command", StringComparison.Ordinal) ||
+                                              pr.PropertyType.GetInterfaces().Any(i => i.Name == "ICommand"));
+        return hasSetter || hasCommand;
+    }
+
+    [Fact]
+    [Trait("Lab", "6")]
+    public void ЛР6_Навігація_через_порт()
+    {
+        var p = Repo.Product;
+        Repo.Require("Presentation", 6);
+        var shell = Repo.CsFiles(Repo.SrcDir("Presentation"))
+            .Where(f => Regex.IsMatch(Repo.CodeWithoutComments(f), @"\bShell\s*\.\s*Current\b|\bRouting\s*\.\s*RegisterRoute\b"))
             .Select(Repo.Relative);
-        Fail.IfAny(ensureCreated,
-            $"ЛР6: поряд із міграціями не можна викликати EnsureCreated — така база не знає про міграції і не оновиться у версії 1.1. " +
-            $"Застосовуйте Database.Migrate/MigrateAsync ({Where}; FRAME §4). Файли:");
-
-        var migrateCall = Repo.CsFiles(Repo.PathOf("src")).Any(f => Regex.IsMatch(Repo.CodeWithoutComments(f), @"\.\s*Migrate(Async)?\s*\("));
-        Fail.Unless(migrateCall,
-            $"ЛР6: у src/ не знайдено виклику Database.Migrate()/MigrateAsync() — міграції мають застосовуватися на пристрої під час запуску ({Where}, частина 1).");
+        Fail.IfAny(shell,
+            $"ЛР6: ViewModels переходять між екранами через власний порт навігації (інтерфейс у Presentation, реалізація в {p}.Maui), а не через Shell.Current ({Where}). Знайдено в:");
     }
 
     [Fact]
     [Trait("Lab", "6")]
-    public void ЛР6_DbContext_і_конфігурації_поза_доменом()
+    public void ЛР6_Тести_Presentation()
     {
         var p = Repo.Product;
-        var infrastructure = Repo.Require("Infrastructure", 6);
-        var types = Repo.TypesOf(infrastructure);
-        var problems = new List<string>();
-        if (!types.Any(t => Names.DerivesFrom(t, "DbContext")))
-        {
-            problems.Add($"у src/{p}.Infrastructure немає нащадка DbContext");
-        }
-
-        if (!types.Any(t => Names.Implements(t, "IEntityTypeConfiguration")))
-        {
-            problems.Add($"у src/{p}.Infrastructure немає жодної конфігурації IEntityTypeConfiguration<T>");
-        }
-
-        var domain = Repo.Require("Domain", 6);
-        problems.AddRange(Arch.Violations(domain, ["Microsoft.EntityFrameworkCore", "System.ComponentModel.DataAnnotations"])
-            .Select(v => $"Domain: {v} (атрибути відображення в домені заборонені)"));
-        Fail.IfAny(problems, $"ЛР6: відображення моделі на таблиці описується конфігураціями в Infrastructure, без атрибутів у домені ({Where}, частина 1):");
+        Fail.Unless(Repo.HasTests("Presentation.Tests"), $"ЛР6: немає проєкту tests/{p}.Presentation.Tests/{p}.Presentation.Tests.csproj.");
+        Fail.IfBelow(Repo.CountTests("Presentation.Tests"), "Lab6.PresentationTests", $"тестів ViewModel у tests/{p}.Presentation.Tests",
+            $"{Where}: стани екрана, команди, помилки полів.");
     }
 
     [Fact]
     [Trait("Lab", "6")]
-    public void ЛР6_Перетворювачі_для_строгих_ідентифікаторів()
+    public void ЛР6_Вигаданих_даних_немає()
     {
-        var model = DomainModel.Load(6);
-        var infrastructure = Repo.Require("Infrastructure", 6);
-        var converterTargets = Repo.TypesOf(infrastructure)
-            .Select(t => Names.FindBase(t, "ValueConverter"))
-            .Where(b => b is { IsGenericType: true })
-            .SelectMany(b => b!.GetGenericArguments())
-            .ToHashSet();
-        var source = string.Join("\n", Repo.CsFiles(Repo.SrcDir("Infrastructure"))
-            .Where(f => !f.Replace('\\', '/').Contains("/Migrations/", StringComparison.Ordinal))
-            .Select(Repo.CodeWithoutComments));
-
-        var missing = model.StrongIds
-            .Where(id => !converterTargets.Contains(id) && !Regex.IsMatch(source, $@"\b{Regex.Escape(id.Name)}\b"))
-            .Select(id => $"{id.Name}: немає перетворювача ValueConverter<{id.Name}, …> і тип не згадано в конфігураціях")
-            .ToList();
-        Fail.IfAny(missing,
-            $"ЛР6: кожен строгий ідентифікатор, що зберігається, потребує перетворювача (ValueConverter або HasConversion) ({Where}, частина 1). Не знайдено для:");
-    }
-
-    [Fact]
-    [Trait("Lab", "6")]
-    public void ЛР6_Репозиторії_реалізовані_в_Infrastructure()
-    {
-        var model = DomainModel.Load(6);
-        var application = Repo.Require("Application", 6);
-        var infrastructure = Repo.Require("Infrastructure", 6);
-        var ports = Repo.TypesOf(application).Concat(model.Types)
-            .Where(t => t.IsInterface && (Names.Bare(t).EndsWith("Repository", StringComparison.Ordinal) || t.Name == "IUnitOfWork"))
-            .ToList();
-        var implemented = Repo.TypesOf(infrastructure).Where(t => t.IsClass && !t.IsAbstract)
-            .SelectMany(t => t.GetInterfaces()).Select(i => i.IsGenericType ? i.GetGenericTypeDefinition() : i).ToHashSet();
-        Fail.IfAny(ports.Where(port => !implemented.Contains(port)).Select(port => $"{port.Name} — немає реалізації в src/{Repo.Product}.Infrastructure"),
-            $"ЛР6: порти збереження з ЛР5 мають реалізацію на EF Core ({Where}, частина 1–2):");
-    }
-
-    [Fact]
-    [Trait("Lab", "6")]
-    public void ЛР6_Outbox_і_оптимістичне_блокування()
-    {
-        var infrastructure = Repo.Require("Infrastructure", 6);
-        var source = string.Join("\n", Repo.CsFiles(Repo.SrcDir("Infrastructure")).Select(Repo.CodeWithoutComments));
-        var problems = new List<string>();
-        if (!Repo.TypesOf(infrastructure).Any(t => t.Name.Contains("Outbox", StringComparison.OrdinalIgnoreCase)))
-        {
-            problems.Add("немає типів outbox (назва містить Outbox): подія має зберігатися в тій самій транзакції, що й зміна");
-        }
-
-        if (!Regex.IsMatch(source, @"\b(IsConcurrencyToken|IsRowVersion|ConcurrencyCheck|Timestamp)\b"))
-        {
-            problems.Add("не знайдено маркера паралельних змін (IsConcurrencyToken/IsRowVersion) у конфігураціях");
-        }
-
-        if (!source.Contains("DbUpdateConcurrencyException", StringComparison.Ordinal))
-        {
-            problems.Add("не знайдено обробки DbUpdateConcurrencyException (конфлікт має перехоплюватися і перекладатися в зрозумілу помилку)");
-        }
-
-        Fail.IfAny(problems, $"ЛР6: у src/{Repo.Product}.Infrastructure ({Where}, частина 2):");
-    }
-
-    [Fact]
-    [Trait("Lab", "6")]
-    public void ЛР6_Тести_Infrastructure_на_справжньому_SQLite()
-    {
-        var p = Repo.Product;
-        Fail.Unless(Repo.HasTests("Infrastructure.Tests"), $"ЛР6: немає проєкту tests/{p}.Infrastructure.Tests/{p}.Infrastructure.Tests.csproj (FRAME §3).");
-        Fail.IfBelow(Repo.CountTests("Infrastructure.Tests"), "Lab6.InfrastructureTests", $"тестів у tests/{p}.Infrastructure.Tests",
-            $"{Where}, частина 2: контрактні тести репозиторіїв, outbox, конкуренція на SQLite.");
-        var usesSqlite = Repo.CsFiles(Repo.TestsDir("Infrastructure.Tests"))
-            .Any(f => Regex.IsMatch(File.ReadAllText(f), @":memory:|Mode\s*=\s*Memory", RegexOptions.IgnoreCase));
-        var inMemoryProvider = Repo.CsFiles(Repo.PathOf("tests")).Where(f => File.ReadAllText(f).Contains("UseInMemoryDatabase", StringComparison.Ordinal)).Select(Repo.Relative)
-            .Concat(Directory.EnumerateFiles(Repo.PathOf("tests"), "*.csproj", SearchOption.AllDirectories)
-                .Where(f => Repo.PackageReferences(f).Any(pkg => pkg.Equals("Microsoft.EntityFrameworkCore.InMemory", StringComparison.OrdinalIgnoreCase)))
-                .Select(Repo.Relative));
-        Fail.IfAny(inMemoryProvider,
-            $"ЛР6: провайдер EF Core InMemory не годиться для перевірки: він не знає SQL, обмежень і транзакцій. Використовуйте SQLite «DataSource=:memory:» ({Where}, KPI 13). Знайдено:");
-        Fail.Unless(usesSqlite,
-            $"ЛР6: тести Infrastructure мають працювати на справжньому SQLite з базою в пам'яті (рядок з'єднання «DataSource=:memory:»), а не на InMemory-провайдері ({Where}).");
+        var sample = Path.Combine(Repo.SrcDir("Maui"), "Sample");
+        Fail.IfAny(Directory.Exists(sample) ? Repo.CsFiles(sample).Select(Repo.Relative) : [],
+            $"ЛР6: екрани показують дані сценаріїв, тож вигадані дані з ЛР5 мають зникнути ({Where}, завдання 2.2). Лишилися:");
     }
 
     [Fact]
     [Trait("Lab", "6")]
     public void ЛР6_Звіт() => Docs.RequireReport(6);
-
-    internal static IReadOnlyList<string> Migrations()
-    {
-        var root = Repo.SrcDir("Infrastructure");
-        if (!Directory.Exists(root))
-        {
-            return [];
-        }
-
-        return Directory.EnumerateDirectories(root, "Migrations", SearchOption.AllDirectories)
-            .Where(d => !Repo.IsBuildOutput(d + "/"))
-            .SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
-            .Where(f => !f.EndsWith(".Designer.cs", StringComparison.OrdinalIgnoreCase) &&
-                        !Path.GetFileName(f).Contains("ModelSnapshot", StringComparison.OrdinalIgnoreCase) &&
-                        Regex.IsMatch(File.ReadAllText(f), @":\s*Migration\b"))
-            .Select(f => Path.GetFileNameWithoutExtension(f))
-            .OrderBy(n => n, StringComparer.Ordinal)
-            .ToList();
-    }
 }

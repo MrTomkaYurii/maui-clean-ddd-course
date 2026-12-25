@@ -11,7 +11,7 @@ public sealed class StartupViewModelTests
     public async Task Successful_start_opens_the_schedule()
     {
         var ui = new Ui();
-        var vm = new StartupViewModel(new Initializer(), ui.Navigator, ui.Dialogs, ui.Errors);
+        var vm = new StartupViewModel(new Initializer(), ui.Account, ui.Navigator, ui.Dialogs, ui.Errors);
 
         await vm.StartCommand.ExecuteAsync(null);
 
@@ -24,7 +24,7 @@ public sealed class StartupViewModelTests
     {
         var ui = new Ui();
         var initializer = new Initializer { FailuresLeft = 1 };
-        var vm = new StartupViewModel(initializer, ui.Navigator, ui.Dialogs, ui.Errors);
+        var vm = new StartupViewModel(initializer, ui.Account, ui.Navigator, ui.Dialogs, ui.Errors);
 
         await vm.StartCommand.ExecuteAsync(null);
 
@@ -44,12 +44,23 @@ public sealed class StartupViewModelTests
     {
         var ui = new Ui();
         var initializer = new Initializer();
-        var vm = new StartupViewModel(initializer, ui.Navigator, ui.Dialogs, ui.Errors);
+        var vm = new StartupViewModel(initializer, ui.Account, ui.Navigator, ui.Dialogs, ui.Errors);
 
         await vm.StartCommand.ExecuteAsync(null);
         await vm.StartCommand.ExecuteAsync(null);
 
         initializer.Calls.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Without_a_valid_sign_in_the_start_leads_to_the_sign_in_page()
+    {
+        var ui = new Ui { Account = { NeedsSignIn = true } };
+        var vm = new StartupViewModel(new Initializer(), ui.Account, ui.Navigator, ui.Dialogs, ui.Errors);
+
+        await vm.StartCommand.ExecuteAsync(null);
+
+        ui.Navigator.Visited.ShouldHaveSingleItem().Route.ShouldBe(Routes.SignIn);
     }
 
     private sealed class Initializer : IAppInitializer

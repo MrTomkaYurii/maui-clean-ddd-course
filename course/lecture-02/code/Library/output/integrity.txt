@@ -1,0 +1,6 @@
+видати неіснуючу книжку:  SQLite Error 19: 'FOREIGN KEY constraint failed'.
+вилучити читача з боргом: SQLite Error 19: 'FOREIGN KEY constraint failed'.
+повторити ключ:           SQLite Error 19: 'UNIQUE constraint failed: Books.Id'.
+книжка без назви:         SQLite Error 19: 'NOT NULL constraint failed: Books.Title'.
+книжка 1200 року:         SQLite Error 19: 'CHECK constraint failed: Year > 1450'.
+другий такий телефон:     SQLite Error 19: 'UNIQUE constraint failed: Readers.Phone'.

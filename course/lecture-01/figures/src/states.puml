@@ -1,0 +1,16 @@
+@startuml
+!include ../../../diagrams/theme.puml
+hide empty description
+state "Draft\nчернетка" as D
+state "Placed\nоформлене" as P
+state "Shipped\nвідправлене" as S
+state "Cancelled\nскасоване" as C
+[*] --> D : створено кошик
+D --> D : Add [сума в межах ліміту]
+D --> P : Place [є хоч один товар]
+P --> S : Ship
+D --> C : Cancel
+P --> C : Cancel
+S --> [*]
+C --> [*]
+@enduml

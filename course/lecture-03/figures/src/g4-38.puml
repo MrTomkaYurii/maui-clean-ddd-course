@@ -1,0 +1,28 @@
+@startuml
+!include ../../../diagrams/theme.puml
+left to right direction
+skinparam nodesep 12
+skinparam ranksep 70
+rectangle "Тестовий проєкт" as T #line.dashed {
+ component "Domain.Tests\n<size:12><plain>66 тестів</plain></size>" as D
+ component "Application.Tests\n<size:12><plain>61 тест, дублери портів</plain></size>" as A #DCE6F2
+ component "Infrastructure.Tests\n<size:12><plain>65 тестів, справжня SQLite</plain></size>" as I
+ component "Presentation.Tests\n<size:12><plain>69 тестів, ViewModel без екрана</plain></size>" as P
+ component "Api.Tests\n<size:12><plain>10 тестів, сервер у пам'яті</plain></size>" as H
+ component "ArchitectureTests\n<size:12><plain>24 тести, залежності</plain></size>" as R
+}
+rectangle "Що перевіряє" as S #line.dashed {
+ rectangle "правила моделі" as d
+ rectangle "порядок кроків, порти,\nперекладач, реакції на події" as a
+ rectangle "репозиторії, запити, outbox" as i
+ rectangle "стани екранів і команди" as p
+ rectangle "маршрути, коди, ролі" as h
+ rectangle "межі шарів і контекстів" as r
+}
+D --> d
+A --> a
+I --> i
+P --> p
+H --> h
+R --> r
+@enduml

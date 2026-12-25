@@ -9,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace GymBooking.Infrastructure.Tests;
 
 /// <summary>
-/// Оновлення застосунку поверх бази попередньої версії (лекція 7, розділ 2.7).
+/// Оновлення застосунку поверх бази попередньої версії (лекція 7, розділ 7.13).
 /// Найдорожча помилка релізу — нова версія, яка не відкриває дані старої. Тому тест
 /// створює базу саме такою, якою її залишила версія 1.0, і лише потім запускає ініціалізацію 1.1.
 /// </summary>
@@ -86,7 +86,7 @@ public sealed class UpgradeTests
     }
 }
 
-/// <summary>Пошук у SQL і еталонний обробник у пам'яті мають однаковий контракт (лекція 7, розділ 2.7).</summary>
+/// <summary>Пошук у SQL і еталонний обробник у пам'яті мають однаковий контракт (лекція 7, розділ 7.13).</summary>
 public sealed class MemberSearchContractTests
 {
     [Theory]
@@ -110,7 +110,7 @@ public sealed class MemberSearchContractTests
 
         var query = new SearchMembers(term);
         await using var scope = app.NewScope();
-        var reference = await scope.ServiceProvider.GetRequiredService<SearchMembersHandler>().HandleAsync(query);
+        var reference = await ActivatorUtilities.CreateInstance<SearchMembersHandler>(scope.ServiceProvider).HandleAsync(query);
         var sql = await app.QueryAsync<SearchMembers, IReadOnlyList<MemberSummaryDto>>(query);
 
         sql.Value.ShouldBe(reference.Value);

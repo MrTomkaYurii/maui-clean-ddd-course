@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Cafe"
+             x:Class="Cafe.Pages.RadioPage"
+             Title="RadioButton">
+    <VerticalStackLayout Padding="16" Spacing="12">
+        <Label Text="Розмір чашки" FontAttributes="Bold" />
+        <VerticalStackLayout RadioButtonGroup.GroupName="Size">
+            <RadioButton Content="Маленька, 200 мл" />
+            <RadioButton Content="Середня, 300 мл" IsChecked="True" />
+            <RadioButton Content="Велика, 400 мл" />
+        </VerticalStackLayout>
+    </VerticalStackLayout>
+</ContentPage>

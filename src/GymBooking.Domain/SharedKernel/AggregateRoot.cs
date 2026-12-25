@@ -3,7 +3,7 @@ namespace GymBooking.Domain.SharedKernel;
 /// <summary>
 /// Корінь агрегата: єдина точка входу до агрегата і межа його узгодженості.
 /// Корінь накопичує доменні події, а шар Application забирає їх після збереження
-/// і передає диспетчеру (лекція 5).
+/// і передає диспетчеру (лекція 3, розділ 3.16).
 /// </summary>
 public abstract class AggregateRoot<TId> : Entity<TId>, IHasDomainEvents
     where TId : struct, IEquatable<TId>

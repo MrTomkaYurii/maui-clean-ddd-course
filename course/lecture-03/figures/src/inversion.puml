@@ -1,0 +1,20 @@
+@startuml
+!include ../../../diagrams/theme.puml
+left to right direction
+package "Після: банк залежить від правил" {
+  package "Застосунок" #DCE6F2 {
+    class "PlaceOrderHandler " as A2
+    interface IPayments {
+      ChargeAsync(orderId, amount, cardToken)
+    }
+  }
+  class "BankClient " as B2
+  A2 --> IPayments
+  IPayments <|.. B2
+}
+package "До: правила залежать від банку" {
+  class "PlaceOrderHandler" as A1
+  class "BankClient" as B1
+  A1 --> B1
+}
+@enduml

@@ -1,0 +1,27 @@
+@startuml
+!include ../../../../diagrams/theme.puml
+start
+:дані форми: назва, місткість, початок, хвилини;
+if (SessionTitle.Create) then (помилка)
+  :Error: назва; <<#F3F4F6>>
+  stop
+else (значення)
+if (Capacity.Create) then (помилка)
+  :Error: BR-14; <<#F3F4F6>>
+  stop
+else (значення)
+if (TimeSlot.Create) then (помилка)
+  :Error: тривалість; <<#F3F4F6>>
+  stop
+else (значення)
+if (ClassSession.Schedule) then (помилка)
+  :Error: тренер, зала або час; <<#F3F4F6>>
+  stop
+else (значення)
+:**готове заняття**; <<#DCE6F2>>
+stop
+endif
+endif
+endif
+endif
+@enduml

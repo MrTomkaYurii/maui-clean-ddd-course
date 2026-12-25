@@ -27,15 +27,15 @@ public sealed class SessionCardViewModel
         Title = dto.Title;
         TimeRange = time.TimeRange(dto.Start, dto.End);
         StartTime = time.ToStudio(dto.Start).ToString("HH:mm", StudioFormat.Culture);
-        EndTime = "до " + time.ToStudio(dto.End).ToString("HH:mm", StudioFormat.Culture);
-        Details = $"{dto.TrainerName} · {dto.HallName}";
+        Details = $"{dto.TrainerName}, {dto.HallName}";
         Occupancy = $"{dto.Occupied} з {dto.Capacity}";
-        FillRatio = dto.Capacity == 0 ? 0 : Math.Clamp((double)dto.Occupied / dto.Capacity, 0, 1);
+        Capacity = dto.Capacity;
+        Occupied = dto.Occupied;
         Badge = BadgeOf(dto);
         BadgeText = Badge switch
         {
             SessionBadge.Open => $"Вільно: {StudioFormat.Plural(dto.Capacity - dto.Occupied, "місце", "місця", "місць")}",
-            SessionBadge.Full => dto.Waitlisted > 0 ? $"Повне · у черзі {dto.Waitlisted}" : "Повне",
+            SessionBadge.Full => dto.Waitlisted > 0 ? $"Повне, у черзі {dto.Waitlisted}" : "Повне",
             SessionBadge.InProgress => "Іде зараз",
             SessionBadge.Completed => "Завершено",
             SessionBadge.Cancelled => "Скасовано",
@@ -52,19 +52,17 @@ public sealed class SessionCardViewModel
 
     public string StartTime { get; }
 
-
-    /// <summary>«до 19:00»: вміщується у вузьку колонку часу картки, де «18:00–19:00» переносилося б.</summary>
-
-    public string EndTime { get; }
-
-    /// <summary>«Олена Коваль · Зал 1».</summary>
+    /// <summary>«Олена Коваль, Зал 1».</summary>
     public string Details { get; }
 
     /// <summary>«8 з 10».</summary>
     public string Occupancy { get; }
 
-    /// <summary>Заповненість від 0 до 1 для смужки прогресу.</summary>
-    public double FillRatio { get; }
+    /// <summary>Скільки дисків уміщує штанга заняття.</summary>
+    public int Capacity { get; }
+
+    /// <summary>Скільки дисків навішено: один запис — один диск.</summary>
+    public int Occupied { get; }
 
     public SessionBadge Badge { get; }
 

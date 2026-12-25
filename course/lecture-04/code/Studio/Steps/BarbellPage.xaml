@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Studio"
+             x:Class="Studio.Steps.BarbellPage"
+             Title="Штанга по кроках" SafeAreaEdges="Container">
+    <VerticalStackLayout Padding="16" Spacing="8">
+        <Label Text="1. Гриф" />
+        <local:SimpleBarbell Stage="1" Total="16" Filled="10" HeightRequest="40" />
+        <Label Text="2. Замки" />
+        <local:SimpleBarbell Stage="2" Total="16" Filled="10" HeightRequest="40" />
+        <Label Text="3. Шістнадцять місць" />
+        <local:SimpleBarbell Stage="3" Total="16" Filled="10" HeightRequest="40" />
+        <Label Text="4. Десятеро записалися" />
+        <local:SimpleBarbell Total="16" Filled="10" HeightRequest="40" />
+        <Label Text="4 з 4" />
+        <local:SimpleBarbell Total="4" Filled="4" HeightRequest="40" />
+    </VerticalStackLayout>
+</ContentPage>

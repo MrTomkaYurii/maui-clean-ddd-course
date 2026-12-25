@@ -1,0 +1,4 @@
+== captive
+Ганна: кошик 1
+Петро: кошик 1
+Cannot consume scoped service 'Shop.Demos.Basket' from singleton 'Shop.Demos.Greeter'.

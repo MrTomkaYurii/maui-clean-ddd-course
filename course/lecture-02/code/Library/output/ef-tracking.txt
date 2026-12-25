@@ -1,0 +1,26 @@
+-- 1. Читаємо читачку разом з її видачами
+
+SELECT "r0"."Id", "r0"."Name", "r0"."Phone", "l"."Id", "l"."BookId", "l"."ReaderId", "l"."ReturnedOn", "l"."DueOn", "l"."TakenOn"
+FROM (
+    SELECT "r"."Id", "r"."Name", "r"."Phone"
+    FROM "Readers" AS "r"
+    WHERE "r"."Name" = 'Ганна Лисенко'
+    LIMIT 2
+) AS "r0"
+LEFT JOIN "Loan" AS "l" ON "r0"."Id" = "l"."ReaderId"
+ORDER BY "r0"."Id"
+
+-- 2. Змінюємо об'єкти, бази не торкаємося
+
+Loan    Added
+Reader  Modified
+
+-- 3. SaveChanges
+
+INSERT INTO "Loan" ("BookId", "ReaderId", "ReturnedOn", "DueOn", "TakenOn")
+VALUES (@p0, @p1, @p2, @p3, @p4)
+RETURNING "Id";
+
+UPDATE "Readers" SET "Name" = @p0
+WHERE "Id" = @p1
+RETURNING 1;

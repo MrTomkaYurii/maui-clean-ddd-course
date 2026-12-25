@@ -10,20 +10,17 @@
                      Title="Клієнт">
     <Grid>
         <ScrollView>
-            <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource Space3}">
-                <VerticalStackLayout Spacing="8" HorizontalOptions="Center" Margin="0,8,0,8">
-                    <Border Style="{StaticResource Avatar}" WidthRequest="72" HeightRequest="72"
-                            StrokeShape="RoundRectangle 36" HorizontalOptions="Center">
-                        <Label Text="{Binding Initials}" Style="{StaticResource AvatarText}" FontSize="24" />
-                    </Border>
-                    <Label Text="{Binding Name}" Style="{StaticResource TitleLarge}" HorizontalTextAlignment="Center" />
-                    <Label Text="{Binding Phone}" Style="{StaticResource Secondary}" HorizontalTextAlignment="Center" />
-                    <Label Text="{Binding RegisteredText}" Style="{StaticResource Caption}" HorizontalTextAlignment="Center" />
-                </VerticalStackLayout>
+            <VerticalStackLayout>
+            <VerticalStackLayout Style="{StaticResource Field}">
+                <Label Text="{Binding Name}" Style="{StaticResource FieldTitle}" FontSize="52" />
+                <Label Text="{Binding Phone}" Style="{StaticResource FieldText}" Margin="0,8,0,0" />
+                <Label Text="{Binding RegisteredText}" Style="{StaticResource FieldText}" />
+            </VerticalStackLayout>
 
-                <Border Style="{StaticResource Banner.Warning}" IsVisible="{Binding HasUsableMembership, Converter={StaticResource Not}}">
+            <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource Space3}">
+                <Border Style="{StaticResource Banner.Warning}" IsVisible="{Binding MembershipHint, Converter={StaticResource NotEmpty}}">
                     <Label Style="{StaticResource BannerText.Warning}"
-                           Text="Немає чинного абонемента, тож записати клієнта на заняття не вийде. Оформіть новий абонемент." />
+                           Text="{Binding MembershipHint}" />
                 </Border>
 
                 <Label Text="Абонементи" Style="{StaticResource SectionHeader}" />
@@ -33,7 +30,7 @@
                     </BindableLayout.EmptyView>
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="vm:MembershipCardViewModel">
-                            <Border Style="{StaticResource Card}" SemanticProperties.Description="{Binding AccessibleDescription}">
+                            <Border Style="{StaticResource Row}" SemanticProperties.Description="{Binding AccessibleDescription}">
                                 <VerticalStackLayout Spacing="8">
                                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                         <Label Text="{Binding PlanName}" Style="{StaticResource TitleMedium}" />
@@ -42,10 +39,14 @@
                                         </Border>
                                     </Grid>
                                     <Label Text="{Binding Period}" Style="{StaticResource Secondary}" />
-                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                                        <ProgressBar Progress="{Binding VisitsRatio}" VerticalOptions="Center" />
-                                        <Label Grid.Column="1" Text="{Binding Visits}" Style="{StaticResource Caption}" />
-                                    </Grid>
+                                    <!-- Диски на штанзі — візити, які ще лишилися. -->
+                                    <controls:BarbellView IsVisible="{Binding HasVisitLimit}" Status="{Binding Status}"
+                                                          Total="{Binding TotalVisits}" Filled="{Binding RemainingVisits}" />
+                                    <Label Text="{Binding Visits}" Style="{StaticResource Secondary}" />
+                                    <Button Text="Заморозити" Style="{StaticResource OutlineButton}" HorizontalOptions="Start"
+                                            IsVisible="{Binding CanFreeze}"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MemberDetailsViewModel}}, Path=FreezeCommand, x:DataType=vm:MemberDetailsViewModel}"
+                                            CommandParameter="{Binding .}" />
                                 </VerticalStackLayout>
                             </Border>
                         </DataTemplate>
@@ -53,6 +54,7 @@
                 </VerticalStackLayout>
 
                 <Button Text="Оформити абонемент" Command="{Binding PurchaseCommand}" Margin="0,16,0,0" />
+            </VerticalStackLayout>
             </VerticalStackLayout>
         </ScrollView>
 

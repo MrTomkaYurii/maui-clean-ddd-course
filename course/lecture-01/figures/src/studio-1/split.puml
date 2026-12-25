@@ -1,0 +1,36 @@
+@startuml
+!include ../../../../diagrams/theme.puml
+skinparam nodesep 40
+left to right direction
+class "Member" as O {
+ Name, Phone
+ PlanName, ValidTo
+ VisitsLeft, IsFrozen
+ IsInWaitlist
+ WasLateCancelled
+ NoShowCount
+ RemindHoursBefore
+ …
+ --
+ IsActive ?
+}
+package "Розклад" {
+ class ClassSession $focus {
+  Booked : MemberId[]
+  Waitlist : MemberId[]
+ }
+}
+package "Абонементи" {
+ class "Member " as M {
+  Id : MemberId
+  Name, Phone
+ }
+ class Membership $focus {
+  MemberId
+  ValidTo, VisitsLeft
+ }
+}
+O --> ClassSession : <U+00A0>хто записаний,\n<U+00A0>хто чекає
+O --> M : <U+00A0>хто ця людина
+O --> Membership : <U+00A0>що вона купила
+@enduml

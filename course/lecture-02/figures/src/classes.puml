@@ -1,0 +1,37 @@
+@startuml
+!include ../../../diagrams/theme.puml
+left to right direction
+class Reader #DCE6F2 {
+  -_loans : List<Loan>
+  +Id : int
+  +Name : string
+  +Phone : Phone?
+  +Take(bookId, today) : bool
+}
+class Loan {
+  +Id : int
+  +BookId : int
+  +Period : Period
+  +ReturnedOn : DateOnly?
+}
+class Period <<value object>> {
+  +TakenOn : DateOnly
+  +DueOn : DateOnly
+}
+class Phone <<value object>> {
+  +Digits : string
+}
+class Book {
+  +Id : int
+  +Title : string
+  +Year : int
+}
+class Author {
+  +Id : int
+  +Name : string
+}
+Reader *-- "0..*" Loan
+Loan *-- "1" Period
+Reader *-- "0..1" Phone
+Book --> "0..*" Author
+@enduml

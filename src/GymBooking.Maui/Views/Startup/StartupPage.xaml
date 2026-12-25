@@ -9,16 +9,17 @@
                      xmlns:vm="clr-namespace:GymBooking.Presentation.ViewModels.Startup;assembly=GymBooking.Presentation"
                      x:Class="GymBooking.Maui.Views.Startup.StartupPage"
                      x:DataType="vm:StartupViewModel"
+                     BackgroundColor="{AppThemeBinding Light={StaticResource FieldLight}, Dark={StaticResource FieldDark}}"
                      Shell.NavBarIsVisible="False"
                      Shell.TabBarIsVisible="False">
     <VerticalStackLayout VerticalOptions="Center" Spacing="{StaticResource Space4}" Padding="32">
-        <Image Source="logo.png" WidthRequest="96" HeightRequest="96" HorizontalOptions="Center"
+        <Image Source="logo.png" WidthRequest="120" HeightRequest="96" HorizontalOptions="Center"
                SemanticProperties.Description="Логотип студії" />
-        <Label Text="Запис до спортзалу" Style="{StaticResource Display}" HorizontalTextAlignment="Center" />
+        <Label Text="Запис до спортзалу" Style="{StaticResource FieldTitle}" HorizontalTextAlignment="Center" />
 
         <VerticalStackLayout Spacing="{StaticResource Space3}" IsVisible="{Binding IsLoading}">
-            <ActivityIndicator IsRunning="{Binding IsLoading}" HorizontalOptions="Center" />
-            <Label Text="{Binding LoadingText}" Style="{StaticResource Secondary}" HorizontalTextAlignment="Center" />
+            <ActivityIndicator IsRunning="{Binding IsLoading}" Color="{AppThemeBinding Light={StaticResource PlateYellowLight}, Dark={StaticResource PlateYellowDark}}" HorizontalOptions="Center" />
+            <Label Text="{Binding LoadingText}" Style="{StaticResource FieldText}" HorizontalTextAlignment="Center" />
         </VerticalStackLayout>
 
         <VerticalStackLayout Spacing="{StaticResource Space4}" IsVisible="{Binding IsError}">

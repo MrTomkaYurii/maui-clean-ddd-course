@@ -1,0 +1,9 @@
+<Project>
+  <!-- Навчальні застосунки мають менше перевірок, ніж основне рішення: код коротший за правила. -->
+  <PropertyGroup>
+    <NetVersion>net11.0</NetVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NoWarn>$(NoWarn);NU1507</NoWarn>
+  </PropertyGroup>
+</Project>

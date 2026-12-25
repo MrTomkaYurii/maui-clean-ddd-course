@@ -8,10 +8,10 @@ using Microsoft.EntityFrameworkCore;
 namespace GymBooking.Infrastructure.Persistence.Queries;
 
 /// <summary>
-/// Обробник запиту розкладу на рівні 1 CQRS (лекція 4, таблиця 4.5): один SQL-запит з JOIN,
+/// Обробник запиту розкладу на рівні 1 CQRS (лекція 3, розділ 3.6): один SQL-запит з JOIN,
 /// лічильниками COUNT замість списків і без трекера змін. Агрегати не завантажуються взагалі.
 /// Контракт (запит, DTO, поведінка) той самий, що й у <see cref="GetScheduleHandler"/>,
-/// і це перевіряють спільні контрактні тести (лекція 5, розділ 2.5).
+/// і це перевіряють спільні контрактні тести (лекція 2, розділ 2.16).
 /// </summary>
 internal sealed class EfGetScheduleHandler(GymBookingDbContext db, TimeProvider time)
     : IQueryHandler<GetSchedule, IReadOnlyList<SessionSummaryDto>>

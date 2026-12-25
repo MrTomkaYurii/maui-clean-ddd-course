@@ -11,7 +11,7 @@ namespace GymBooking.Application.Membership.EventHandlers;
 /// <summary>
 /// Політика P2: візит списується, коли клієнт прийшов, не прийшов або скасував запис пізно.
 /// Три події контексту Розклад — один обробник у контексті Абонементи. Розклад нічого
-/// не знає про цього слухача: він лише публікує факти (опублікована мова, лекція 2).
+/// не знає про цього слухача: він лише публікує факти (опублікована мова, лекція 3, розділ 3.16).
 /// </summary>
 public sealed class ConsumeVisitPolicy(IMembershipRepository memberships, IUnitOfWork unitOfWork) :
     IDomainEventHandler<AttendanceMarked>,

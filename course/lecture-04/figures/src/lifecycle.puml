@@ -1,0 +1,13 @@
+@startuml
+!include ../../../diagrams/theme.puml
+hide empty description
+[*] --> Активне : Created, Activated
+state "Активне\nвидно, приймає дотики" as Активне
+state "Неактивне\nвидно частково" as Неактивне
+state "Зупинене\nне видно" as Зупинене
+Активне --> Неактивне : Deactivated
+Неактивне --> Активне : Activated
+Неактивне --> Зупинене : Stopped
+Зупинене --> Активне : Resumed, Activated
+Зупинене --> [*] : Destroying або\nсистема забрала пам'ять
+@enduml

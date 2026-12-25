@@ -6,7 +6,7 @@ using GymBooking.Domain.Scheduling;
 
 namespace GymBooking.Application.Tests.Scheduling;
 
-/// <summary>Вкладка «Студія» (лекція 7): тренери, зали і тренер, який більше не працює.</summary>
+/// <summary>Вкладка «Студія» (лекція 7, розділ 7.8): тренери, зали і тренер, який більше не працює.</summary>
 public sealed class StudioTests
 {
     [Fact]

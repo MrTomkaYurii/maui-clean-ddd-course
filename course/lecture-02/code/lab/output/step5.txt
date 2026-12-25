@@ -1,0 +1,27 @@
+== Нова версія, стара база (EnsureCreated)
+EnsureCreated повернув False; SQLite Error 1: 'no such column: r.Floor'.
+
+== Та сама ситуація з міграціями
+версія 1.0: 20261221165623_InitialCreate
+чекають:    20261221210856_AddMemberSearchKeys
+версія 1.1: 20261221165623_InitialCreate, 20261221210856_AddMemberSearchKeys
+
+== Два запуски застосунку
+запуск 1: команд 33
+   1 × PRAGMA journal_mode = 'wal';
+   5 × SELECT
+  10 × CREATE TABLE
+   3 × INSERT
+   9 × CREATE INDEX
+   2 × CREATE UNIQUE INDEX
+   2 × ALTER
+   1 × DELETE
+запуск 2: команд 4
+   4 × SELECT
+
+== Чи працює індекс
+WHERE Start: SEARCH ClassSessions USING INDEX IX_ClassSessions_Start (Start>?)
+WHERE Title: SCAN ClassSessions
+
+== Замок, який лишився після аварії
+за 3 секунди міграція не почалася; після видалення рядка замка чекають міграцій: 0

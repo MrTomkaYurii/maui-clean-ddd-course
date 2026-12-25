@@ -1,0 +1,14 @@
+@startuml
+!include ../../../../diagrams/theme.puml
+participant "Екран розкладу" as S
+participant BookingService as B
+participant "Екран «Гість біля дверей»" as W
+participant "AnemicSession\nCapacity = 12" as A
+S -> B : Book(session, олена)
+B -> A : Booked.Count?
+A --> B : 12
+B -> A : Waitlist.Add(олена)
+note right of B #F3F4F6 : правило виконано
+W -> A : Booked.Add(ігор)
+note over W, A #DCE6F2 : правило ніхто не спитав:\nBooked.Count = 13
+@enduml

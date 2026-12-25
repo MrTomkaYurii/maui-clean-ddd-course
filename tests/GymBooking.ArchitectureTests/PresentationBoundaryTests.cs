@@ -7,7 +7,7 @@ using NetArchTest.Rules;
 namespace GymBooking.ArchitectureTests;
 
 /// <summary>
-/// Межа «ViewModel бачить лише DTO» (лекція 6, розділ 1.1).
+/// Межа «ViewModel бачить лише DTO» (лекція 5, розділ 5.11).
 /// Presentation може знати ідентифікатори, <see cref="Result"/>, <see cref="Error"/> і результати команд
 /// на кшталт BookingOutcome — це мова контракту сценаріїв. Але сутності, агрегати, об'єкти-значення
 /// та репозиторії залишаються всередині ядра: інакше ViewModel почне змінювати стан в обхід сценаріїв.
@@ -35,7 +35,7 @@ public sealed class PresentationBoundaryTests
     public void View_models_use_only_dtos_and_identifiers()
     {
         // HaveDependencyOnAny порівнює повні імена типів, тож заборона ClassSession
-        // не зачіпає дозволений ClassSessionId (перевірено пробним тестом, лекція 6, розділ 1.1.4).
+        // не зачіпає дозволений ClassSessionId (перевірено пробним тестом, лекція 5, розділ 5.11).
         var result = Types.InAssembly(PresentationAssembly.Reference)
             .ShouldNot().HaveDependencyOnAny([.. ForbiddenDomainTypes])
             .GetResult();

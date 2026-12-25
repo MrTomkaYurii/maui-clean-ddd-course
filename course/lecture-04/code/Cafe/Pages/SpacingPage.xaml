@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Cafe"
+             x:Class="Cafe.Pages.SpacingPage"
+             Title="Margin і Padding">
+    <VerticalStackLayout BackgroundColor="#CFE3EE" VerticalOptions="Start">
+        <Label Text="Margin=0, Padding=0" BackgroundColor="#E9B44C" />
+        <Label Text="Margin=24" BackgroundColor="#E9B44C" Margin="24" />
+        <Label Text="Padding=24" BackgroundColor="#E9B44C" Padding="24" />
+    </VerticalStackLayout>
+</ContentPage>

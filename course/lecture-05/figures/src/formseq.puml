@@ -1,0 +1,19 @@
+@startuml
+!include ../../../diagrams/theme.puml
+actor Людина as h
+participant "Сторінка" as p
+participant "NewTodoViewModel" as v
+participant "ITodoStore" as s
+participant "INavigator" as n
+h -> p : «Зберегти»
+p -> v : SaveCommand
+v -> v : ValidateAllProperties()
+alt є помилки
+  v --> p : TitleError = «Напишіть, що треба зробити.»
+  p --> h : слова під полем
+else усе гаразд
+  v -> s : SaveAsync(items)
+  v -> n : GoToAsync("..")
+  n --> h : список із новою справою
+end
+@enduml

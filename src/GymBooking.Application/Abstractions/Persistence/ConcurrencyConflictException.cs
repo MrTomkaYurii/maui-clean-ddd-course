@@ -5,7 +5,7 @@ namespace GymBooking.Application.Abstractions.Persistence;
 /// (наприклад, два адміністратори записали двох клієнтів на останнє місце).
 /// Виняток кидає адаптер <see cref="IUnitOfWork"/>, перекладаючи виняток EF Core
 /// мовою застосунку: шар Presentation не повинен знати про <c>DbUpdateConcurrencyException</c>.
-/// Сценарій тут нічого не виправить; правильна реакція — перечитати дані й повторити дію (лекція 6).
+/// Сценарій тут нічого не виправить; правильна реакція — перечитати дані й повторити дію (лекція 2, розділ 2.15).
 /// </summary>
 public sealed class ConcurrencyConflictException : Exception
 {

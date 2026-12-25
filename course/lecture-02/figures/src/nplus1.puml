@@ -1,0 +1,18 @@
+@startuml
+!include ../../../diagrams/theme.puml
+participant "Програма" as P
+participant "База" as D
+group N+1
+P -> D : SELECT усі книжки
+D --> P : 3 рядки
+loop для кожної книжки
+P -> D : SELECT автори книжки
+D --> P : автори
+end
+note over P, D : 1 + 3 = 4 запити
+end
+group один запит
+P -> D : SELECT книжки з кількістю авторів
+D --> P : 3 рядки з готовими числами
+end
+@enduml

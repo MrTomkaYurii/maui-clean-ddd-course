@@ -1,0 +1,22 @@
+@startuml
+!include ../../../../diagrams/theme.puml
+hide footbox
+actor "Адміністратор" as A
+participant "Заняття" as S
+group черга чекає
+ A -> S : Cancel(Олена)
+ note right of S : місце вільне,\nІгор чекає
+ A -> S : Book(Коваль)
+ S --> A : записано
+ A -> S : PromoteFromWaitlist()
+ S --> A : місць немає, Ігор чекає далі
+end
+group черга не чекає
+ A -> S ++ : Cancel(Олена)
+ S -> S : звільнити місце
+ S -> S #1F2937 : віддати його Ігорю
+ S --> A -- : готово
+ A -> S : Book(Коваль)
+ S --> A : у листі очікування
+end
+@enduml

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Заморозка абонемента (UC-08): два поля дати, підсумок паузи і відмова домену над кнопкою. -->
+<views:ViewModelPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                     xmlns:views="clr-namespace:GymBooking.Maui.Views"
+                     xmlns:controls="clr-namespace:GymBooking.Maui.Controls"
+                     xmlns:vm="clr-namespace:GymBooking.Presentation.ViewModels.Members;assembly=GymBooking.Presentation"
+                     x:Class="GymBooking.Maui.Views.Members.FreezeMembershipPage"
+                     x:DataType="vm:FreezeMembershipViewModel"
+                     Title="{Binding Title}">
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource Space3}">
+            <Border Style="{StaticResource Banner.Info}">
+                <Label Style="{StaticResource BannerText.Info}"
+                       Text="Абонемент можна заморозити один раз, не довше ніж на 14 днів. Під час паузи записати клієнта на заняття не вийде." />
+            </Border>
+
+            <controls:FormField Label="Перший день паузи">
+                <DatePicker Date="{Binding FromDate}" MinimumDate="{Binding MinimumDate}" Format="d MMMM yyyy" />
+            </controls:FormField>
+
+            <controls:FormField Label="Останній день паузи" Hint="{Binding Summary}">
+                <DatePicker Date="{Binding ToDate}" MinimumDate="{Binding MinimumDate}" Format="d MMMM yyyy" />
+            </controls:FormField>
+
+            <Border Style="{StaticResource Banner.Danger}" IsVisible="{Binding FormError, Converter={StaticResource NotEmpty}}">
+                <Label Text="{Binding FormError}" Style="{StaticResource BannerText.Danger}" />
+            </Border>
+
+            <Button Text="Заморозити" Command="{Binding SaveCommand}" IsEnabled="{Binding IsNotBusy}" Margin="0,8,0,0" />
+        </VerticalStackLayout>
+    </ScrollView>
+</views:ViewModelPage>

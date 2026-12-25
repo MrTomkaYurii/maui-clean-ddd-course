@@ -1,0 +1,26 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam nodesep 45
+skinparam ranksep 40
+package "Телефон" {
+ component "GymBooking.Maui" as M
+ component "GymBooking.Client" as C
+ component "GymBooking.Presentation" as P
+}
+package "Сервер" {
+ component "GymBooking.Api" as W
+}
+package "Ядро" {
+ component "GymBooking.Application" as A
+ component "GymBooking.Domain" as D
+}
+component "GymBooking.Infrastructure" as I
+M ..> C
+M ..> I
+C ..> P
+P ..> A
+W ..> A
+W ..> I
+I ..> A
+A ..> D
+@enduml

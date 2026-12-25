@@ -25,3 +25,7 @@ coverage*/
 *.db3
 *.db3-shm
 *.db3-wal
+
+# Local backups and Office lock files
+docs/plan/*.zip
+~$*

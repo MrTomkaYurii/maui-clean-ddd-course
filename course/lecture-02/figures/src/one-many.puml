@@ -1,0 +1,16 @@
+@startuml
+!include ../../../diagrams/theme.puml
+left to right direction
+entity "Readers" as R {
+  * Id : INTEGER <<PK>>
+  --
+  * Name : TEXT
+}
+entity "Loans" as L #DCE6F2 {
+  * Id : INTEGER <<PK>>
+  --
+  * ReaderId : INTEGER <<FK>>
+  * TakenOn : TEXT
+}
+R ||--o{ L : бере
+@enduml

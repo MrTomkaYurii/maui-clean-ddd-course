@@ -1,0 +1,17 @@
+@startuml
+!include ../../../diagrams/theme.puml
+participant "Button" as b
+participant "AddCommand" as c
+participant "ViewModel" as v
+== сторінка з'явилася ==
+b -> c : CanExecute?
+c --> b : так, кнопка жива
+== дотик ==
+b -> c : Execute()
+c -> v : Add()
+v -> v : Count = 3
+v -> c : NotifyCanExecuteChanged()
+c --> b : подія CanExecuteChanged
+b -> c : CanExecute?
+c --> b : ні, кнопка сіра
+@enduml

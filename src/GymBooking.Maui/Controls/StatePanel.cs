@@ -4,7 +4,7 @@ using GymBooking.Presentation.ViewModels;
 namespace GymBooking.Maui.Controls;
 
 /// <summary>
-/// Панель станів екрана: завантаження, порожньо, помилка (лекція 6, розділ 2.6).
+/// Панель станів екрана: завантаження, порожньо, помилка (лекція 5, розділ 5.14).
 /// Кожен екран зі списком проходить ці стани, і вони мають виглядати однаково по всьому застосунку.
 /// Панель стоїть поверх вмісту і зникає, коли <see cref="State"/> дорівнює <see cref="PageState.Content"/>.
 /// </summary>
@@ -33,7 +33,7 @@ public sealed class StatePanel : ContentView
 
     private readonly ActivityIndicator _spinner = new() { WidthRequest = 40, HeightRequest = 40 };
     private readonly Border _badge;
-    private readonly Label _badgeText = new() { FontSize = 28, FontAttributes = FontAttributes.Bold, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
+    private readonly Label _badgeText = new() { FontSize = 32, FontFamily = "SofiaSansScore", HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
     private readonly Label _message = new() { HorizontalTextAlignment = TextAlignment.Center, MaximumWidthRequest = 320 };
     private readonly Button _action = new() { HorizontalOptions = LayoutOptions.Center };
 

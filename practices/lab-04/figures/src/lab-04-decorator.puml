@@ -1,0 +1,32 @@
+@startuml
+!include ../../../theme.puml
+skinparam nodesep 45
+skinparam padding 4
+interface "IPipelineBehavior<TRequest, TResponse>" as P {
+  Handle(request, next, ct) : Task<TResponse>
+}
+class "ValidationBehavior<TRequest, TResponse>" as V $focus {
+  - validators : IEnumerable<IValidator<TRequest>>
+  Handle(request, next, ct)
+}
+interface "IValidator<T>" as IV {
+  Validate(request) : IEnumerable<Error>
+}
+class "<Дія>Validator" as DV
+interface "ICommandHandler<TCommand>" as I {
+  HandleAsync(command, ct) : Task<Result>
+}
+class "<Дія>Handler" as H {
+  HandleAsync(command, ct)
+}
+V .up.|> P
+V -right-> "0..*" IV
+DV .up.|> IV
+H .up.|> I
+V ..> I : next, якщо помилок немає
+note left of V
+  є помилки: повертає
+  TResponse.Fail(…),
+  next не викликає
+end note
+@enduml

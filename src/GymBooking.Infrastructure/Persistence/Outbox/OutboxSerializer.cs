@@ -9,7 +9,7 @@ namespace GymBooking.Infrastructure.Persistence.Outbox;
 
 /// <summary>
 /// Серіалізація доменних подій для outbox без рефлексії. Генератор System.Text.Json створює
-/// код для кожного типу ще під час компіляції, тож серіалізація переживе trimming у MAUI (лекція 7).
+/// код для кожного типу ще під час компіляції, тож серіалізація переживе trimming у MAUI (лекція 7, розділ 7.8).
 /// Ціна — явний перелік подій: нову подію треба додати і сюди, інакше тест
 /// <c>Every_domain_event_can_go_through_the_outbox</c> нагадає про це.
 /// </summary>

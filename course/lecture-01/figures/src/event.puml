@@ -1,0 +1,18 @@
+@startuml
+!include ../../../diagrams/theme.puml
+actor "Покупець" as U
+participant "Сценарій" as A
+participant "Order" as O
+database "База" as DB
+participant "Points" as B
+U -> A : оформити
+A -> O : Place(now)
+O -> O : змінити стан,\nзапам'ятати OrderPlaced
+O --> A : Success
+A -> DB : зберегти замовлення
+A -> B : OrderPlaced
+B -> B : +9 балів
+== Після збою подію доставлено ще раз ==
+A -> B : OrderPlaced
+B -> B : замовлення вже враховано:\nнічого не змінюється
+@enduml

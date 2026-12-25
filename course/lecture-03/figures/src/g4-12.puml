@@ -1,0 +1,32 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam nodesep 14
+skinparam ranksep 45
+class BookSessionHandler #DCE6F2
+interface IClassSessionRepository {
+ GetByIdAsync(id)
+ ListStartingBetweenAsync(…)
+ Add(session)
+}
+interface IUnitOfWork {
+ SaveChangesAsync()
+}
+abstract class TimeProvider <<бібліотека .NET>> {
+ GetUtcNow()
+}
+BookSessionHandler ..> IClassSessionRepository
+BookSessionHandler ..> IUnitOfWork
+BookSessionHandler ..> TimeProvider
+class DictionarySessions <<у пам'яті>>
+class EfClassSessionRepository <<EF Core>> #line.dashed
+class CountingUnitOfWork <<у пам'яті>>
+class EfUnitOfWork <<EF Core>> #line.dashed
+class FixedTimeProvider <<у тестах>>
+class StudioTimeProvider <<продукт>> #line.dashed
+IClassSessionRepository <|.. DictionarySessions
+IClassSessionRepository <|.. EfClassSessionRepository
+IUnitOfWork <|.. CountingUnitOfWork
+IUnitOfWork <|.. EfUnitOfWork
+TimeProvider <|-- FixedTimeProvider
+TimeProvider <|-- StudioTimeProvider
+@enduml

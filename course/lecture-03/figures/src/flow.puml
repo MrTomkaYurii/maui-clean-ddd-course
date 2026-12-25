@@ -1,0 +1,14 @@
+@startuml
+!include ../../../diagrams/theme.puml
+left to right direction
+package "Застосунок" as app #DCE6F2 {
+  class PlaceOrderHandler
+  interface IPayments
+}
+package "Інфраструктура" as inf {
+  class SandboxPayments
+}
+PlaceOrderHandler --> IPayments : залежить
+IPayments <|.. SandboxPayments : залежить (реалізує)
+PlaceOrderHandler .[#B3261E,bold].> SandboxPayments : викликає під час роботи
+@enduml

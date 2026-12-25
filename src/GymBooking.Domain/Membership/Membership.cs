@@ -12,7 +12,7 @@ namespace GymBooking.Domain.Membership;
 /// <remarks>
 /// Тип має ту саму назву, що й простір імен контексту. Усередині GymBooking.Domain.Membership
 /// це не заважає, але в просторах імен на кшталт GymBooking.Application.Membership.* компілятор
-/// знайде спершу простір імен (помилка CS0118). Лекція 3 пояснює причину і два способи обійти її.
+/// знайде спершу простір імен (помилка CS0118). Розділ 1.20 лекції 1 пояснює, як її обійти.
 /// </remarks>
 public sealed class Membership : AggregateRoot<MembershipId>
 {
@@ -29,7 +29,7 @@ public sealed class Membership : AggregateRoot<MembershipId>
         RemainingVisits = plan.Visits;
     }
 
-    /// <summary>Конструктор для EF Core: відновлення абонемента з бази, без перевірок (лекція 5, розділ 1.4).</summary>
+    /// <summary>Конструктор для EF Core: відновлення абонемента з бази, без перевірок (лекція 2, розділ 2.12).</summary>
 #pragma warning disable CS8618 // Властивості заповнить EF Core одразу після створення об'єкта.
     private Membership() : base(default)
     {
@@ -55,7 +55,7 @@ public sealed class Membership : AggregateRoot<MembershipId>
 
     /// <summary>
     /// Записи, за які списано візит. Обгортка ReadOnlySet не дає привести колекцію назад до HashSet
-    /// і змінити її в обхід ConsumeVisit (лекція 3, розділ 2.4).
+    /// і змінити її в обхід ConsumeVisit (лекція 1, розділ 1.20).
     /// </summary>
     public IReadOnlySet<Guid> ConsumedBookings => new ReadOnlySet<Guid>(_consumedBookings);
 

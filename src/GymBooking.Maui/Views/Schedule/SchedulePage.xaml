@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-  Розклад (UC-09): стрічка днів, фільтр і картки занять (лекція 6, розділ 2.7).
+  Розклад (UC-09): зелене поле з днем і стрічкою днів, фільтр і рядки занять зі штангами (лекція 4, розділ 4.16).
   Ієрархія екрана: заголовок дня → вибір дня → фільтр → список. Основна дія «Нове заняття»
   винесена в плаваючу кнопку, у зону досяжності великого пальця.
 -->
@@ -13,7 +13,8 @@
                      x:DataType="vm:ScheduleViewModel"
                      Title="{Binding Title}">
     <Grid RowDefinitions="Auto,Auto,Auto,*">
-        <Label Text="{Binding DayHeading}" Style="{StaticResource TitleLarge}" Margin="16,8,16,4" />
+        <BoxView Grid.RowSpan="2" Color="{AppThemeBinding Light={StaticResource FieldLight}, Dark={StaticResource FieldDark}}" />
+        <Label Text="{Binding DayHeading}" Style="{StaticResource FieldTitle}" Margin="16,12,16,6" />
 
         <!--
           Стрічка днів: ScrollView з BindableLayout, а не CollectionView. Горизонтальному CollectionView
@@ -24,50 +25,39 @@
                     Orientation="Horizontal"
                     HorizontalScrollBarVisibility="Never"
                     SemanticProperties.Description="Дні тижня">
-            <HorizontalStackLayout Spacing="8" Padding="16,4"
+            <HorizontalStackLayout Spacing="6" Padding="12,0,12,16"
                                    BindableLayout.ItemsSource="{Binding Days}">
                 <BindableLayout.ItemTemplate>
                     <DataTemplate x:DataType="vm:DayChipViewModel">
-                        <Border Style="{StaticResource DayChip}"
-                                SemanticProperties.Description="{Binding AccessibleName}"
-                                SemanticProperties.Hint="Показати розклад на цей день">
-                            <Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="2" SemanticProperties.Description="{Binding AccessibleName}"
+                                             SemanticProperties.Hint="Показати розклад на цей день">
+                            <VerticalStackLayout.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding SelectDayCommand, Source={RelativeSource AncestorType={x:Type vm:ScheduleViewModel}}, x:DataType=vm:ScheduleViewModel}"
                                                       CommandParameter="{Binding .}" />
-                            </Border.GestureRecognizers>
-                            <Border.Triggers>
-                                <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
-                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
-                                    <Setter Property="StrokeThickness" Value="0" />
-                                </DataTrigger>
-                            </Border.Triggers>
-                            <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
-                                <Label Text="{Binding DayName}" Style="{StaticResource Caption}" HorizontalTextAlignment="Center">
+                            </VerticalStackLayout.GestureRecognizers>
+                            <Label Text="{Binding DayName}" Style="{StaticResource FieldText}" FontSize="{StaticResource FontBodySmall}"
+                                   HorizontalTextAlignment="Center" />
+                            <!-- Обраний день — жовтий диск. Сьогоднішній позначено жовтим числом. -->
+                            <Border Style="{StaticResource DayDisc}">
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PlateYellowLight}, Dark={StaticResource PlateYellowDark}}" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Label Text="{Binding DayNumber}" Style="{StaticResource TitleMedium}" FontSize="28"
+                                       TextColor="{AppThemeBinding Light={StaticResource OnFieldLight}, Dark={StaticResource OnFieldDark}}"
+                                       HorizontalOptions="Center" VerticalOptions="Center">
                                     <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsToday}" Value="True">
+                                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource PlateYellowLight}, Dark={StaticResource PlateYellowDark}}" />
+                                        </DataTrigger>
                                         <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
-                                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnPrimaryLight}, Dark={StaticResource OnPrimaryDark}}" />
+                                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnPlateYellowLight}, Dark={StaticResource OnPlateYellowDark}}" />
                                         </DataTrigger>
                                     </Label.Triggers>
                                 </Label>
-                                <Label Text="{Binding DayNumber}" Style="{StaticResource TitleMedium}" HorizontalTextAlignment="Center">
-                                    <Label.Triggers>
-                                        <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
-                                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnPrimaryLight}, Dark={StaticResource OnPrimaryDark}}" />
-                                        </DataTrigger>
-                                    </Label.Triggers>
-                                </Label>
-                                <!-- Крапка «сьогодні»: орієнтир у стрічці на два тижні. -->
-                                <Ellipse WidthRequest="6" HeightRequest="6" HorizontalOptions="Center"
-                                         IsVisible="{Binding IsToday}"
-                                         Fill="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}">
-                                    <Ellipse.Triggers>
-                                        <DataTrigger TargetType="Ellipse" Binding="{Binding IsSelected}" Value="True">
-                                            <Setter Property="Fill" Value="{AppThemeBinding Light={StaticResource OnPrimaryLight}, Dark={StaticResource OnPrimaryDark}}" />
-                                        </DataTrigger>
-                                    </Ellipse.Triggers>
-                                </Ellipse>
-                            </VerticalStackLayout>
-                        </Border>
+                            </Border>
+                        </VerticalStackLayout>
                     </DataTemplate>
                 </BindableLayout.ItemTemplate>
             </HorizontalStackLayout>
@@ -75,13 +65,13 @@
 
         <Button Grid.Row="2"
                 Style="{StaticResource FilterChip}"
-                Text="Лише з вільними місцями"
+                Text="Ще можна записатися"
                 Command="{Binding ToggleOnlyOpenCommand}"
-                Margin="16,8,16,4"
+                Margin="16,16,16,0"
                 SemanticProperties.Hint="Показати лише заняття, на які ще можна записатися">
             <Button.Triggers>
                 <DataTrigger TargetType="Button" Binding="{Binding OnlyOpenForBooking}" Value="True">
-                    <Setter Property="Text" Value="✓ Лише з вільними місцями" />
+                    <Setter Property="Text" Value="✓ Ще можна записатися" />
                     <Setter Property="BorderWidth" Value="0" />
                     <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PrimaryContainerLight}, Dark={StaticResource PrimaryContainerDark}}" />
                     <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnPrimaryContainerLight}, Dark={StaticResource OnPrimaryContainerDark}}" />
@@ -92,34 +82,31 @@
 
         <Grid Grid.Row="3">
             <RefreshView IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
-                <CollectionView ItemsSource="{Binding Sessions}" SelectionMode="None" Margin="16,8,16,0">
+                <CollectionView ItemsSource="{Binding Sessions}" SelectionMode="None" Margin="16,4,16,0">
                     <CollectionView.ItemsLayout>
-                        <LinearItemsLayout Orientation="Vertical" ItemSpacing="12" />
+                        <LinearItemsLayout Orientation="Vertical" ItemSpacing="0" />
                     </CollectionView.ItemsLayout>
                     <CollectionView.ItemTemplate>
                         <DataTemplate x:DataType="vm:SessionCardViewModel">
-                            <Border Style="{StaticResource Card}"
+                            <Border Style="{StaticResource Row}" Padding="0,16,0,12"
                                     SemanticProperties.Description="{Binding AccessibleDescription}"
                                     SemanticProperties.Hint="Відкрити заняття">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Command="{Binding OpenSessionCommand, Source={RelativeSource AncestorType={x:Type vm:ScheduleViewModel}}, x:DataType=vm:ScheduleViewModel}"
                                                           CommandParameter="{Binding .}" />
                                 </Border.GestureRecognizers>
-                                <Grid ColumnDefinitions="64,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="6">
-                                    <Label Grid.RowSpan="2" Text="{Binding StartTime}" Style="{StaticResource TitleMedium}"
-                                           TextColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
-                                    <Grid Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                        <Label Text="{Binding Title}" Style="{StaticResource TitleMedium}" LineBreakMode="TailTruncation" />
-                                        <Border Grid.Column="1" Style="{Binding Badge, Converter={StaticResource Tone}, ConverterParameter=Pill}">
-                                            <Label Text="{Binding BadgeText}" Style="{Binding Badge, Converter={StaticResource Tone}, ConverterParameter=PillText}" />
-                                        </Border>
+                                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="10">
+                                    <Label Text="{Binding StartTime}" Style="{StaticResource Display}" VerticalOptions="Start" />
+                                    <VerticalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
+                                        <Label Text="{Binding Title}" Style="{StaticResource TitleMedium}" />
+                                        <Label Text="{Binding Details}" Style="{StaticResource Secondary}" />
+                                    </VerticalStackLayout>
+                                    <controls:BarbellView Grid.Row="1" Grid.ColumnSpan="2" Status="{Binding Badge}"
+                                                          Total="{Binding Capacity}" Filled="{Binding Occupied}" />
+                                    <Grid Grid.Row="2" Grid.ColumnSpan="2" ColumnDefinitions="*,Auto">
+                                        <Label Text="{Binding BadgeText}" Style="{Binding Badge, Converter={StaticResource Tone}, ConverterParameter=PillText}" />
+                                        <Label Grid.Column="1" Text="{Binding Occupancy}" Style="{StaticResource Secondary}" />
                                     </Grid>
-                                    <Label Grid.Row="1" Grid.Column="1" Text="{Binding Details}" Style="{StaticResource Secondary}" />
-                                    <Grid Grid.Row="2" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                                        <ProgressBar Progress="{Binding FillRatio}" VerticalOptions="Center" />
-                                        <Label Grid.Column="1" Text="{Binding Occupancy}" Style="{StaticResource Caption}" />
-                                    </Grid>
-                                    <Label Grid.Row="2" Text="{Binding EndTime}" Style="{StaticResource Caption}" />
                                 </Grid>
                             </Border>
                         </DataTemplate>

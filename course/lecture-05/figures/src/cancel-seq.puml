@@ -1,0 +1,18 @@
+@startuml
+!include ../../../diagrams/theme.puml
+actor Адміністраторка as h
+participant "Сторінка" as p
+participant "SessionDetailsViewModel" as v
+participant "IDialogService" as d
+participant "ISender" as s
+h -> p : «Скасувати запис»
+p -> v : CancelBookingCommand(рядок)
+v -> d : ConfirmAsync(наслідок)
+d --> v : так
+v -> s : CancelBooking(заняття, клієнт)
+s --> v : Result.Success
+v -> d : ToastAsync(«Запис … скасовано»)
+v -> s : GetSessionDetails(заняття)
+s --> v : свіжі дані: перший із черги вже записаний
+v --> p : Bookings, Waitlist
+@enduml

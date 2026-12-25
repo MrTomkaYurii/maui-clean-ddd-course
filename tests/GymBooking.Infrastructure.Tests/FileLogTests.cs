@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 
 namespace GymBooking.Infrastructure.Tests;
 
-/// <summary>Журнал помилок на пристрої (лекція 7, розділ 2.6).</summary>
+/// <summary>Журнал помилок на пристрої (лекція 7, розділ 7.8).</summary>
 public sealed class FileLogTests : IDisposable
 {
     private readonly string _directory = Path.Combine(Path.GetTempPath(), "gb-log-" + Guid.NewGuid().ToString("N"));

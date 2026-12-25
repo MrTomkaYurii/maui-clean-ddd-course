@@ -1,0 +1,39 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam ActivityBorderColor #1F2937
+skinparam ActivityBackgroundColor white
+skinparam ActivityDiamondBackgroundColor white
+skinparam ActivityDiamondBorderColor #1F2937
+|Розробник|
+start
+:коміт у main;
+|#F9FAFB|Перевірка|
+:контраст кольорів;
+:тести Domain і Application;
+if (покриття ≥ 80 %?) then (так)
+ :тести Infrastructure,\nPresentation, Api, архітектури;
+ if (усі зелені?) then (так)
+  |Пакет і образ|
+  fork
+   #DCE6F2:зібрати Release,\nпідписати, пронумерувати;
+   :викласти AAB і APK;
+  fork again
+   #DCE6F2:зібрати образ сервера;
+   :спитати /health;
+   :викласти образ;
+  end fork
+  |Розробник|
+  :пройти перелік на планшеті;
+  :оновити сервер, потім\nзавантажити в Google Play;
+  stop
+ else (ні)
+  |Перевірка|
+  :назвати тест, що впав;
+  end
+ endif
+else (ні)
+ |Перевірка|
+ :показати відсоток;
+ end
+endif
+@enduml

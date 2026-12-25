@@ -1,0 +1,20 @@
+@startuml
+!include ../../../diagrams/theme.puml
+left to right direction
+entity "Books" as B {
+  * Id : INTEGER <<PK>>
+  --
+  * Title : TEXT
+}
+entity "BookAuthors" as BA #DCE6F2 {
+  * BookId : INTEGER <<PK, FK>>
+  * AuthorId : INTEGER <<PK, FK>>
+}
+entity "Authors" as A {
+  * Id : INTEGER <<PK>>
+  --
+  * Name : TEXT
+}
+B ||--o{ BA
+BA }o--|| A
+@enduml

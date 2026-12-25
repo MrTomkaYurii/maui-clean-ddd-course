@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:local="clr-namespace:Cafe"
+       x:Class="Cafe.Pages.ShellFlyoutPage"
+       Title="Кав'ярня"
+       xmlns:pages="clr-namespace:Cafe.Pages"
+       Shell.BackgroundColor="{StaticResource Brand}">
+    <Shell.FlyoutHeader>
+        <Label Text="Кав'ярня" FontSize="24" Padding="20,40,20,16" />
+    </Shell.FlyoutHeader>
+    <FlyoutItem Title="Меню" Icon="cup.png">
+        <ShellContent ContentTemplate="{DataTemplate pages:CupPage}" />
+    </FlyoutItem>
+    <FlyoutItem Title="Десерти" Icon="cake.png">
+        <ShellContent ContentTemplate="{DataTemplate pages:CakePage}" />
+    </FlyoutItem>
+    <FlyoutItem Title="Про нас" Icon="house.png">
+        <ShellContent ContentTemplate="{DataTemplate pages:AboutPage}" />
+    </FlyoutItem>
+</Shell>

@@ -1,0 +1,361 @@
+{
+  "slug": "lab-03-database",
+  "number": 3,
+  "title": "База даних: модель переживає перезапуск",
+  "max_points": 12.5,
+  "criteria": [
+    {
+      "id": "db-context",
+      "group": "Відображення",
+      "title": "DbContext і конфігурації агрегатів",
+      "description": "DbSet лише для коренів агрегатів. Окремий клас IEntityTypeConfiguration<T> для кожного агрегата. Фабрика часу розробки IDesignTimeDbContextFactory.",
+      "weight": 1.2,
+      "type": "StructuralAST",
+      "prompt": "Атрибути збереження в Domain ([Key], [Table]) — порушення: тоді не зараховуй пункт про конфігурації. Де лежить: src/<Product>.Infrastructure/Persistence/.",
+      "file_patterns": [
+        "**/*.Infrastructure/**/*DbContext*.cs",
+        "**/*.Infrastructure/**/*Configuration*.cs",
+        "**/*.Infrastructure/*.csproj"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Клас-нащадок DbContext із DbSet для коренів агрегатів"
+        },
+        {
+          "id": "p2",
+          "text": "Щонайменше три класи IEntityTypeConfiguration<…> (або по одному на кожен агрегат)"
+        },
+        {
+          "id": "p3",
+          "text": "Реалізація IDesignTimeDbContextFactory"
+        }
+      ]
+    },
+    {
+      "id": "converters",
+      "group": "Відображення",
+      "title": "Перетворювачі ідентифікаторів і value objects",
+      "description": "Перетворювач для кожного збереженого ідентифікатора й однозначного value object, підключений за типом у ConfigureConventions. Ключі, які створює домен, мають ValueGeneratedNever(). Value objects із кількох значень описано як ComplexProperty з явними назвами колонок.",
+      "weight": 1.2,
+      "type": "SemanticAI",
+      "prompt": "Перетворювачі, підключені поштучно через HasConversion у конфігураціях, — частково: пункт про ConfigureConventions тоді не зараховуй. Де лежить: src/<Product>.Infrastructure/Persistence/.",
+      "file_patterns": [
+        "**/*.Infrastructure/**/*Convert*.cs",
+        "**/*.Infrastructure/**/*Conver*/**/*.cs",
+        "**/*.Infrastructure/**/*DbContext*.cs",
+        "**/*.Infrastructure/**/*Configuration*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Перетворювачі значень для строгих ідентифікаторів"
+        },
+        {
+          "id": "p2",
+          "text": "Перетворювачі підключено за типом у ConfigureConventions"
+        },
+        {
+          "id": "p3",
+          "text": "Ключі домену позначено ValueGeneratedNever()"
+        },
+        {
+          "id": "p4",
+          "text": "Value object із кількох значень відображено через ComplexProperty"
+        }
+      ]
+    },
+    {
+      "id": "child-entities",
+      "group": "Відображення",
+      "title": "Дочірні сутності, зв'язки й унікальні індекси",
+      "description": "Зв'язок «один до багатьох» через резервне поле, з каскадним видаленням. Між агрегатами одного контексту — зовнішній ключ із Restrict; між контекстами ключа немає. Унікальні індекси для правил «не може бути двох …».",
+      "weight": 1.1,
+      "type": "SemanticAI",
+      "prompt": "Якщо в темі справді немає правила унікальності й це пояснено коментарем або ADR, пункт про індекс можна підтвердити цитатою пояснення. Де лежить: src/<Product>.Infrastructure/Persistence/.",
+      "file_patterns": [
+        "**/*.Infrastructure/**/*Configuration*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Зв'язок кореня з дочірніми сутностями (HasMany або OwnsMany) з каскадним видаленням"
+        },
+        {
+          "id": "p2",
+          "text": "Доступ до колекції через поле (PropertyAccessMode.Field, HasField або Navigation(...).UsePropertyAccessMode)"
+        },
+        {
+          "id": "p3",
+          "text": "Унікальний індекс IsUnique() для правила предметної області"
+        }
+      ]
+    },
+    {
+      "id": "time-storage",
+      "group": "Відображення",
+      "title": "Зберігання часу і межа дня",
+      "description": "Моменти часу зберігаються так, що SQL упорядковує їх правильно. ADR пояснює спосіб зберігання і пояс, у якому рахується день. Тест біля півночі: 23:30 входить у день, 00:30 наступного дня — ні.",
+      "weight": 0.7,
+      "type": "SemanticAI",
+      "prompt": "Якщо жодне правило теми не залежить від часу і це записано в ADR, тест межі дня можна підтвердити цитатою цього запису. Де лежить: src/<Product>.Infrastructure/, tests/<Product>.Infrastructure.Tests/, docs/adr/.",
+      "file_patterns": [
+        "**/*.Infrastructure/**/*Convert*.cs",
+        "**/*.Infrastructure/**/*DbContext*.cs",
+        "**/docs/adr/*.md",
+        "**/*.Infrastructure.Tests/**/*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Перетворювач або налаштування зберігання часу"
+        },
+        {
+          "id": "p2",
+          "text": "ADR описує спосіб зберігання часу"
+        },
+        {
+          "id": "p3",
+          "text": "Тест значення біля півночі або межі періоду"
+        }
+      ]
+    },
+    {
+      "id": "migrations",
+      "group": "Міграції і збереження",
+      "title": "Міграції застосовуються під час запуску",
+      "description": "Щонайменше одна міграція, створена dotnet ef. Клас ініціалізації викликає Migrate()/MigrateAsync() до першого звернення до даних. EnsureCreated у робочому коді немає.",
+      "weight": 1.2,
+      "type": "StructuralAST",
+      "prompt": "Якщо в src використано EnsureCreated, другий пункт не зараховуй. Де лежить: src/<Product>.Infrastructure/Persistence/Migrations/.",
+      "file_patterns": [
+        "**/Migrations/*InitialCreate.cs",
+        "**/*.Infrastructure/**/*Initializ*.cs",
+        "**/*.Infrastructure/**/*Migrat*.cs",
+        "**/Migrations/*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Клас міграції з методом Up, що створює таблиці"
+        },
+        {
+          "id": "p2",
+          "text": "Клас ініціалізації викликає Migrate або MigrateAsync"
+        },
+        {
+          "id": "p3",
+          "text": "Міграція створює зовнішні ключі або індекси"
+        }
+      ]
+    },
+    {
+      "id": "stores",
+      "group": "Міграції і збереження",
+      "title": "Завантаження агрегата цілим",
+      "description": "Клас <Aggregate>Store для кожного агрегата з FindAsync(id) і Add(...). Агрегат завантажується разом із дочірніми сутностями в одному місці. Методу Update немає.",
+      "weight": 0.9,
+      "type": "SemanticAI",
+      "prompt": "Після ЛР4 ці класи звуться Ef…Repository — це те саме. Метод Update у такому класі — порушення: тоді другий пункт не зараховуй. Де лежить: src/<Product>.Infrastructure/Stores/.",
+      "file_patterns": [
+        "**/*.Infrastructure/**/*Store.cs",
+        "**/*.Infrastructure/**/*Repositor*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Метод пошуку агрегата за строгим ідентифікатором"
+        },
+        {
+          "id": "p2",
+          "text": "Дочірні сутності завантажуються разом із коренем (Include або AutoInclude)"
+        },
+        {
+          "id": "p3",
+          "text": "Метод Add додає новий агрегат"
+        }
+      ]
+    },
+    {
+      "id": "unit-of-work",
+      "group": "Міграції і збереження",
+      "title": "Одне збереження і версія агрегата",
+      "description": "EfUnitOfWork.SaveChangesAsync фіксує все одним викликом контексту. Корінь агрегата має версію з IsConcurrencyToken(). Версія зростає і тоді, коли змінилася лише дочірня частина. Події агрегатів очищуються лише після фіксації.",
+      "weight": 1.0,
+      "type": "SemanticAI",
+      "prompt": "Перевір порядок: спершу SaveChangesAsync контексту, потім очищення подій. Де лежить: src/<Product>.Infrastructure/Persistence/EfUnitOfWork.cs.",
+      "file_patterns": [
+        "**/*.Infrastructure/**/*UnitOfWork*.cs",
+        "**/*.Infrastructure/**/*Configuration*.cs",
+        "**/*.Infrastructure/**/*DbContext*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Клас одиниці роботи з методом SaveChangesAsync"
+        },
+        {
+          "id": "p2",
+          "text": "Маркер паралельності IsConcurrencyToken() або IsRowVersion()"
+        },
+        {
+          "id": "p3",
+          "text": "Код підвищує версію кореня під час збереження"
+        },
+        {
+          "id": "p4",
+          "text": "Події очищуються після збереження"
+        }
+      ]
+    },
+    {
+      "id": "conflicts",
+      "group": "Паралельність",
+      "title": "Конфлікт паралельних змін мовою предметної області",
+      "description": "DbUpdateConcurrencyException і порушення унікальності перекладено у власний тип або Error. Тест гонки: два контексти, перше збереження вдається, друге отримує конфлікт. Тест зміни лише дочірньої частини і тест порушення унікального правила.",
+      "weight": 1.2,
+      "type": "SemanticAI",
+      "prompt": "Тест гонки має бути детермінованим: два контексти, без Task.Delay. Де лежить: src/<Product>.Infrastructure/, tests/<Product>.Infrastructure.Tests/.",
+      "file_patterns": [
+        "**/*.Infrastructure/**/*UnitOfWork*.cs",
+        "**/*ConcurrencyConflict*.cs",
+        "**/*.Infrastructure.Tests/**/*Concurren*.cs",
+        "**/*.Infrastructure.Tests/**/*Conflict*.cs",
+        "**/*.Infrastructure.Tests/**/*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Перехоплення DbUpdateConcurrencyException з перекладом у власний тип"
+        },
+        {
+          "id": "p2",
+          "text": "Тест гонки з двома контекстами"
+        },
+        {
+          "id": "p3",
+          "text": "Тест конфлікту, коли змінилася лише дочірня частина"
+        },
+        {
+          "id": "p4",
+          "text": "Тест порушення унікального правила"
+        }
+      ]
+    },
+    {
+      "id": "read-queries",
+      "group": "Запити читання",
+      "title": "Запити з проєкцією в DTO",
+      "description": "Щонайменше два запити, що проєктують дані в DTO одним запитом (Select(… new …)). Читання без відстеження (AsNoTracking()), агрегатні значення рахує SQL. SQL кожного запиту наведено у звіті з поясненням.",
+      "weight": 1.2,
+      "type": "SemanticAI",
+      "prompt": "Проєкція в DTO не відстежується й без AsNoTracking, але курс вимагає його явно; без нього пункт про читання не зараховуй. Де лежить: src/<Product>.Infrastructure/Queries/.",
+      "file_patterns": [
+        "**/*.Infrastructure/**/*Quer*/**/*.cs",
+        "**/*.Infrastructure/**/*Query*.cs",
+        "**/docs/labs/lab-03.md"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Щонайменше два запити з проєкцією Select у DTO (цитата одного)"
+        },
+        {
+          "id": "p2",
+          "text": "AsNoTracking у запиті читання"
+        },
+        {
+          "id": "p3",
+          "text": "Кількість або сума обчислюється в запиті"
+        },
+        {
+          "id": "p4",
+          "text": "SQL запиту наведено у звіті"
+        }
+      ]
+    },
+    {
+      "id": "infrastructure-tests",
+      "group": "Тести",
+      "title": "Тести зі справжнім SQLite",
+      "description": "Щонайменше 15 тестів, з'єднання Data Source=:memory:, схема з міграцій. «Зберегти — прочитати в новому контексті» для кожного агрегата. Тест інваріанта на щойно прочитаному агрегаті. Тест порівнює запит читання з відповіддю моделі, тест рахує команди SQL.",
+      "weight": 1.3,
+      "type": "SemanticAI",
+      "prompt": "Провайдер EF Core InMemory (UseInMemoryDatabase) — порушення: тоді перший пункт не зараховуй. Кількість тестів рахує CourseChecks. Де лежить: tests/<Product>.Infrastructure.Tests/.",
+      "file_patterns": [
+        "**/*.Infrastructure.Tests/**/*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Тестове оточення відкриває SQLite :memory: і застосовує міграції"
+        },
+        {
+          "id": "p2",
+          "text": "Тест збереження й читання агрегата в новому контексті"
+        },
+        {
+          "id": "p3",
+          "text": "Тест інваріанта на прочитаному агрегаті"
+        },
+        {
+          "id": "p4",
+          "text": "Тест запиту читання: порівняння з моделлю або кількість команд SQL"
+        }
+      ]
+    },
+    {
+      "id": "domain-stays-clean",
+      "group": "Тести",
+      "title": "Модель не знає про базу",
+      "description": "<Product>.Domain не має посилань на EF Core. Архітектурний тест стереже це правило.",
+      "weight": 0.6,
+      "type": "StructuralAST",
+      "prompt": "Якщо Domain.csproj містить пакет EntityFrameworkCore, жодного пункту не зараховуй. Де лежить: src/<Product>.Domain/*.csproj, tests/.",
+      "file_patterns": [
+        "**/*.Domain/*.csproj",
+        "**/*Tests/**/*Architect*.cs",
+        "**/*Tests/**/*Dependenc*.cs",
+        "**/*Tests/**/*Isolation*.cs",
+        "**/*Tests/**/*Persistence*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Файл Domain.csproj без пакетів EF Core (цитата рядка <Project Sdk=...>)"
+        },
+        {
+          "id": "p2",
+          "text": "Тест перевіряє, що Domain не залежить від Microsoft.EntityFrameworkCore"
+        }
+      ]
+    },
+    {
+      "id": "survives-restart",
+      "group": "Тести",
+      "title": "Дані переживають перезапуск, звіт із KPI",
+      "description": "Показ працює з файлом бази: другий запуск друкує дані першого. У звіті є вивід обох запусків, таблиця «що зберігаємо» і таблиця KPI.",
+      "weight": 0.7,
+      "type": "SemanticAI",
+      "prompt": "База в пам'яті в показі не зараховується. Де лежить: demo/<Product>.Demo/, docs/labs/lab-03.md.",
+      "file_patterns": [
+        "**/*.Demo/**/*.cs",
+        "**/docs/labs/lab-03.md"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Показ відкриває файл SQLite (рядок підключення з іменем файлу)"
+        },
+        {
+          "id": "p2",
+          "text": "У звіті наведено вивід двох запусків"
+        },
+        {
+          "id": "p3",
+          "text": "Таблиця KPI у звіті заповнена фактичними значеннями"
+        }
+      ]
+    }
+  ]
+}

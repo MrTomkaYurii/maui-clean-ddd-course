@@ -7,7 +7,7 @@ namespace GymBooking.Infrastructure.Persistence.Configurations;
 /// <summary>
 /// Відображення агрегата «Заняття» на три таблиці: ClassSessions, Bookings, WaitlistEntries.
 /// Агрегат у пам'яті і агрегат у базі — одне ціле: дочірні рядки існують лише разом із заняттям
-/// і видаляються каскадно, а завантажує їх репозиторій разом із коренем (лекція 5, розділ 1.6).
+/// і видаляються каскадно, а завантажує їх репозиторій разом із коренем (лекція 2, розділ 2.13).
 /// </summary>
 internal sealed class ClassSessionConfiguration : IEntityTypeConfiguration<ClassSession>
 {
@@ -38,7 +38,7 @@ internal sealed class ClassSessionConfiguration : IEntityTypeConfiguration<Class
 
         // Розклад шукає заняття за часом початку, тож колонці Start потрібен індекс. EF Core 10 не вміє
         // оголосити індекс на властивість складного типу (HasIndex(s => s.Slot.Start) кидає виняток),
-        // тому індекс IX_ClassSessions_Start додано вручну в міграції InitialCreate (лекція 5, розділ 2.6).
+        // тому індекс IX_ClassSessions_Start додано вручну в міграції InitialCreate (лекція 2, розділ 2.14).
 
         // Посилання на інші агрегати — лише ідентифікатори (правило 3 Вернона). Навігацій немає,
         // але зовнішні ключі є: база не дасть зберегти заняття з неіснуючим тренером чи залом.
@@ -77,7 +77,7 @@ internal sealed class BookingConfiguration : IEntityTypeConfiguration<Booking>
         builder.HasIndex(b => b.MemberId);
 
         // Властивості лише з get (без set) EF Core за угодою не відображає. Якщо їх не вказати явно,
-        // колонки просто не буде, і дані мовчки загубляться (типова проблема 4 лекції 5).
+        // колонки просто не буде, і дані мовчки загубляться (лекція 2, розділ 2.13).
         builder.Property(b => b.BookedAt);
 
         // Рядок замість числа: база читається без довідника, а новий стан у середині enum

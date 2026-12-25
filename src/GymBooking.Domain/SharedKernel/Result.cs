@@ -6,7 +6,7 @@ namespace GymBooking.Domain.SharedKernel;
 /// тому він повертається як значення, а не кидається як виняток. Винятки лишаються для
 /// помилок програміста і збоїв інфраструктури.
 /// </summary>
-public class Result
+public class Result : IFailable<Result>
 {
     protected Result(bool isSuccess, Error error)
     {
@@ -30,6 +30,8 @@ public class Result
 
     public static Result Failure(Error error) => new(false, error);
 
+    static Result IFailable<Result>.Fail(Error reason) => Failure(reason);
+
     public static Result<TValue> Success<TValue>(TValue value) => new(value, true, Error.None);
 
     public static Result<TValue> Failure<TValue>(Error error) => new(default, false, error);
@@ -41,7 +43,7 @@ public class Result
 }
 
 /// <summary>Результат зі значенням: або <see cref="Value"/>, або <see cref="Result.Error"/>.</summary>
-public sealed class Result<TValue> : Result
+public sealed class Result<TValue> : Result, IFailable<Result<TValue>>
 {
     private readonly TValue? _value;
 
@@ -51,6 +53,8 @@ public sealed class Result<TValue> : Result
     public TValue Value => IsSuccess
         ? _value!
         : throw new InvalidOperationException($"Результат невдалий ({Error}), значення немає.");
+
+    static Result<TValue> IFailable<Result<TValue>>.Fail(Error reason) => Failure<TValue>(reason);
 
     public static implicit operator Result<TValue>(TValue value) => Success(value);
 

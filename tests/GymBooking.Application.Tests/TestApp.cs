@@ -26,6 +26,7 @@ public sealed class TestApp : IDisposable
         var services = new ServiceCollection();
         services.AddSingleton(Store);
         services.AddSingleton<TimeProvider>(Clock);
+        services.AddLogging(); // журнал дає хост: у застосунку це MAUI, тут — тест
         services.AddApplication();
         services.AddContextIntegration();
         services.AddScoped<IClassSessionRepository, InMemoryClassSessionRepository>();

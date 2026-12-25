@@ -1,0 +1,29 @@
+@startuml
+!include ../../../diagrams/theme.puml
+class Customer {
++Id : CustomerId
++Email : Email
+}
+class Order {
++Id : OrderId
++/Total : Money
+}
+class OrderLine {
++Product : ProductId
++Quantity : int
+}
+class Email <<value object>> #DCE6F2 {
++Value : string
+{static} +Create(text) : Result<Email>
+}
+class Money <<value object>> #DCE6F2 {
++Amount : decimal
++Currency : string
++Add(other) : Money
++Times(count) : Money
+}
+Customer *-- "1" Email
+Order *-- "0..*" OrderLine
+Order *-- "1" Money : сума
+OrderLine *-- "1" Money : ціна
+@enduml

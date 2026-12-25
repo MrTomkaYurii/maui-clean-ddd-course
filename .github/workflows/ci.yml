@@ -1,4 +1,4 @@
-# Конвеєр безперервної інтеграції (лекція 7, розділ 2.3).
+# Конвеєр безперервної інтеграції (лекція 7, розділ 7.9).
 # Перша робота перевіряє ядро без MAUI: контраст кольорів, тести всіх шарів, покриття і архітектуру.
 # Друга збирає релізний пакет Android лише тоді, коли перша зелена, і викладає його як артефакт.
 name: CI
@@ -31,6 +31,7 @@ jobs:
           dotnet restore tests/GymBooking.Application.Tests/GymBooking.Application.Tests.csproj
           dotnet restore tests/GymBooking.Infrastructure.Tests/GymBooking.Infrastructure.Tests.csproj
           dotnet restore tests/GymBooking.Presentation.Tests/GymBooking.Presentation.Tests.csproj
+          dotnet restore tests/GymBooking.Api.Tests/GymBooking.Api.Tests.csproj
           dotnet restore tests/GymBooking.ArchitectureTests/GymBooking.ArchitectureTests.csproj
       - name: Domain tests (with coverage)
         run: >
@@ -49,6 +50,8 @@ jobs:
         run: dotnet test --project tests/GymBooking.Infrastructure.Tests/GymBooking.Infrastructure.Tests.csproj --no-restore
       - name: Presentation tests (ViewModels)
         run: dotnet test --project tests/GymBooking.Presentation.Tests/GymBooking.Presentation.Tests.csproj --no-restore
+      - name: API tests (HTTP + SQLite)
+        run: dotnet test --project tests/GymBooking.Api.Tests/GymBooking.Api.Tests.csproj --no-restore
       - name: Architecture tests
         run: dotnet test --project tests/GymBooking.ArchitectureTests/GymBooking.ArchitectureTests.csproj --no-restore
       - name: Upload coverage reports
@@ -58,6 +61,29 @@ jobs:
           name: coverage
           path: "**/TestResults/*.cobertura.xml"
           if-no-files-found: ignore
+
+  server:
+    name: Server image
+    runs-on: ubuntu-latest
+    needs: build-and-test
+    # Право записати образ має лише ця робота, решта конвеєра тільки читає.
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/gymbooking-api:${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build image
+        run: docker build -f src/GymBooking.Api/Dockerfile -t "${IMAGE,,}" .
+      - name: Smoke test (the image starts and reaches its database)
+        run: bash tools/server-smoke.sh "${IMAGE,,}"
+      - name: Push image
+        if: github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" |
+            docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker push "${IMAGE,,}"
 
   android:
     name: Android release package
@@ -82,6 +108,12 @@ jobs:
           java-version: '17'
       - name: Install MAUI Android workload
         run: dotnet workload install maui-android
+      - name: Install the Android platform the SDK asks for
+        # Машина GitHub має Android SDK, але не обов'язково саме ту платформу, якої потребує навантаження.
+        run: >
+          dotnet build src/GymBooking.Maui/GymBooking.Maui.csproj -f net11.0-android -t:InstallAndroidDependencies
+          -p:AndroidSdkDirectory="$ANDROID_HOME" -p:JavaSdkDirectory="$JAVA_HOME"
+          -p:AcceptAndroidSDKLicenses=true
       - name: Restore signing key
         if: env.ANDROID_KEYSTORE_BASE64 != ''
         # Паролі передаємо через файли (префікс file:), а не в командному рядку: так їх немає в журналі

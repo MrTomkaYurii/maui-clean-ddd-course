@@ -1,0 +1,26 @@
+@startsalt
+skinparam dpi 220
+skinparam defaultFontName "Liberation Sans"
+skinparam defaultFontSize 12
+{
+<b>Сітка сторінки</b> | <b>Висота рядка</b>
+{+
+  Заголовок і фільтр              | <&magnifying-glass>
+} | Auto
+{+
+  <b>Пн</b> | Вт | Ср | Чт | Пт | Сб | Нд
+} | Auto
+{+
+  <back:#DCE6F2><b>CollectionView</b>: рядок, рядок, рядок …</back>
+  <color:#5B6673>поверх нього в тій самій клітинці:</color>
+  панель станів | [ + ]
+} | <b>*</b> (уся решта)
+.|.
+<b>Сітка одного рядка</b> | <b>Колонки: Auto, *</b>
+{#
+  <b>18:00</b> | <b>Назва, яка може бути довгою</b>
+  . | подробиці другорядним стилем
+  . | стан: колір і слово
+} | .
+}
+@endsalt

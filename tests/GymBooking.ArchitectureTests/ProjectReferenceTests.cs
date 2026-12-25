@@ -14,6 +14,8 @@ public sealed class ProjectReferenceTests
     [InlineData("GymBooking.Application", new[] { "GymBooking.Domain" })]
     [InlineData("GymBooking.Infrastructure", new[] { "GymBooking.Application" })]
     [InlineData("GymBooking.Presentation", new[] { "GymBooking.Application" })]
+    [InlineData("GymBooking.Client", new[] { "GymBooking.Presentation" })]
+    [InlineData("GymBooking.Api", new[] { "GymBooking.Application", "GymBooking.Infrastructure" })]
     public void Project_references_only_allowed_layers(string project, string[] allowed)
     {
         var references = ReadProjectReferences(project);

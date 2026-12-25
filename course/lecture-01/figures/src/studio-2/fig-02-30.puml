@@ -1,0 +1,14 @@
+@startuml
+!include ../../../../diagrams/theme.puml
+hide empty description
+state "Чинний" as V
+state "Заморожений\n(обчислюється за датою)" as F
+state "Вичерпаний\n(RemainingVisits = 0)" as X
+state "Прострочений\n(IsExpired, зберігається)" as E #DCE6F2
+[*] --> V : Purchase
+V --> F : настав період заморозки
+F --> V : період минув,\nстрок подовжено
+V --> X : ConsumeVisit:\nостанній візит
+V --> E : Expire: строк минув
+X --> E : Expire: строк минув
+@enduml

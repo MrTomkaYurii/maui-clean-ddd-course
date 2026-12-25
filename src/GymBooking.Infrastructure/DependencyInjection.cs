@@ -29,7 +29,7 @@ public static class DependencyInjection
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
 
-        // Годинник студії замінює системний, який зареєстрував AddApplication (лекція 6).
+        // Годинник студії замінює системний, який зареєстрував AddApplication (лекція 5, розділ 5.11).
         services.Replace(ServiceDescriptor.Singleton<TimeProvider>(new StudioTimeProvider(StudioTimeZone.Resolve())));
 
         return services
@@ -40,7 +40,7 @@ public static class DependencyInjection
     /// <summary>
     /// DbContext, репозиторії, одиниця роботи, outbox і моделі читання. Параметр дає тестам
     /// підставити власне підключення (наприклад, базу SQLite в оперативній пам'яті).
-    /// Усе зареєстровано як scoped: одна операція — один DbContext і одна транзакція (лекція 4, таблиця 4.12).
+    /// Усе зареєстровано як scoped: одна операція — один DbContext і одна транзакція (лекція 3, розділ 3.15).
     /// </summary>
     public static IServiceCollection AddPersistence(
         this IServiceCollection services, Action<DbContextOptionsBuilder> configureDatabase)
@@ -62,11 +62,11 @@ public static class DependencyInjection
             sp.GetRequiredService<OutboxProcessor>(),
             sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<DatabaseInitializer>>()));
 
-        // CQRS рівня 1: запит розкладу читає проєкцію просто з бази (лекція 5, розділ 2.5).
-        services.AddQueryHandler<GetSchedule, IReadOnlyList<SessionSummaryDto>, EfGetScheduleHandler>();
+        // CQRS рівня 1: запит розкладу читає проєкцію просто з бази (лекція 2, розділ 2.16).
+        services.ReplaceQueryHandler<GetSchedule, IReadOnlyList<SessionSummaryDto>, EfGetScheduleHandler>();
 
-        // Версія 1.1: пошук клієнтів теж читає базу напряму (лекція 7, розділ 2.7).
-        services.AddQueryHandler<SearchMembers, IReadOnlyList<MemberSummaryDto>, EfSearchMembersHandler>();
+        // Версія 1.1: пошук клієнтів теж читає базу напряму (лекція 7, розділ 7.13).
+        services.ReplaceQueryHandler<SearchMembers, IReadOnlyList<MemberSummaryDto>, EfSearchMembersHandler>();
         return services;
     }
 

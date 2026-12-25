@@ -6,14 +6,17 @@ skinparam ranksep 45
 skinparam legendBackgroundColor white
 skinparam legendBorderColor #6B7280
 skinparam legendFontSize 11
-component "<Product>.Maui\n<size:11><plain>сторінки, MauiProgram</plain></size>\n<size:11><plain>(корінь композиції)</plain></size>" as M
-component "<Product>.Presentation\n<size:11><plain>ViewModel екрана</plain></size>\n<size:11><plain>(CommunityToolkit.Mvvm)</plain></size>" as P
-component "<Product>.Infrastructure\n<size:11><plain>адаптери в пам'яті,</plain></size>\n<size:11><plain>TimeProvider.System</plain></size>" as I
-component "<Product>.Application\n<size:11><plain>сценарій основної дії,</plain></size>\n<size:11><plain>порти</plain></size>" as A
-component "<Product>.Domain\n<size:11><plain>модель ЛР1–ЛР3,</plain></size>\n<size:11><plain>без змін у файлах .cs</plain></size>" as D $focus
-M ..> P
+component "<Product>.Demo\n<size:11><plain>рецепція в консолі</plain></size>\n<size:11><plain>(корінь композиції)</plain></size>" as M
+component "<Product>.Infrastructure\n<size:11><plain>EF Core і SQLite,</plain></size>\n<size:11><plain>адаптери в пам'яті</plain></size>" as I
+component "<Product>.Application\n<size:11><plain>сценарії, порти</plain></size>" as A
+component "<Product>.Domain\n<size:11><plain>модель ЛР1 і ЛР2,</plain></size>\n<size:11><plain>правила без змін</plain></size>" as D $focus
+component "<Product>.Api\n<size:11><plain>сервер</plain></size>\n<size:11><plain>(корінь композиції)</plain></size>" as W
+component "<Product>.Presentation, .Maui\n<size:11><plain>ЛР5 і ЛР6</plain></size>" as P #line:9CA3AF;line.dashed;text:6B7280
+M ..> A
 M ..> I : <U+00A0>лише реєстрація\n<U+00A0>у контейнері
-P ..> A
+W ..> A
+W ..> I
+P .[#9CA3AF].> A
 I ..> A : <U+00A0>реалізує порти
 A ..> D
 note right of D
@@ -22,7 +25,7 @@ note right of D
 end note
 legend bottom
 <b>Заборонені посилання</b> (їх ловлять архітектурні тести):
-Domain → будь-який проєкт або пакет;  Application → Infrastructure, Presentation, Maui;
-Presentation → Infrastructure, Maui, Microsoft.Maui;  Infrastructure → Presentation, Maui.
+Domain → будь-який проєкт або пакет;
+Application → Infrastructure, EF Core, консоль, веб;  Infrastructure → Demo, Api.
 endlegend
 @enduml

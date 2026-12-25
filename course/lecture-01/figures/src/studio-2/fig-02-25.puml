@@ -1,0 +1,16 @@
+@startuml
+!include ../../../../diagrams/theme.puml
+hide empty description
+state "Active\nактивний" as A
+state "Cancelled\nскасовано вчасно" as C
+state "CancelledLate\nскасовано пізно" as L #DCE6F2
+state "CancelledBySession\nскасувала студія" as S
+state "Attended\nприйшов" as T #DCE6F2
+state "NoShow\nне прийшов" as N #DCE6F2
+[*] --> A : Book або\nпереведення з черги
+A --> C : CancelBooking\n[≥ 2 год до початку]
+A --> L : CancelBooking\n[< 2 год до початку]
+A --> S : Cancel(причина)
+A --> T : MarkAttendance
+A --> N : MarkNoShow або\nминула доба
+@enduml

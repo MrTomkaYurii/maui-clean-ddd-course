@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Cafe"
+             x:Class="Cafe.Pages.HelloPage"
+             Title="Кав'ярня">
+    <VerticalStackLayout Padding="16" Spacing="12">
+        <Label Text="Капучино" FontSize="28" />
+        <Label x:Name="CountLabel" Text="Ще не замовляли" />
+        <Button Text="Замовити" Clicked="OnOrderClicked" />
+    </VerticalStackLayout>
+</ContentPage>

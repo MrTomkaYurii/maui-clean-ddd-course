@@ -1,4 +1,5 @@
 using GymBooking.Application;
+using GymBooking.Client;
 using GymBooking.Infrastructure;
 using GymBooking.Infrastructure.Diagnostics;
 using GymBooking.Maui.Handlers;
@@ -24,12 +25,18 @@ public static class MauiProgram
     public static MauiApp CreateMauiApp()
     {
         var builder = MauiApp.CreateBuilder();
-        builder.UseMauiApp<App>().UseFlatInputs();
+        builder.UseMauiApp<App>().UseFlatInputs().ConfigureFonts(fonts =>
+        {
+            // Псевдоніми, на які посилаються стилі. Ліцензія шрифтів: docs/SofiaSans-OFL.txt.
+            fonts.AddFont("SofiaSans-Regular.ttf", "SofiaSans");
+            fonts.AddFont("SofiaSans-Bold.ttf", "SofiaSansBold");
+            fonts.AddFont("SofiaSansExtraCondensed-ExtraBold.ttf", "SofiaSansScore");
+        });
 
-        // Файл бази лежить у закритій теці застосунку (лекція 5, розділ 2.6).
+        // Файл бази лежить у закритій теці застосунку (лекція 2, розділ 2.14).
         var databasePath = Path.Combine(FileSystem.AppDataDirectory, "gymbooking.db3");
 
-        // Журнал на пристрої (лекція 7, розділ 2.6). У навчальній збірці пишемо й інформаційні записи,
+        // Журнал на пристрої (лекція 7, розділ 7.8). У навчальній збірці пишемо й інформаційні записи,
         // у релізній лише попередження і помилки. Повідомлення EF Core нижче попереджень не потрібні ніде:
         // це текст SQL-команд, і він заповнив би журнал за хвилину.
         var fileLog = new FileLog(new FileLogOptions(Path.Combine(FileSystem.AppDataDirectory, "logs"))
@@ -47,6 +54,14 @@ public static class MauiProgram
             .AddInfrastructure($"Data Source={databasePath}")
             .AddPresentation()
             .AddMauiAdapters(fileLog);
+
+        // З адресою сервера ті самі екрани працюють через мережу (лекція 6, розділ 6.7). Реєстрація йде останньою,
+        // бо замінює локальні відповіді на порти ISender, IStudioAccount та IAppInitializer.
+        if (BuildFlags.StudioServer is { } server)
+        {
+            builder.Services.AddSingleton<ITokenStore, SecureTokenStore>();
+            builder.Services.AddStudioServer(server);
+        }
 
         var app = builder.Build();
         WatchUnhandledExceptions(app.Services);
@@ -84,6 +99,7 @@ public static class MauiProgram
         services.AddSingleton(fileLog);
         services.AddSingleton(new StartupOptions(SeedDemoData: BuildFlags.DemoData));
         services.TryAddSingleton<IAppVersion, MauiAppVersion>();
+        services.TryAddSingleton<IThemeService, MauiThemeService>();
         services.TryAddSingleton<IDiagnostics, MauiDiagnostics>();
         services.TryAddSingleton<INavigator, ShellNavigator>();
         services.TryAddSingleton<IDialogService, MauiDialogService>();
@@ -92,6 +108,7 @@ public static class MauiProgram
 
         services.AddSingleton<AppShell>();
         services.AddTransient<StartupPage>();
+        services.AddTransient<SignInPage>();
         services.AddTransient<SchedulePage>();
         services.AddTransient<SessionDetailsPage>();
         services.AddTransient<NewSessionPage>();
@@ -100,6 +117,7 @@ public static class MauiProgram
         services.AddTransient<MemberDetailsPage>();
         services.AddTransient<RegisterMemberPage>();
         services.AddTransient<PurchaseMembershipPage>();
+        services.AddTransient<FreezeMembershipPage>();
         services.AddTransient<StudioPage>();
         services.AddTransient<NewTrainerPage>();
         services.AddTransient<NewHallPage>();

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  Колірні токени застосунку (лекція 6, крок 6.9).
+  Кожен токен названо за роллю, а не за відтінком: «текст на поверхні», а не «темно-сірий».
+  Для кожної ролі є дві версії, Light і Dark; стилі обирають потрібну через AppThemeBinding.
+  Контраст пар «текст / фон» перевіряє скрипт tools/contrast-check.py: для тексту щонайменше 4.5:1
+  (WCAG 2.2, критерій 1.4.3), для меж полів і інших значущих нетекстових елементів 3:1 (критерій 1.4.11).
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- Фірмовий колір: глибокий зелений гумового покриття залу. -->
+    <Color x:Key="PrimaryLight">#17614F</Color>
+    <Color x:Key="PrimaryDark">#8FD9C2</Color>
+    <Color x:Key="OnPrimaryLight">#FFFFFF</Color>
+    <Color x:Key="OnPrimaryDark">#04291F</Color>
+    <Color x:Key="PrimaryContainerLight">#D3E8E0</Color>
+    <Color x:Key="PrimaryContainerDark">#1D4D40</Color>
+    <Color x:Key="OnPrimaryContainerLight">#0B3A2F</Color>
+    <Color x:Key="OnPrimaryContainerDark">#D3E8E0</Color>
+
+    <!-- Поле: суцільна зелена площина вгорі екрана, на якій стоять день, заняття або ім'я клієнта. -->
+    <Color x:Key="FieldLight">#17614F</Color>
+    <Color x:Key="FieldDark">#0F4437</Color>
+    <Color x:Key="OnFieldLight">#FFFFFF</Color>
+    <Color x:Key="OnFieldDark">#FFFFFF</Color>
+    <Color x:Key="OnFieldVariantLight">#D3E8E0</Color>
+    <Color x:Key="OnFieldVariantDark">#BFDCD2</Color>
+
+    <!-- Диски за стандартом важкої атлетики. Жовтий — вибір і головна дія, решта — стан штанги. -->
+    <Color x:Key="PlateYellowLight">#FFCB05</Color>
+    <Color x:Key="PlateYellowDark">#FFCB05</Color>
+    <Color x:Key="OnPlateYellowLight">#10201B</Color>
+    <Color x:Key="OnPlateYellowDark">#10201B</Color>
+    <Color x:Key="PlateGreenLight">#1F8A6E</Color>
+    <Color x:Key="PlateGreenDark">#3FB595</Color>
+    <Color x:Key="PlateBlueLight">#2563BE</Color>
+    <Color x:Key="PlateBlueDark">#6C9DF0</Color>
+    <Color x:Key="PlateRedLight">#D42A40</Color>
+    <Color x:Key="PlateRedDark">#EE5A6C</Color>
+    <Color x:Key="PlateIronLight">#7C8984</Color>
+    <Color x:Key="PlateIronDark">#7C8984</Color>
+    <Color x:Key="BarLight">#A9B4B0</Color>
+    <Color x:Key="BarDark">#5C6A65</Color>
+
+    <!-- Поверхні: рядки лежать просто на тлі сторінки, їх розділяє сама штанга або тонка лінія. -->
+    <Color x:Key="BackgroundLight">#FFFFFF</Color>
+    <Color x:Key="BackgroundDark">#17201D</Color>
+    <Color x:Key="SurfaceLight">#FFFFFF</Color>
+    <Color x:Key="SurfaceDark">#17201D</Color>
+    <Color x:Key="SurfaceVariantLight">#EDF1EF</Color>
+    <Color x:Key="SurfaceVariantDark">#24302C</Color>
+    <Color x:Key="OnSurfaceLight">#10201B</Color>
+    <Color x:Key="OnSurfaceDark">#EEF3F1</Color>
+    <Color x:Key="OnSurfaceVariantLight">#4C5C56</Color>
+    <Color x:Key="OnSurfaceVariantDark">#AFBFB9</Color>
+
+    <!-- Outline — декоративні роздільники; OutlineStrong — межі полів введення (потрібно 3:1). -->
+    <Color x:Key="OutlineLight">#C9D3CF</Color>
+    <Color x:Key="OutlineDark">#3C4B46</Color>
+    <Color x:Key="OutlineStrongLight">#6B7B75</Color>
+    <Color x:Key="OutlineStrongDark">#8B9B95</Color>
+
+    <!-- Семантичні стани. Колір ніколи не єдиний носій змісту: поруч завжди є текст («Повне»). -->
+    <Color x:Key="SuccessContainerLight">#D6F0DD</Color>
+    <Color x:Key="SuccessContainerDark">#1D4429</Color>
+    <Color x:Key="OnSuccessContainerLight">#17614F</Color>
+    <Color x:Key="OnSuccessContainerDark">#8FD9C2</Color>
+
+    <Color x:Key="WarningContainerLight">#FCEBC7</Color>
+    <Color x:Key="WarningContainerDark">#4A3400</Color>
+    <Color x:Key="OnWarningContainerLight">#6B4100</Color>
+    <Color x:Key="OnWarningContainerDark">#FFD98F</Color>
+
+    <Color x:Key="DangerLight">#B71F33</Color>
+    <Color x:Key="DangerDark">#FF9AA5</Color>
+    <Color x:Key="DangerContainerLight">#FBE3E6</Color>
+    <Color x:Key="DangerContainerDark">#4A1820</Color>
+    <Color x:Key="OnDangerContainerLight">#A3182B</Color>
+    <Color x:Key="OnDangerContainerDark">#FF9AA5</Color>
+
+    <Color x:Key="InfoContainerLight">#DCE7FA</Color>
+    <Color x:Key="InfoContainerDark">#1F3358</Color>
+    <Color x:Key="OnInfoContainerLight">#1B4C96</Color>
+    <Color x:Key="OnInfoContainerDark">#A9C8FF</Color>
+
+    <Color x:Key="NeutralContainerLight">#EDF1EF</Color>
+    <Color x:Key="NeutralContainerDark">#24302C</Color>
+    <Color x:Key="OnNeutralContainerLight">#4C5C56</Color>
+    <Color x:Key="OnNeutralContainerDark">#AFBFB9</Color>
+
+    <!-- Колір значків і заливки на Android до завантаження сторінки (splash, системні панелі). -->
+    <Color x:Key="Brand">#17614F</Color>
+</ResourceDictionary>

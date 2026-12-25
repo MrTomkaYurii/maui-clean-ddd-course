@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!--
-  Карта екранів (лекція 6, розділ 2.3). Верхній рівень — екран запуску і три вкладки (третю, «Студія», додано в лекції 7);
+  Карта екранів (лекція 5, розділ 5.15). Верхній рівень — екран запуску і три вкладки (третя, «Студія», веде довідники тренерів і залів);
   решта сторінок реєструються як маршрути в AppShell.xaml.cs і відкриваються поверх вкладок.
 -->
 <Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
@@ -14,6 +14,7 @@
        Title="Запис до спортзалу">
 
     <ShellContent Route="startup" ContentTemplate="{DataTemplate startup:StartupPage}" />
+    <ShellContent Route="sign-in" ContentTemplate="{DataTemplate startup:SignInPage}" />
 
     <TabBar Route="main">
         <Tab Title="Розклад" Icon="tab_schedule.png" Route="schedule">

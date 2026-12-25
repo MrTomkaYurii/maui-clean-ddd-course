@@ -7,7 +7,7 @@ namespace GymBooking.Infrastructure.Persistence.Repositories;
 /// <summary>
 /// Репозиторій агрегата «Заняття». Завантажує агрегат цілком: корінь, усі записи
 /// і лист очікування у порядку черги. Агрегат без дочірніх об'єктів був би неповним,
-/// і його інваріанти перевірялися б на половині даних (типова проблема 2 лекції 5).
+/// і його інваріанти перевірялися б на половині даних (лекція 2, розділ 2.13).
 /// </summary>
 internal sealed class EfClassSessionRepository(GymBookingDbContext db) : IClassSessionRepository
 {

@@ -1,0 +1,16 @@
+@startuml
+!include ../../../diagrams/theme.puml
+state "Detached" as D : контекст не знає
+state "Added" as A : INSERT
+state "Unchanged" as U : нічого
+state "Modified" as M : UPDATE
+state "Deleted" as X : DELETE
+[*] --> D : new
+D --> A : Add або\nновий у списку
+[*] --> U : прочитано\nз бази
+U --> M : змінили властивість
+U --> X : Remove або\nзник зі списку
+A --> U : SaveChanges
+M --> U : SaveChanges
+X --> D : SaveChanges
+@enduml

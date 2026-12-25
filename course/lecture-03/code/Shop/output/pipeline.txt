@@ -1,0 +1,6 @@
+== pipeline
+→ AskCallback
+  обробник: дзвонимо Ганна
+← AskCallback: прийнято
+→ AskCallback
+← AskCallback: відмова: не вказано ім'я; не вказано телефон

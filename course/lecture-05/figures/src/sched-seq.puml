@@ -1,0 +1,15 @@
+@startuml
+!include ../../../diagrams/theme.puml
+actor Адміністраторка as h
+participant "SchedulePage" as p
+participant "ScheduleViewModel" as v
+participant "ISender" as s
+h -> p : торкнулася «26»
+p -> v : SelectDayCommand(день)
+v --> p : IsSelected, DayHeading
+note right of p : диск переїхав одразу
+v -> v : State = Loading
+v -> s : GetSchedule(26 грудня)
+s --> v : заняття
+v --> p : Sessions, State = Content
+@enduml

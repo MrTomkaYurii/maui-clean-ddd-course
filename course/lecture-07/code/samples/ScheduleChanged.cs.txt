@@ -1,0 +1,9 @@
+// Ескіз, у репозиторії його немає. Повідомлення — простий запис без логіки.
+public sealed record ScheduleChanged(DateOnly Day);
+
+// У конструкторі ScheduleViewModel. Слабке посилання не тримає ViewModel у пам'яті.
+WeakReferenceMessenger.Default.Register<ScheduleViewModel, ScheduleChanged>(
+    this, (vm, message) => vm.RefreshCommand.Execute(null));
+
+// У службі синхронізації, коли прийшли зміни:
+WeakReferenceMessenger.Default.Send(new ScheduleChanged(day));

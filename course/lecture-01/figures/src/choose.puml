@@ -1,0 +1,21 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam ActivityBackgroundColor white
+skinparam ActivityBorderColor #1F2937
+skinparam ActivityDiamondBackgroundColor white
+start
+if (Чи має зміст «той самий»,
+коли всі властивості змінилися?) then (так)
+#DCE6F2:Сутність:
+class, рівність за Id;
+else (ні)
+if (Чи є в нього правило
+або зміст, ширший за число чи рядок?) then (так)
+#DCE6F2:Value object:
+record, рівність за значенням;
+else (ні)
+:Вбудований тип;
+endif
+endif
+stop
+@enduml

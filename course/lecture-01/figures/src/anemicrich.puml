@@ -1,0 +1,31 @@
+@startuml
+!include ../../../diagrams/theme.puml
+left to right direction
+package "Анемічна модель" {
+class CheckoutService {
++AddLine(order, line)
+}
+class DiscountService {
++Apply(order)
+}
+class AnemicOrder #F3F4F6 {
++Lines : List «get; set»
++Total : decimal «get; set»
++Status : string «get; set»
+}
+CheckoutService --> AnemicOrder : змінює поля
+DiscountService --> AnemicOrder : змінює поля
+}
+package "Багата модель" {
+class "Будь-який код" as X
+class Order #DCE6F2 {
+-_lines : List
++Total : Money «get»
++Status : OrderStatus «get»
+--
++Add(product, price, quantity) : Result
++Place(now) : Result
+}
+X --> Order : просить дію
+}
+@enduml

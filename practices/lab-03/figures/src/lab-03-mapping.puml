@@ -1,0 +1,46 @@
+@startuml
+!include ../../../theme.puml
+skinparam nodesep 40
+skinparam ranksep 60
+package "Домен (без змін)" as DM {
+  class "<Root> : AggregateRoot‹RootId›" as Root {
+    + Id : RootId
+    + Name : <SingleValueVO>
+    + Period : <MultiFieldVO>
+    + Status : <Enum>
+    - _children : List‹Child›
+    + Children : IReadOnlyList‹Child›
+    + DomainEvents
+  }
+  class "<Child> : Entity‹ChildId›" as Child {
+    + Id : ChildId
+    + Amount : <SingleValueVO>
+  }
+  Root *-right- "0..*" Child
+}
+package "База SQLite" as DB {
+  entity "Roots" as T1 $focus {
+    * Id : TEXT <<PK>>
+    --
+    * Name : TEXT
+    * PeriodStart : INTEGER
+    * PeriodEnd : INTEGER
+    * Status : TEXT
+    * Version : INTEGER  (тінь)
+  }
+  entity "Children" as T2 $focus {
+    * Id : TEXT <<PK>>
+    --
+    * RootId : TEXT <<FK>>  (тінь)
+    * Amount : INTEGER
+    Position : INTEGER  (тінь, якщо порядок важливий)
+  }
+}
+Root ..> T1 : Id, Name — перетворювачі\nPeriod — складний тип\nStatus — слово
+Child ..> T2 : резервне поле _children,\nзовнішній ключ у дочірньому рядку
+note bottom of Root
+  DomainEvents не стають
+  колонкою: Ignore
+end note
+T1 ||-right-o{ T2
+@enduml

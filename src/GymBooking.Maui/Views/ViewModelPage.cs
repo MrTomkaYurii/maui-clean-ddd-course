@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 namespace GymBooking.Maui.Views;
 
 /// <summary>
-/// Базова сторінка: з'єднує життєвий цикл MAUI з ViewModel (лекція 6, розділ 2.3).
+/// Базова сторінка: з'єднує життєвий цикл MAUI з ViewModel (лекція 5, розділ 5.14).
 /// <list type="bullet">
 /// <item>Shell передає параметри маршруту через <see cref="IQueryAttributable"/>; сторінка пересилає їх
 /// у <see cref="INavigationTarget"/>, тож ViewModel не залежить від Shell.</item>
@@ -28,12 +28,18 @@ public abstract class ViewModelPage : ContentPage, IQueryAttributable
     }
 
     /// <remarks>
-    /// OnAppearing — подія, тому метод має бути async void. Виняток з async void нікому повернути,
+    /// Метод викликають події, тому він має бути async void. Виняток з async void нікому повернути,
     /// і він зупинив би застосунок. ViewModel сама перехоплює помилки завантаження; тут — остання лінія захисту.
     /// </remarks>
-    protected override async void OnAppearing()
+    protected override void OnAppearing()
     {
         base.OnAppearing();
+        Reload();
+    }
+
+    /// <summary>Перечитати дані екрана: він з'явився або застосунок повернувся на передній план.</summary>
+    public async void Reload()
+    {
         if (BindingContext is not IPageLifecycle lifecycle)
         {
             return;
@@ -45,9 +51,10 @@ public abstract class ViewModelPage : ContentPage, IQueryAttributable
         }
         catch (Exception ex)
         {
-            // До лекції 7 тут стояв журнал, який передавала сторінка-нащадок. Жодна сторінка його
+            // Раніше тут стояв журнал, який передавала сторінка-нащадок. Жодна сторінка його
             // не передавала, тож рядок нічого не писав. Тепер журнал береться з контейнера застосунку.
-            var logger = IPlatformApplication.Current?.Services.GetService<ILoggerFactory>()?.CreateLogger<ViewModelPage>();
+            var logger = IPlatformApplication.Current?.Services
+                .GetService<ILoggerFactory>()?.CreateLogger<ViewModelPage>();
             if (logger is not null)
             {
                 AppLog.PageAppearingFailed(logger, ex, GetType().Name);

@@ -1,0 +1,22 @@
+@startuml
+!include ../../../theme.puml
+hide footbox
+actor "Користувач" as A
+participant "ListViewModel" as V $focus
+participant "сценарій-запит" as S
+A -> V : фільтр «А»
+V -> V : _version = 1
+V -> S : запит «А» (версія 1)
+activate S
+A -> V : фільтр «Б»
+V -> V : _version = 2
+V -> S : запит «Б» (версія 2)
+activate S #DCE6F2
+S --> V : результат «Б»
+deactivate S
+V -> V : 2 == 2: показати
+S --> V : результат «А» (запізнився)
+deactivate S
+V -> V : 1 != 2: відкинути,\nстан не змінювати
+V --> A : під фільтром «Б» дані «Б»
+@enduml

@@ -1,0 +1,367 @@
+{
+  "slug": "lab-06-mvvm",
+  "number": 6,
+  "title": "MVVM: екрани оживають",
+  "max_points": 12.5,
+  "criteria": [
+    {
+      "id": "presentation-project",
+      "group": "Каркас",
+      "title": "Проєкт Presentation без MAUI",
+      "description": "Посилається лише на Application і CommunityToolkit.Mvvm, не на Microsoft.Maui. Архітектурний тест: ViewModel не бачить агрегатів, value objects і репозиторіїв; заборонена множина не порожня.",
+      "weight": 0.8,
+      "type": "StructuralAST",
+      "prompt": "Якщо Presentation.csproj має UseMaui або пакет Microsoft.Maui, перший пункт не зараховуй. Де лежить: src/<Product>.Presentation/.",
+      "file_patterns": [
+        "**/*.Presentation/*.csproj",
+        "**/*.Presentation/**/DependencyInjection.cs",
+        "**/*.ArchitectureTests/**/*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Presentation.csproj посилається на Application і CommunityToolkit.Mvvm без MAUI"
+        },
+        {
+          "id": "p2",
+          "text": "Архітектурний тест забороняє Presentation залежати від типів моделі"
+        },
+        {
+          "id": "p3",
+          "text": "Тест перевіряє, що множина заборонених типів не порожня"
+        }
+      ]
+    },
+    {
+      "id": "base-viewmodel",
+      "group": "Каркас",
+      "title": "Базова ViewModel зі станом і зайнятістю",
+      "description": "Стан екрана — одне перелічення: Loading, Content, Empty, Error. Метод завантаження переводить стани. Метод виконання дії обробляє відмову правила, конфлікт і неочікуваний виняток по-різному.",
+      "weight": 1.2,
+      "type": "SemanticAI",
+      "prompt": "Обчислювані властивості IsLoading => State == … — це правильно, а не порушення. Де лежить: src/<Product>.Presentation/.",
+      "file_patterns": [
+        "**/*.Presentation/**/*Base*.cs",
+        "**/*.Presentation/**/*State*.cs",
+        "**/*.Presentation/**/*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Перелічення щонайменше з чотирма станами екрана"
+        },
+        {
+          "id": "p2",
+          "text": "Базовий клас успадковує ObservableObject і тримає одне значення стану"
+        },
+        {
+          "id": "p3",
+          "text": "Метод завантаження перехоплює виняток і переходить у стан помилки"
+        },
+        {
+          "id": "p4",
+          "text": "Метод дії має захист від повторного виконання (прапорець зайнятості)"
+        }
+      ]
+    },
+    {
+      "id": "ports",
+      "group": "Каркас",
+      "title": "Порти платформи та їхні адаптери",
+      "description": "ISender, INavigator, IDialogService, IErrorReporter оголошено в Presentation. Адаптери реалізовано в проєкті MAUI. Shell згадується лише в адаптері.",
+      "weight": 0.9,
+      "type": "SemanticAI",
+      "prompt": "Якщо Shell.Current використано в Presentation, другий пункт не зараховуй. Де лежить: src/<Product>.Presentation/, src/<Product>.Maui/.",
+      "file_patterns": [
+        "**/*.Presentation/**/I*.cs",
+        "**/*.Maui/**/*Navigator*.cs",
+        "**/*.Maui/**/*Dialog*.cs",
+        "**/*.Maui/**/*Adapter*.cs",
+        "**/*.Maui/**/*Service*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Інтерфейси ISender та INavigator у Presentation"
+        },
+        {
+          "id": "p2",
+          "text": "Адаптер INavigator у проєкті MAUI через Shell"
+        },
+        {
+          "id": "p3",
+          "text": "Інтерфейс діалогів і його реалізація в MAUI"
+        }
+      ]
+    },
+    {
+      "id": "viewmodels",
+      "group": "Екрани",
+      "title": "ViewModels усіх екранів",
+      "description": "Щонайменше п'ять ViewModels, по одній на екран. Дані й дії лише через ISender; рядки списку — типи Presentation або DTO. Текст відмови правила береться з моделі, а не вигадується.",
+      "weight": 1.4,
+      "type": "SemanticAI",
+      "prompt": "Порахуй класи …ViewModel за картою проєкту; якщо менше ніж п'ять, перший пункт не зараховуй. Де лежить: src/<Product>.Presentation/.",
+      "file_patterns": [
+        "**/*.Presentation/**/*ViewModel.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Щонайменше п'ять класів …ViewModel (цитата одного оголошення)"
+        },
+        {
+          "id": "p2",
+          "text": "ViewModel завантажує дані через ISender"
+        },
+        {
+          "id": "p3",
+          "text": "Команда дії ([RelayCommand] або AsyncRelayCommand) надсилає команду сценарію"
+        },
+        {
+          "id": "p4",
+          "text": "Повідомлення про відмову береться з Error.Message"
+        }
+      ]
+    },
+    {
+      "id": "four-states",
+      "group": "Екрани",
+      "title": "Чотири стани на списку й картці",
+      "description": "Loading каже, що саме завантажується. Empty пояснює причину; різні причини — різні тексти. Error людською мовою з кнопкою «Спробувати ще раз».",
+      "weight": 1.0,
+      "type": "SemanticAI",
+      "prompt": "Технічний текст винятку на екрані — порушення: пункт про помилку не зараховуй. Де лежить: src/<Product>.Presentation/, src/<Product>.Maui/Views/.",
+      "file_patterns": [
+        "**/*.Presentation/**/*List*ViewModel.cs",
+        "**/*.Presentation/**/*Detail*ViewModel.cs",
+        "**/*.Presentation/**/*ViewModel.cs",
+        "**/*.Maui/**/*Page.xaml"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Щонайменше на двох екранах стан Empty встановлюється за даними"
+        },
+        {
+          "id": "p2",
+          "text": "Тексти порожнього стану пояснюють причину"
+        },
+        {
+          "id": "p3",
+          "text": "Стан помилки має команду повтору"
+        },
+        {
+          "id": "p4",
+          "text": "Сторінка прив'язує панель станів до ViewModel"
+        }
+      ]
+    },
+    {
+      "id": "thin-pages",
+      "group": "Екрани",
+      "title": "Сторінки без логіки",
+      "description": "Code-behind — лише конструктор з ViewModel та InitializeComponent. x:DataType вказує на ViewModel. Теки Sample більше немає.",
+      "weight": 0.7,
+      "type": "SemanticAI",
+      "prompt": "Виклик завантаження з OnAppearing — допустима тонка прокладка. Переходи й правила в code-behind — порушення. Де лежить: src/<Product>.Maui/Views/.",
+      "file_patterns": [
+        "**/*.Maui/**/*Page.xaml.cs",
+        "**/*.Maui/**/*Page.xaml"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Конструктор сторінки отримує ViewModel і ставить її у BindingContext"
+        },
+        {
+          "id": "p2",
+          "text": "x:DataType сторінки вказує на тип ViewModel"
+        }
+      ]
+    },
+    {
+      "id": "composition-root",
+      "group": "Час життя і потоки",
+      "title": "Корінь композиції і час життя",
+      "description": "MauiProgram викликає AddApplication, AddInfrastructure, AddPresentation. Сторінки й ViewModels — Transient, адаптери портів — Singleton. Тест кореня композиції з ValidateOnBuild і ValidateScopes створює кожну ViewModel.",
+      "weight": 1.1,
+      "type": "SemanticAI",
+      "prompt": "Звернення до IServiceProvider поза коренем композиції та реалізацією ISender — порушення. Де лежить: src/<Product>.Maui/MauiProgram.cs, tests/.",
+      "file_patterns": [
+        "**/*.Maui/MauiProgram.cs",
+        "**/*.Presentation/**/DependencyInjection.cs",
+        "**/*Tests/**/*Composition*.cs",
+        "**/*.Infrastructure.Tests/**/*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "MauiProgram викликає методи реєстрації всіх шарів"
+        },
+        {
+          "id": "p2",
+          "text": "ViewModels зареєстровано як Transient"
+        },
+        {
+          "id": "p3",
+          "text": "Тест збирає контейнер із ValidateOnBuild і ValidateScopes"
+        },
+        {
+          "id": "p4",
+          "text": "Тест отримує з контейнера ViewModels"
+        }
+      ]
+    },
+    {
+      "id": "background-sender",
+      "group": "Час життя і потоки",
+      "title": "База поза потоком інтерфейсу",
+      "description": "Реалізація ISender створює окрему область залежностей на кожне повідомлення. Перенесення у фоновий потік зроблено в одному місці.",
+      "weight": 0.9,
+      "type": "SemanticAI",
+      "prompt": "Task.Run у кожній ViewModel окремо — порушення другого пункту. Де лежить: реалізація ISender у src/.",
+      "file_patterns": [
+        "**/*Sender*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Нова область залежностей на повідомлення (CreateScope або CreateAsyncScope)"
+        },
+        {
+          "id": "p2",
+          "text": "Перенесення роботи у фон в одному класі (Task.Run)"
+        }
+      ]
+    },
+    {
+      "id": "navigation",
+      "group": "Навігація і форми",
+      "title": "Маршрути і поведінка «Назад»",
+      "description": "Маршрути — константи в Presentation; параметри лише ідентифікатори. Після створення форма замінюється карткою, а не лишається в стеку. Таблиця переходів є в 10-screens.md.",
+      "weight": 0.8,
+      "type": "SemanticAI",
+      "prompt": "Передавання об'єкта або DTO через маршрут — порушення першого пункту. Де лежить: src/<Product>.Presentation/, docs/design/10-screens.md.",
+      "file_patterns": [
+        "**/*.Presentation/**/*Route*.cs",
+        "**/*.Maui/AppShell.xaml.cs",
+        "**/docs/design/10-screens.md",
+        "**/*.Presentation/**/*ViewModel.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Клас із константами маршрутів у Presentation"
+        },
+        {
+          "id": "p2",
+          "text": "Перехід передає ідентифікатор"
+        },
+        {
+          "id": "p3",
+          "text": "Заміна форми після створення (../ або закриття форми)"
+        },
+        {
+          "id": "p4",
+          "text": "Таблиця переходів у 10-screens.md"
+        }
+      ]
+    },
+    {
+      "id": "form-errors",
+      "group": "Навігація і форми",
+      "title": "Форми, які пояснюють помилку",
+      "description": "Дві форми з таблицею «код помилки → поле» (щонайменше 3 і 2 коди). Невідомий код показується в банері форми. Помилка поля зникає, щойно поле змінили. Дія з незворотним наслідком питає підтвердження й називає наслідок.",
+      "weight": 1.3,
+      "type": "SemanticAI",
+      "prompt": "Перевірка формату чи діапазону в ViewModel замість домену — порушення першого пункту. Де лежить: src/<Product>.Presentation/, tests/<Product>.Presentation.Tests/.",
+      "file_patterns": [
+        "**/*.Presentation/**/*Create*ViewModel.cs",
+        "**/*.Presentation/**/*Form*.cs",
+        "**/*.Presentation/**/*FieldError*.cs",
+        "**/*.Presentation/**/*ViewModel.cs",
+        "**/*.Presentation.Tests/**/*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Відображення кодів помилок на поля форми"
+        },
+        {
+          "id": "p2",
+          "text": "Невідомий код потрапляє в загальну помилку форми"
+        },
+        {
+          "id": "p3",
+          "text": "Зміна поля очищує його помилку"
+        },
+        {
+          "id": "p4",
+          "text": "Підтвердження перед дією з наслідком"
+        }
+      ]
+    },
+    {
+      "id": "stale-double-tap",
+      "group": "Поведінка під навантаженням",
+      "title": "Застарілі відповіді і подвійний дотик",
+      "description": "Показується лише відповідь на останній запит (лічильник версій або скасування). Дії, що змінюють дані, не виконуються паралельно. Обидва захисти мають тести на TaskCompletionSource.",
+      "weight": 1.1,
+      "type": "SemanticAI",
+      "prompt": "Тест на Task.Delay замість TaskCompletionSource — пункт про відповідний тест не зараховуй. Де лежить: src/<Product>.Presentation/, tests/<Product>.Presentation.Tests/.",
+      "file_patterns": [
+        "**/*.Presentation/**/*ViewModel.cs",
+        "**/*.Presentation.Tests/**/*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Після await перевіряється актуальність відповіді (версія або CancellationToken)"
+        },
+        {
+          "id": "p2",
+          "text": "Тест застарілої відповіді з TaskCompletionSource"
+        },
+        {
+          "id": "p3",
+          "text": "Тест подвійного дотику: команда надіслана один раз"
+        }
+      ]
+    },
+    {
+      "id": "presentation-tests",
+      "group": "Поведінка під навантаженням",
+      "title": "Тести поведінки екранів",
+      "description": "Щонайменше 20 тестів із рукописними двійниками портів. Стани екрана, відмова правила, неочікуваний виняток, навігація, коди помилок форм. Жоден тест не створює об'єктів MAUI і не відкриває бази.",
+      "weight": 1.3,
+      "type": "SemanticAI",
+      "prompt": "Кількість тестів рахує CourseChecks; тут оціни, що саме вони доводять. Де лежить: tests/<Product>.Presentation.Tests/.",
+      "file_patterns": [
+        "**/*.Presentation.Tests/**/*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Рукописний двійник ISender"
+        },
+        {
+          "id": "p2",
+          "text": "Тест стану Empty або Error"
+        },
+        {
+          "id": "p3",
+          "text": "Тест, що текст відмови береться з моделі"
+        },
+        {
+          "id": "p4",
+          "text": "Тест, що неочікуваний виняток потрапляє в IErrorReporter"
+        },
+        {
+          "id": "p5",
+          "text": "Тест переходу за маршрутом з ідентифікатором"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+@startuml
+!include ../../../../diagrams/theme.puml
+skinparam roundCorner 16
+skinparam activity {
+ BackgroundColor white
+ BorderColor #1F2937
+ DiamondBackgroundColor white
+ DiamondBorderColor #1F2937
+ BarColor #1F2937
+}
+skinparam swimlane {
+ BorderColor #6B7280
+ TitleFontStyle bold
+}
+start
+repeat
+:Узяти конкретний випадок
+«місць 12, проситься тринадцятий»;
+:Запропонувати модель
+«без місця стаєш у чергу»;
+:Перевірити модель новим випадком
+разом з експертом;
+backward :Записати, чого бракує;
+repeat while (Модель відповідає?) is (ні) not (так)
+:Внести слова в глосарій;
+stop
+@enduml

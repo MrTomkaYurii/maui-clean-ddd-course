@@ -1,34 +1,41 @@
 @startuml
 !include ../../../theme.puml
-skinparam nodesep 45
-skinparam ranksep 45
-class CorePage <<Maui>> {
-  +CorePage(vm : CoreViewModel)
+set separator none
+skinparam nodesep 18
+skinparam ranksep 55
+package "<Product>.Application" {
+  class "<Дія>Handler" as H $focus
+  interface "I<АгрегатА>Repository" as RA {
+    GetByIdAsync(id, ct)
+    Add(агрегат)
+    List…Async(умова мовою моделі, ct)
+  }
+  interface "I<АгрегатБ>Repository" as RB
+  interface "IUnitOfWork" as U {
+    SaveChangesAsync(ct)
+  }
+  abstract class "TimeProvider" as T <<бібліотека .NET>>
 }
-class CoreViewModel <<Presentation>> {
-  +Items : ObservableCollection<Row>
-  +Message : string
-  +LoadCommand
-  +ActCommand
+package "<Product>.Infrastructure: для тестів" {
+  class "InMemory<АгрегатА>Repository" as IA
+  class "InMemory<АгрегатБ>Repository" as IB
+  class "InMemoryUnitOfWork" as IU
 }
-class DoCoreAction <<Application: сценарій>> {
-  +ExecuteAsync(id, ...) : Task<Result<...>>
+package "<Product>.Infrastructure: для роботи" {
+  class "Ef<АгрегатА>Repository" as EA
+  class "EfUnitOfWork" as EU
 }
-interface ICoreAggregateSource <<Application: порт>> $focus {
-  +FindAsync(id) : Task<CoreAggregate?>
-  +ListAsync(...) : Task<IReadOnlyList<CoreAggregate>>
-  +SaveAsync(aggregate) : Task
+package "tests" {
+  class "FixedTimeProvider" as FT
 }
-class InMemoryCoreAggregateSource <<Infrastructure: адаптер>> {
-  -items : Dictionary<Id, CoreAggregate>
-}
-class CoreAggregate <<Domain: корінь агрегата>> {
-  +Act(..., now) : Result<...>
-}
-CorePage ..> CoreViewModel : <U+00A0>прив'язки
-CoreViewModel ..> DoCoreAction : <U+00A0>викликає
-DoCoreAction .right.> ICoreAggregateSource : <U+00A0>потребує
-DoCoreAction ..> CoreAggregate : <U+00A0>просить виконати дію
-InMemoryCoreAggregateSource .up.|> ICoreAggregateSource
-ICoreAggregateSource ..> CoreAggregate
+H ..> RA
+H ..> RB
+H ..> U
+H ..> T
+RA <|.. IA
+RB <|.. IB
+U <|.. IU
+RA <|.. EA
+U <|.. EU
+T <|-- FT
 @enduml

@@ -1,0 +1,17 @@
+<Project>
+  <!--
+    Спільні налаштування для всіх проєктів рішення.
+    MSBuild автоматично імпортує цей файл у кожен .csproj, що лежить нижче в дереві тек.
+  -->
+  <PropertyGroup>
+    <!-- Одна версія .NET для всього рішення. -->
+    <NetVersion>net11.0</NetVersion>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <Authors>Tomka Yurii</Authors>
+    <Product>GymBooking</Product>
+  </PropertyGroup>
+</Project>

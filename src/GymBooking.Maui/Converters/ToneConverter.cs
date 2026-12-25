@@ -6,7 +6,7 @@ using GymBooking.Presentation.ViewModels.Schedule;
 namespace GymBooking.Maui.Converters;
 
 /// <summary>
-/// Перетворює статус з ViewModel на стиль плашки (лекція 6, розділ 2.5).
+/// Перетворює статус з ViewModel на стиль плашки (лекція 4, розділ 4.16).
 /// ViewModel каже «заняття повне» мовою предметної області; як це виглядає — справа UI-шару.
 /// Параметр конвертера — префікс стилю: <c>Pill</c> для тла, <c>PillText</c> для тексту.
 /// </summary>
@@ -29,9 +29,9 @@ public sealed class ToneConverter : IValueConverter
     internal static string ToneOf(object? value) => value switch
     {
         SessionBadge.Open => "Success",
-        SessionBadge.Full => "Warning",
+        SessionBadge.Full => "Danger",
         SessionBadge.InProgress => "Info",
-        SessionBadge.Cancelled => "Danger",
+        SessionBadge.Cancelled => "Neutral",
         SessionBadge.Completed => "Neutral",
 
         AttendeeStatus.Booked => "Info",

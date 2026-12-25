@@ -1,0 +1,26 @@
+@startuml
+!include ../../../../diagrams/theme.puml
+skinparam nodesep 25
+skinparam ranksep 12
+package "Розклад" {
+ object "<u>пілатес : ClassSession</u>" as A $focus
+ A : StartsAt = 18.01 12:00
+ A : Booked = [ … ]
+ A : Waitlist = [ **2** ]
+}
+package "Абонементи" {
+ object "<u>ігор : Member</u>" as B
+ B : Id = **2**
+ B : Name = "Ігор"
+ object "<u>безлімітний : Membership</u>" as C $focus
+ C : MemberId = **2**
+ C : ValidTo = 10.02.2027
+ C : VisitsLeft = null
+ B -[hidden]down- C
+}
+package "Сповіщення (спроєктовано)" {
+ object "<u>нагадування</u>" as D
+ D : текст = "Ігоре, пілатес о 12:00"
+ D : час = 18.01 09:00
+}
+@enduml

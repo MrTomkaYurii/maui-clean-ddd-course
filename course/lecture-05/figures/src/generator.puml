@@ -1,0 +1,19 @@
+@startuml
+!include ../../../diagrams/theme.puml
+left to right direction
+class "CounterViewModel\n//ваш файл//" as a {
+[ObservableProperty] partial int Count
+[RelayCommand] void Add()
+string CountText
+}
+class "CounterViewModel\n//CounterViewModel.g.cs//" as g {
+int Count { get; set; } + події
+IRelayCommand AddCommand
+partial void OnCountChanged(int)
+}
+class ObservableObject {
+event PropertyChanged
+}
+a .. g : partial, один клас
+g --|> ObservableObject
+@enduml

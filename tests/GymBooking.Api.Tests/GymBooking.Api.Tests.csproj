@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Тести API: справжній конвеєр ASP.NET Core у пам'яті, справжні сценарії і SQLite. Мережі немає. -->
+  <PropertyGroup>
+    <TargetFramework>$(NetVersion)</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\GymBooking.Api\GymBooking.Api.csproj" />
+    <ProjectReference Include="..\..\src\GymBooking.Client\GymBooking.Client.csproj" />
+    <Compile Include="..\GymBooking.Presentation.Tests\Fakes\*.cs" LinkBase="Fakes" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="Shouldly" />
+    <Using Include="System.Net" />
+    <Using Include="System.Net.Http.Json" />
+    <Using Include="GymBooking.Domain.SharedKernel" />
+  </ItemGroup>
+</Project>

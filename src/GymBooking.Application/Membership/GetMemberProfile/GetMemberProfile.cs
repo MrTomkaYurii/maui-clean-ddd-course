@@ -6,7 +6,7 @@ using GymBooking.Domain.SharedKernel;
 
 namespace GymBooking.Application.Membership.GetMemberProfile;
 
-/// <summary>Ім'я, телефон і дата реєстрації клієнта для заголовка картки клієнта (лекція 6).</summary>
+/// <summary>Ім'я, телефон і дата реєстрації клієнта для заголовка картки клієнта (лекція 5, розділ 5.11).</summary>
 public sealed record GetMemberProfile(Guid MemberId) : IQuery<MemberProfileDto>;
 
 public sealed record MemberProfileDto(Guid Id, string Name, string Phone, DateTimeOffset RegisteredAt);

@@ -149,7 +149,7 @@ public class QueryTests
 
         var query = new GetSchedule(new DateOnly(2027, 2, 1), new DateOnly(2027, 2, 7), onlyOpen);
         await using var scope = app.NewScope();
-        var reference = await scope.ServiceProvider.GetRequiredService<GetScheduleHandler>().HandleAsync(query);
+        var reference = await ActivatorUtilities.CreateInstance<GetScheduleHandler>(scope.ServiceProvider).HandleAsync(query);
         var readModel = await app.QueryAsync<GetSchedule, IReadOnlyList<SessionSummaryDto>>(query);
 
         readModel.Value.ShouldBe(reference.Value);

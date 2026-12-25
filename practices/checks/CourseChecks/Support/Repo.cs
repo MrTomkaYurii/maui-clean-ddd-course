@@ -6,7 +6,7 @@ namespace CourseChecks.Support;
 
 /// <summary>
 /// Репозиторій студента: корінь, назва продукту, шляхи до проєктів і документів,
-/// завантажені збірки шарів. Усе знаходиться за конвенціями FRAME §3 і §4.1, а не за назвою теми.
+/// завантажені збірки шарів. Усе знаходиться за домовленостями курсу, а не за назвою теми.
 /// </summary>
 public static class Repo
 {
@@ -14,15 +14,14 @@ public static class Repo
     private static readonly Lazy<(string? Product, string? Problem)> LazyProduct = new(FindProduct);
     private static readonly Dictionary<string, Assembly?> Loaded = new(StringComparer.Ordinal);
 
-    public static readonly string[] SourceLayers = ["Domain", "Application", "Infrastructure", "Presentation", "Maui"];
-    public static readonly string[] TestProjects = ["Domain.Tests", "Application.Tests", "Infrastructure.Tests", "Presentation.Tests", "ArchitectureTests"];
+    public static readonly string[] CoreLayers = ["Domain", "Application", "Infrastructure"];
 
     /// <summary>Корінь репозиторію; якщо його не знайдено, тест падає з поясненням.</summary>
     public static string Root =>
         LazyRoot.Value ?? throw Fail.Now(
             "Не вдалося знайти корінь репозиторію: тека, де є src/ і файл *.slnx або global.json. " +
             "Запускайте перевірку з кореня репозиторію (dotnet run --project checks/CourseChecks) " +
-            "або задайте змінну середовища CHECK_ROOT. Див. FRAME §3 і README перевірки.");
+            "або задайте змінну середовища CHECK_ROOT. Див. README перевірки.");
 
     /// <summary>Назва продукту — префікс перед .Domain у назві теки src/*.Domain.</summary>
     public static string Product =>
@@ -48,7 +47,7 @@ public static class Repo
         {
             throw Fail.Now(
                 $"Немає проєкту src/{Product}.{layer}/{Product}.{layer}.csproj: для ЛР{lab} він обов'язковий. " +
-                $"Структуру тек і назви проєктів див. у FRAME §3 та в інструкції ЛР{lab}.");
+                $"Структуру тек і назви проєктів див. в інструкції ЛР{lab}.");
         }
 
         var assembly = TryLoad($"{Product}.{layer}");
@@ -214,9 +213,9 @@ public static class Repo
         return candidates.Count switch
         {
             1 when Regex.IsMatch(candidates[0], "^[A-Z][A-Za-z0-9]*$") => (candidates[0], null),
-            1 => (null, $"Назва продукту «{candidates[0]}» має бути латиницею в PascalCase без крапок і пробілів (FRAME §3), напр. VetClinic."),
-            0 => (null, "Не знайдено теку src/<Product>.Domain. Назва продукту визначається за нею (FRAME §3): створіть src/<Product>.Domain/<Product>.Domain.csproj (ЛР1)."),
-            _ => (null, $"Знайдено кілька тек src/*.Domain ({string.Join(", ", candidates)}). Має бути рівно одна: назва продукту однакова в усіх проєктах (FRAME §3)."),
+            1 => (null, $"Назва продукту «{candidates[0]}» має бути латиницею в PascalCase без крапок і пробілів, напр. VetClinic."),
+            0 => (null, "Не знайдено теку src/<Product>.Domain. Назва продукту визначається за нею: створіть src/<Product>.Domain/<Product>.Domain.csproj (ЛР1)."),
+            _ => (null, $"Знайдено кілька тек src/*.Domain ({string.Join(", ", candidates)}). Має бути рівно одна: назва продукту однакова в усіх проєктах."),
         };
     }
 }

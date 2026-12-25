@@ -1,0 +1,13 @@
+друга команда: SQLite Error 19: 'FOREIGN KEY constraint failed'.
+після невдалого обміну:
+Id  ReaderId  ReturnedOn
+--  --------  ----------
+1   1         2027-01-20
+3   2         NULL
+
+після вдалого обміну:
+Id  ReaderId  ReturnedOn
+--  --------  ----------
+1   1         2027-01-20
+3   2         2027-02-01
+5   1         NULL

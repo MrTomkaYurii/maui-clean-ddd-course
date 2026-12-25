@@ -12,7 +12,7 @@ public sealed record RegisterMember(string Name, string Phone) : ICommand<Member
 /// <summary>
 /// Правило BR-13 «один телефон — один клієнт» стосується всіх клієнтів, а агрегат бачить
 /// лише себе, тому унікальність перевіряє сценарій. Від одночасної реєстрації двох
-/// клієнтів з одним номером страхує унікальний індекс у базі (лекція 5).
+/// клієнтів з одним номером страхує унікальний індекс у базі (лекція 2, розділ 2.12).
 /// </summary>
 public sealed class RegisterMemberHandler(IMemberRepository members, IUnitOfWork unitOfWork, TimeProvider time)
     : ICommandHandler<RegisterMember, MemberId>

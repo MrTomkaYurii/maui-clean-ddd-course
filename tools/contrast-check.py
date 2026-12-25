@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Перевіряє контраст колірних пар з Colors.xaml за формулою WCAG 2.2 (лекція 6, розділ 2.5).
+"""Перевіряє контраст колірних пар з Colors.xaml за формулою WCAG 2.2 (лекція 6, крок 6.9).
 
 Запуск: python3 tools/contrast-check.py
 Скрипт читає токени Light/Dark, обчислює відносну яскравість і коефіцієнт контрасту
@@ -28,6 +28,18 @@ PAIRS = [
     ("OnInfoContainer", "InfoContainer", 4.5),
     ("OnNeutralContainer", "NeutralContainer", 4.5),
     ("Danger", "Surface", 4.5),
+    ("OnField", "Field", 4.5),
+    ("OnFieldVariant", "Field", 4.5),
+    ("OnPlateYellow", "PlateYellow", 4.5),
+    ("PlateYellow", "Field", 3.0),
+    ("OnDangerContainer", "Surface", 4.5),
+    ("OnSuccessContainer", "Surface", 4.5),
+    ("OnInfoContainer", "Surface", 4.5),
+    ("OnNeutralContainer", "Surface", 4.5),
+    ("PlateGreen", "Background", 3.0),
+    ("PlateBlue", "Background", 3.0),
+    ("PlateRed", "Background", 3.0),
+    ("PlateIron", "Background", 3.0),
     ("OutlineStrong", "Surface", 3.0),
     ("OutlineStrong", "Background", 3.0),
 ]

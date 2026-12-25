@@ -1,0 +1,25 @@
+@startuml
+!include ../../../diagrams/theme.puml
+left to right direction
+package "View" {
+class CounterPage
+}
+package "ViewModel" {
+class CounterViewModel {
++CountText : string
++AddCommand : ICommand
+}
+interface INotifyPropertyChanged {
+event PropertyChanged
+}
+}
+package "Model" {
+class Goal {
+правило «не більше трьох»
+}
+}
+CounterPage --> CounterViewModel : прив'язка, команда
+CounterViewModel --> Goal : питає, змінює
+CounterViewModel ..|> INotifyPropertyChanged
+CounterPage ..> INotifyPropertyChanged : слухає
+@enduml

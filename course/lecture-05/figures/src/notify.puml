@@ -1,0 +1,15 @@
+@startuml
+!include ../../../diagrams/theme.puml
+actor Людина as h
+participant "Button" as b
+participant "CounterViewModel" as v
+participant "Прив'язка" as r
+participant "Label" as l
+h -> b : торкнулася
+b -> v : AddCommand.Execute()
+v -> v : Count = 1
+v --> r : PropertyChanged("CountText")
+r -> v : get CountText
+v --> r : «Зроблено справ: 1»
+r -> l : Text = …
+@enduml

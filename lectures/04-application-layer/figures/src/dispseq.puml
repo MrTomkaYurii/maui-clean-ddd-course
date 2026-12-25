@@ -2,15 +2,24 @@
 !include ../../../diagrams/theme.puml
 participant "ViewModel" as V
 participant "Dispatcher" as D #DCE6F2
+participant "MediatR" as M
 participant "Контейнер" as K
+participant "Поведінки\nконвеєра" as P
 participant "BookSessionHandler" as H
-V -> D : SendAsync<BookSession, BookingOutcome>(команда)
+V -> D : SendAsync(команда)
 activate D
-D -> K : GetRequiredService<\nICommandHandler<BookSession, BookingOutcome>>()
-K -> H ** : створити з залежностями
-K --> D : обробник
-D -> H : HandleAsync(команда)
-H --> D : Result<BookingOutcome>
-D --> V : той самий Result
+D -> M : Send(команда)
+activate M
+M -> K : хто вміє BookSession?
+K --> M : обробник і поведінки
+M -> P : Handle(команда, next)
+activate P
+P -> H : next()
+H --> P : Result
+P --> M : Result
+deactivate P
+M --> D : Result
+deactivate M
+D --> V : Result
 deactivate D
 @enduml

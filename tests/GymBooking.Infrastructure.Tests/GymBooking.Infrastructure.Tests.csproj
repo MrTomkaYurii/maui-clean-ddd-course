@@ -17,7 +17,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\GymBooking.Infrastructure\GymBooking.Infrastructure.csproj" />
-    <!-- Presentation потрібен для перевірки composition root і демонстраційних даних (лекція 6). -->
+    <!-- Presentation потрібен для перевірки composition root і демонстраційних даних (лекція 5, розділ 5.11). -->
     <ProjectReference Include="..\..\src\GymBooking.Presentation\GymBooking.Presentation.csproj" />
   </ItemGroup>
   <ItemGroup>

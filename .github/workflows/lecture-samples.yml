@@ -4,9 +4,9 @@ name: Lecture samples
 on:
   push:
     branches: [ main ]
-    paths: [ 'lectures/**/code/**', 'src/**', '.github/workflows/lecture-samples.yml' ]
+    paths: [ 'course/**/code/**', 'src/**', '.github/workflows/lecture-samples.yml' ]
   pull_request:
-    paths: [ 'lectures/**/code/**', 'src/**', '.github/workflows/lecture-samples.yml' ]
+    paths: [ 'course/**/code/**', 'src/**', '.github/workflows/lecture-samples.yml' ]
   workflow_dispatch:
 
 permissions:
@@ -22,26 +22,23 @@ jobs:
       matrix:
         include:
           - name: Lecture 1 samples
-            dir: lectures/01-strategic-design/code
-            projects: basics model/src/GymBooking.Demo model/tests/GymBooking.Domain.Tests
+            dir: course/lecture-01/code
+            projects: Shop.Tests draft/model/tests/GymBooking.Domain.Tests final/model/tests/GymBooking.Domain.Tests
           - name: Lecture 2 samples
-            dir: lectures/02-tactical-design/code
-            projects: start/tests/WhatTheFirstModelAccepts steps model/tests/GymBooking.Domain.Tests model/src/GymBooking.Demo
+            dir: course/lecture-02/code
+            projects: Library.Tests lab.Tests
           - name: Lecture 3 samples
-            dir: lectures/03-clean-architecture/code
-            projects: lab clean/tests/GymBooking.Domain.Tests clean/tests/GymBooking.Application.Tests clean/tests/GymBooking.Presentation.Tests clean/tests/GymBooking.ArchitectureTests
-          - name: Lecture 4 samples
-            dir: lectures/04-application-layer/code
-            projects: Workshop.Tests Reception
+            dir: course/lecture-03/code
+            projects: Shop.Tests 04/Workshop.Tests 03/lab 03/clean/tests/GymBooking.Application.Tests 03/clean/tests/GymBooking.ArchitectureTests
           - name: Lecture 5 samples
-            dir: lectures/05-persistence-ef-core-sqlite/code
-            projects: lab.Tests lab
+            dir: course/lecture-05/code
+            projects: Todo.Tests lab responsive
           - name: Lecture 6 samples
-            dir: lectures/06-presentation-mvvm-maui/code
-            projects: lab responsive
+            dir: course/lecture-06/code
+            projects: Forecast.Tests
           - name: Lecture 7 samples
-            dir: lectures/07-app-end-to-end/code
-            projects: basics/journal basics/events
+            dir: course/lecture-07/code
+            projects: Todo.Tests
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-dotnet@v5
@@ -66,10 +63,10 @@ jobs:
         with:
           global-json-file: global.json
       - name: Apply the change over the solution
-        run: cp -r lectures/07-app-end-to-end/code/morning/. .
+        run: cp -r course/lecture-07/code/morning/src course/lecture-07/code/morning/tests .
       - name: Tests of all layers
         run: |
-          for layer in Domain.Tests Application.Tests Infrastructure.Tests Presentation.Tests ArchitectureTests; do
+          for layer in Domain.Tests Application.Tests Infrastructure.Tests Presentation.Tests ArchitectureTests Api.Tests; do
             dotnet run --project "tests/GymBooking.$layer"
           done
 
@@ -82,15 +79,24 @@ jobs:
       matrix:
         include:
           - name: Lecture 3, quick versions
-            dir: lectures/03-clean-architecture/code
+            dir: course/lecture-03/code/03
             projects: quick-1-first-evening quick-2-week-later quick-3-two-changes
           - name: Lecture 3, clean version
-            dir: lectures/03-clean-architecture/code
+            dir: course/lecture-03/code/03
             projects: clean/src/GymBooking.Maui
           - name: Lecture 7, quick version with the morning plan
-            dir: lectures/03-clean-architecture/code
-            overlay: lectures/07-app-end-to-end/code/quick-morning
+            dir: course/lecture-03/code/03
+            overlay: course/lecture-07/code/quick-morning
             projects: quick-3-two-changes
+          - name: Lecture 4, catalogue of controls
+            dir: course/lecture-04/code
+            projects: Cafe
+          - name: Lecture 5, to-do list
+            dir: course/lecture-05/code
+            projects: Todo.App
+          - name: Lecture 6, forecast
+            dir: course/lecture-06/code
+            projects: Forecast.App
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-dotnet@v5
@@ -102,6 +108,12 @@ jobs:
           java-version: '17'
       - name: Install MAUI Android workload
         run: dotnet workload install maui-android
+      - name: Install the Android platform the SDK asks for
+        # Машина GitHub має Android SDK, але не обов'язково саме ту платформу, якої потребує навантаження.
+        run: >
+          dotnet build src/GymBooking.Maui/GymBooking.Maui.csproj -f net11.0-android -t:InstallAndroidDependencies
+          -p:AndroidSdkDirectory="$ANDROID_HOME" -p:JavaSdkDirectory="$JAVA_HOME"
+          -p:AcceptAndroidSDKLicenses=true
       - name: Apply overlay
         if: matrix.overlay
         run: cp ${{ matrix.overlay }}/*.cs ${{ matrix.dir }}/quick-3-two-changes/
@@ -112,9 +124,9 @@ jobs:
             dotnet build "$project" -f net11.0-android
           done
 
-  # Лекція 6: картка заняття; розмітку перевіряє компілятор XAML.
+  # Лекція 5: картка заняття; розмітку перевіряє компілятор XAML.
   cards:
-    name: Lecture 6, session card
+    name: Lecture 5, session card
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -124,4 +136,4 @@ jobs:
       - name: Install MAUI Android workload
         run: dotnet workload install maui-android
       - name: Build with compiled bindings
-        run: dotnet build lectures/06-presentation-mvvm-maui/code/cards -c Release
+        run: dotnet build course/lecture-05/code/cards -c Release

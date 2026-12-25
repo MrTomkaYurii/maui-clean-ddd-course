@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Cafe"
+             x:Class="Cafe.Pages.PopupPage"
+             Title="Власне вікно">
+    <Grid>
+        <VerticalStackLayout Padding="16" Spacing="12">
+            <Label Text="Капучино" FontSize="28" />
+            <Label Text="65 грн" />
+            <Button Text="Замовити" Clicked="OnOpen" />
+        </VerticalStackLayout>
+
+        <!-- Шар поверх сторінки: напівпрозоре тло і картка знизу. -->
+        <Grid x:Name="Sheet" BackgroundColor="#80000000" IsVisible="False">
+            <Border VerticalOptions="End" BackgroundColor="White" Padding="20" StrokeThickness="0"
+                    StrokeShape="RoundRectangle 20,20,0,0">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Дякуємо!" FontSize="22" FontAttributes="Bold" />
+                    <Label Text="Замовлення 17 буде готове за 5 хвилин." />
+                    <Button Text="Зрозуміло" Clicked="OnClose" />
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+    </Grid>
+</ContentPage>

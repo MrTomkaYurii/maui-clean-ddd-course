@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!--
+    Web API студії: другий вхід у ті самі сценарії. Проєкт знає про HTTP, JSON і токени;
+    правил студії тут немає, їх виконують Application і Domain.
+  -->
+  <PropertyGroup>
+    <TargetFramework>$(NetVersion)</TargetFramework>
+    <RootNamespace>GymBooking.Api</RootNamespace>
+    <UserSecretsId>gymbooking-api</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\GymBooking.Application\GymBooking.Application.csproj" />
+    <ProjectReference Include="..\GymBooking.Infrastructure\GymBooking.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
+    <PackageReference Include="Scalar.AspNetCore" />
+  </ItemGroup>
+</Project>

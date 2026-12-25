@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="NetArchTest.Rules" />
+    <ProjectReference Include="../Shop/Shop.csproj" />
+    <Using Include="Xunit" /><Using Include="Shouldly" />
+  </ItemGroup>
+</Project>

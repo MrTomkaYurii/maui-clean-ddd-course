@@ -1,3 +1,5 @@
+using GymBooking.Application.Abstractions.Behaviors;
+using MediatR;
 using GymBooking.Application.Abstractions.Events;
 using GymBooking.Application.Abstractions.Messaging;
 using GymBooking.Application.Abstractions.Validation;
@@ -38,8 +40,7 @@ namespace GymBooking.Application;
 /// Реєстрація сервісів шару застосунку в контейнері залежностей.
 /// Кожен шар сам знає, що в ньому є, і сам себе реєструє:
 /// composition root (MauiProgram) лише викликає AddApplication().
-/// Реєстрація явна, рядок за рядком: без сканування збірок і без рефлексії,
-/// тож її легко читати і вона не ламається під час trimming (лекція 7).
+/// Обробники знаходить MediatR, поведінки й валідатори перелічено явно.
 /// </summary>
 public static class DependencyInjection
 {
@@ -49,50 +50,33 @@ public static class DependencyInjection
         services.AddScoped<IDispatcher, Dispatcher>();
         services.AddScoped<IDomainEventPublisher, DomainEventPublisher>();
 
-        // Розклад: команди.
-        services.AddCommandHandler<AddTrainer, TrainerId, AddTrainerHandler>();
-        services.AddCommandHandler<AddHall, HallId, AddHallHandler>();
-        services.AddCommandHandler<DeactivateTrainer, DeactivateTrainerHandler>()
-            .AddValidator<DeactivateTrainer, DeactivateTrainerValidator>();
-        services.AddCommandHandler<ScheduleSession, ClassSessionId, ScheduleSessionHandler>()
-            .AddValidator<ScheduleSession, ScheduleSessionValidator>();
-        services.AddCommandHandler<BookSession, BookingOutcome, BookSessionHandler>()
-            .AddValidator<BookSession, BookSessionValidator>();
-        services.AddCommandHandler<CancelBooking, CancelBookingHandler>()
-            .AddValidator<CancelBooking, CancelBookingValidator>();
-        services.AddCommandHandler<MarkAttendance, MarkAttendanceHandler>()
-            .AddValidator<MarkAttendance, MarkAttendanceValidator>();
-        services.AddCommandHandler<CancelSession, CancelSessionHandler>()
-            .AddValidator<CancelSession, CancelSessionValidator>();
-        services.AddCommandHandler<RecordNoShow, RecordNoShowHandler>()
-            .AddValidator<RecordNoShow, RecordNoShowValidator>();
-        services.AddCommandHandler<LeaveWaitlist, LeaveWaitlistHandler>()
-            .AddValidator<LeaveWaitlist, LeaveWaitlistValidator>();
+        // Обробники команд і запитів MediatR знаходить сам: скануванням збірки Application.
+        // Порядок поведінок має значення: перша зареєстрована стоїть зовні (лекція 3, розділ 3.15).
+        services.AddMediatR(configuration =>
+        {
+            configuration.Lifetime = ServiceLifetime.Scoped;
+            configuration.RegisterServicesFromAssembly(ApplicationAssembly.Reference);
+            configuration.AddOpenBehavior(typeof(LoggingBehavior<,>));
+            configuration.AddOpenBehavior(typeof(ValidationBehavior<,>));
+        });
 
-        // Розклад: запити.
-        services.AddQueryHandler<GetSchedule, IReadOnlyList<SessionSummaryDto>, GetScheduleHandler>()
-            .AddValidator<GetSchedule, GetScheduleValidator>();
-        services.AddQueryHandler<GetSessionDetails, SessionDetailsDto, GetSessionDetailsHandler>()
-            .AddValidator<GetSessionDetails, GetSessionDetailsValidator>();
-        services.AddQueryHandler<GetStudioResources, StudioResourcesDto, GetStudioResourcesHandler>();
-        services.AddQueryHandler<GetStudio, StudioDto, GetStudioHandler>();
-
-        // Абонементи.
-        services.AddCommandHandler<RegisterMember, MemberId, RegisterMemberHandler>();
-        services.AddCommandHandler<PurchaseMembership, MembershipId, PurchaseMembershipHandler>()
-            .AddValidator<PurchaseMembership, PurchaseMembershipValidator>();
-        services.AddCommandHandler<FreezeMembership, FreezeMembershipHandler>()
-            .AddValidator<FreezeMembership, FreezeMembershipValidator>();
-        services.AddQueryHandler<GetMemberMemberships, IReadOnlyList<MembershipDto>, GetMemberMembershipsHandler>()
-            .AddValidator<GetMemberMemberships, GetMemberMembershipsValidator>();
-        services.AddQueryHandler<SearchMembers, IReadOnlyList<MemberSummaryDto>, SearchMembersHandler>()
-            .AddValidator<SearchMembers, SearchMembersValidator>();
-        services.AddQueryHandler<GetMemberProfile, MemberProfileDto, GetMemberProfileHandler>()
+        // Валідатори. Їх викликає ValidationBehavior; забутий рядок виявляє тест.
+        services
+            .AddValidator<DeactivateTrainer, DeactivateTrainerValidator>()
+            .AddValidator<ScheduleSession, ScheduleSessionValidator>()
+            .AddValidator<BookSession, BookSessionValidator>()
+            .AddValidator<CancelBooking, CancelBookingValidator>()
+            .AddValidator<MarkAttendance, MarkAttendanceValidator>()
+            .AddValidator<CancelSession, CancelSessionValidator>()
+            .AddValidator<RecordNoShow, RecordNoShowValidator>()
+            .AddValidator<LeaveWaitlist, LeaveWaitlistValidator>()
+            .AddValidator<GetSchedule, GetScheduleValidator>()
+            .AddValidator<GetSessionDetails, GetSessionDetailsValidator>()
+            .AddValidator<PurchaseMembership, PurchaseMembershipValidator>()
+            .AddValidator<FreezeMembership, FreezeMembershipValidator>()
+            .AddValidator<GetMemberMemberships, GetMemberMembershipsValidator>()
+            .AddValidator<SearchMembers, SearchMembersValidator>()
             .AddValidator<GetMemberProfile, GetMemberProfileValidator>();
-
-        // Опубліковані запити Абонементів для інших контекстів (ADR-0006).
-        services.AddQueryHandler<CheckVisitAllowance, VisitAllowance, CheckVisitAllowanceHandler>();
-        services.AddQueryHandler<GetMemberNames, IReadOnlyDictionary<MemberId, string>, GetMemberNamesHandler>();
 
         // Політики між контекстами (P2).
         services.AddScoped<ConsumeVisitPolicy>();
@@ -104,46 +88,18 @@ public static class DependencyInjection
     }
 
     // Атрибут DynamicallyAccessedMembers на параметрах типу каже інструменту trimming, що конструктори
-    // обробника потрібні контейнеру під час виконання (лекція 7, розділ 2.4). Без нього збирання Release
+    // обробника потрібні контейнеру під час виконання (лекція 7, розділ 7.8). Без нього збирання Release
     // попереджає IL2091. Зараз наші збірки trimming не обрізає, але в режимі full, де обрізається все,
     // контейнер міг би не знайти конструктора обробника.
 
     /// <summary>
-    /// Реєструє обробник команди без результату, загорнутий у декоратор валідації.
-    /// Контейнер видає за інтерфейсом уже декорований обробник; сам клас обробника
-    /// доступний лише за власним типом.
+    /// Замінює обробник запиту іншим: так Infrastructure підставляє читання просто з бази.
+    /// Контейнер видає останню реєстрацію, а поведінки конвеєра лишаються тими самими.
     /// </summary>
-    public static IServiceCollection AddCommandHandler<TCommand, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] THandler>(this IServiceCollection services)
-        where TCommand : ICommand
-        where THandler : class, ICommandHandler<TCommand>
-    {
-        services.AddScoped<THandler>();
-        services.AddScoped<ICommandHandler<TCommand>>(sp => new ValidatingCommandHandler<TCommand>(
-            sp.GetRequiredService<THandler>(), sp.GetServices<IValidator<TCommand>>()));
-        return services;
-    }
-
-    /// <summary>Те саме для команди з результатом.</summary>
-    public static IServiceCollection AddCommandHandler<TCommand, TResult, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] THandler>(this IServiceCollection services)
-        where TCommand : ICommand<TResult>
-        where THandler : class, ICommandHandler<TCommand, TResult>
-    {
-        services.AddScoped<THandler>();
-        services.AddScoped<ICommandHandler<TCommand, TResult>>(sp => new ValidatingCommandHandler<TCommand, TResult>(
-            sp.GetRequiredService<THandler>(), sp.GetServices<IValidator<TCommand>>()));
-        return services;
-    }
-
-    /// <summary>Те саме для запиту.</summary>
-    public static IServiceCollection AddQueryHandler<TQuery, TResult, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] THandler>(this IServiceCollection services)
+    public static IServiceCollection ReplaceQueryHandler<TQuery, TResult, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] THandler>(this IServiceCollection services)
         where TQuery : IQuery<TResult>
-        where THandler : class, IQueryHandler<TQuery, TResult>
-    {
-        services.AddScoped<THandler>();
-        services.AddScoped<IQueryHandler<TQuery, TResult>>(sp => new ValidatingQueryHandler<TQuery, TResult>(
-            sp.GetRequiredService<THandler>(), sp.GetServices<IValidator<TQuery>>()));
-        return services;
-    }
+        where THandler : class, IQueryHandler<TQuery, TResult> =>
+        services.Replace(ServiceDescriptor.Scoped<IRequestHandler<TQuery, Result<TResult>>, THandler>());
 
     /// <summary>Додає валідатор до команди або запиту. Валідаторів може бути кілька.</summary>
     public static IServiceCollection AddValidator<T, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TValidator>(this IServiceCollection services)

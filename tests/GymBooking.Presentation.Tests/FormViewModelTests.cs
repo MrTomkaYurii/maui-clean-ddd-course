@@ -1,3 +1,5 @@
+using GymBooking.Application.Membership.FreezeMembership;
+using GymBooking.Application.Membership.GetMemberMemberships;
 using GymBooking.Application.Membership.PurchaseMembership;
 using GymBooking.Application.Membership.RegisterMember;
 using GymBooking.Application.Scheduling.BookSession;
@@ -194,5 +196,100 @@ public sealed class MemberFormsTests
 
         ui.Dialogs.Toasts.ShouldHaveSingleItem().ShouldBe("Місць немає: Марта Бойко у листі очікування, позиція 2");
         ui.Navigator.BackCount.ShouldBe(1);
+    }
+}
+
+public sealed class FreezeMembershipViewModelTests
+{
+    private static readonly Guid MembershipId = Guid.NewGuid();
+
+    private static FreezeMembershipViewModel Open(Ui ui)
+    {
+        var vm = new FreezeMembershipViewModel(ui.Sender, ui.Navigator, ui.Clock, ui.Dialogs, ui.Errors);
+        vm.ApplyParameters(new Dictionary<string, object> { [Routes.MembershipIdParameter] = MembershipId });
+        return vm;
+    }
+
+    [Fact]
+    public void Form_offers_a_week_from_today_and_tells_its_length()
+    {
+        var vm = Open(new Ui());
+
+        vm.FromDate.ShouldBe(new DateTime(2027, 2, 1));
+        vm.ToDate.ShouldBe(new DateTime(2027, 2, 7));
+        vm.Summary.ShouldStartWith("Пауза 7 днів");
+    }
+
+    [Fact]
+    public void Summary_follows_the_dates()
+    {
+        var vm = Open(new Ui());
+
+        vm.ToDate = new DateTime(2027, 2, 1);
+        vm.Summary.ShouldStartWith("Пауза 1 день");
+        vm.FromDate = new DateTime(2027, 2, 3);
+        vm.Summary.ShouldBe("Останній день паузи раніший за перший.");
+    }
+
+    [Fact]
+    public async Task Saved_freeze_returns_to_the_member_card()
+    {
+        var ui = new Ui();
+        ui.Sender.On<FreezeMembership>(_ => Result.Success());
+        var vm = Open(ui);
+
+        await vm.SaveCommand.ExecuteAsync(null);
+
+        ui.Sender.SentOf<FreezeMembership>().ShouldHaveSingleItem()
+            .ShouldBe(new FreezeMembership(MembershipId, new DateOnly(2027, 2, 1), new DateOnly(2027, 2, 7)));
+        ui.Dialogs.Toasts.ShouldHaveSingleItem().ShouldStartWith("Абонемент заморожено до");
+        ui.Navigator.BackCount.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Refusal_stays_on_the_form_until_a_date_changes()
+    {
+        var ui = new Ui();
+        ui.Sender.On<FreezeMembership>(_ => MembershipErrors.FreezeTooLong);
+        var vm = Open(ui);
+
+        await vm.SaveCommand.ExecuteAsync(null);
+
+        vm.FormError.ShouldBe(MembershipErrors.FreezeTooLong.Message);
+        ui.Navigator.BackCount.ShouldBe(0);
+        vm.ToDate = new DateTime(2027, 2, 5);
+        vm.FormError.ShouldBeNull();
+    }
+
+    [Theory]
+    [InlineData(MembershipStatus.Active, false, true)]
+    [InlineData(MembershipStatus.Upcoming, false, true)]
+    [InlineData(MembershipStatus.Active, true, false)]
+    [InlineData(MembershipStatus.Exhausted, false, false)]
+    [InlineData(MembershipStatus.Expired, false, false)]
+    public void Freeze_button_is_offered_only_where_it_can_work(MembershipStatus status, bool frozenBefore, bool expected)
+    {
+        DateOnly? frozen = frozenBefore ? new DateOnly(2027, 1, 10) : null;
+        var card = new MembershipCardViewModel(new MembershipDto(
+            MembershipId, "Стандарт", 8, 5, new DateOnly(2027, 1, 5), new DateOnly(2027, 2, 10), frozen, frozen, status));
+
+        card.CanFreeze.ShouldBe(expected);
+    }
+
+    [Theory]
+    [InlineData(MembershipStatus.Active, null)]
+    [InlineData(MembershipStatus.Frozen, "після паузи")]
+    [InlineData(MembershipStatus.Expired, "Оформіть новий")]
+    public void Member_card_explains_why_booking_is_impossible(MembershipStatus status, string? expected)
+    {
+        var ui = new Ui();
+        var vm = new MemberDetailsViewModel(ui.Sender, ui.Navigator, ui.Clock, ui.Dialogs, ui.Errors)
+        {
+            Memberships = [new MembershipCardViewModel(new MembershipDto(
+                MembershipId, "Стандарт", 8, 5, new DateOnly(2027, 1, 5), new DateOnly(2027, 2, 10), null, null, status))],
+        };
+
+        (vm.MembershipHint ?? string.Empty).ShouldContain(expected ?? string.Empty);
+        (vm.MembershipHint is null).ShouldBe(expected is null);
     }
 }

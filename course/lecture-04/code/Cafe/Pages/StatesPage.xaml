@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Cafe"
+             x:Class="Cafe.Pages.StatesPage"
+             Title="Візуальні стани">
+    <ContentPage.Resources>
+        <Style x:Key="Order" TargetType="Button">
+            <Setter Property="VisualStateManager.VisualStateGroups">
+                <VisualStateGroupList>
+                    <VisualStateGroup x:Name="CommonStates">
+                        <VisualState x:Name="Normal" />
+                        <VisualState x:Name="Pressed">
+                            <VisualState.Setters>
+                                <Setter Property="Scale" Value="0.94" />
+                                <Setter Property="BackgroundColor" Value="#4A3424" />
+                            </VisualState.Setters>
+                        </VisualState>
+                        <VisualState x:Name="Disabled">
+                            <VisualState.Setters>
+                                <Setter Property="BackgroundColor" Value="#D8CABB" />
+                                <Setter Property="TextColor" Value="#6B5E54" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateGroupList>
+            </Setter>
+        </Style>
+    </ContentPage.Resources>
+    <VerticalStackLayout Padding="16" Spacing="12">
+        <Button Text="Звичайна" Style="{StaticResource Order}" />
+        <Button Text="Натисніть і тримайте" Style="{StaticResource Order}" />
+        <Button Text="Вимкнена" Style="{StaticResource Order}" IsEnabled="False" />
+    </VerticalStackLayout>
+</ContentPage>

@@ -1,0 +1,4 @@
+<map id="save_map" name="save_map">
+<area shape="rect" id="id1" href="банк" title="банк" alt="" coords="189,255,308,286"/>
+<area shape="rect" id="id2" href="оплачено" title="оплачено" alt="" coords="34,385,154,417"/>
+</map>

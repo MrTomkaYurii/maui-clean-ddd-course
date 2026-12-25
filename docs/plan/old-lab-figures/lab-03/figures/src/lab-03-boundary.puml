@@ -1,0 +1,38 @@
+@startuml
+!include ../../../theme.puml
+skinparam nodesep 40
+skinparam ranksep 50
+package "Контекст А (основний піддомен)" {
+  package "Межа узгодженості агрегата" as B #line.dashed {
+    class "ОсновнийАгрегат" as Root <<корінь>> $focus {
+      + Id : ОсновнийId
+      - _дочірні : List<ДочірняСутність>
+      + Дочірні : IReadOnlyList<ДочірняСутність>
+      + Дія(…, now) : Result
+      # Raise(IDomainEvent)
+    }
+    class "ДочірняСутність" as Child {
+      + Id : ДочірняId
+      + Стан : enum
+      ~ Змінити(…)
+    }
+    class "ЗначенняА" as VO1 <<value object>>
+    Root *-- "0..*" Child
+    Root *-- VO1
+  }
+  class "МалийАгрегат" as Small <<корінь>> {
+    + Id : МалийId
+  }
+}
+package "Контекст Б" {
+  class "ІншийАгрегат" as Other <<корінь>> {
+    + Id : ІншийId
+  }
+}
+Root --> Small : лише МалийId
+Child --> Other : лише ІншийId\n(тип Id у SharedKernel)
+note bottom of B
+  усередині: усе, що мусить бути
+  узгодженим після кожної дії
+end note
+@enduml

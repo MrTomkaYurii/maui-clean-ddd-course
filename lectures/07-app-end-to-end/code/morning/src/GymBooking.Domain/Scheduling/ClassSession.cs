@@ -33,7 +33,7 @@ public sealed class ClassSession : AggregateRoot<ClassSessionId>
 
     /// <summary>
     /// Конструктор для EF Core. Він лише відновлює (reconstitution) заняття, яке колись створила фабрика
-    /// <see cref="Schedule"/>, тому інваріанти тут не перевіряються (лекція 3, розділ 2.7; лекція 5, розділ 1.4).
+    /// <see cref="Schedule"/>, тому інваріанти тут не перевіряються (лекція 2, крок 2.6; лекція 5, крок 5.2).
     /// Закритий модифікатор не дає викликати його ні з якого іншого коду.
     /// </summary>
 #pragma warning disable CS8618 // Властивості заповнить EF Core одразу після створення об'єкта.
@@ -108,7 +108,7 @@ public sealed class ClassSession : AggregateRoot<ClassSessionId>
 
     /// <summary>
     /// Те саме правило без екземпляра агрегата. Ним користуються моделі читання, які отримують
-    /// з бази лише кілька колонок заняття (лекція 5, розділ 2.5): правило лишається в домені в одному місці.
+    /// з бази лише кілька колонок заняття (лекція 5, крок 5.9): правило лишається в домені в одному місці.
     /// </summary>
     public static SessionPhase PhaseOf(bool isCancelled, TimeSlot slot, DateTimeOffset now)
     {

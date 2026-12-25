@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Cafe"
+             x:Class="Cafe.Pages.BorderPage"
+             Title="Border">
+    <VerticalStackLayout Padding="16" Spacing="20">
+        <Border Stroke="{StaticResource Brand}" StrokeThickness="2" Padding="16"
+                StrokeShape="RoundRectangle 16">
+            <Label Text="Рамка із заокругленими кутами" />
+        </Border>
+        <Border Stroke="{StaticResource Danger}" StrokeDashArray="6,4" StrokeThickness="2" Padding="16"
+                StrokeShape="RoundRectangle 0,24,0,24">
+            <Label Text="Пунктир, заокруглено два кути" />
+        </Border>
+        <Border StrokeThickness="0" Padding="16" BackgroundColor="White" StrokeShape="RoundRectangle 12">
+            <Border.Shadow>
+                <Shadow Brush="Black" Opacity="0.3" Radius="12" Offset="0,4" />
+            </Border.Shadow>
+            <Label Text="Без лінії, з тінню" />
+        </Border>
+    </VerticalStackLayout>
+</ContentPage>

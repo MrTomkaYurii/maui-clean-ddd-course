@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:core="clr-namespace:Todo.Core;assembly=Todo.Core"
+             x:Class="Todo.App.Pages.SilentPage"
+             x:DataType="core:SilentCounter"
+             Title="Мовчазний лічильник">
+    <ContentPage.BindingContext>
+        <core:SilentCounter />
+    </ContentPage.BindingContext>
+
+    <VerticalStackLayout Padding="16" Spacing="12">
+        <Label Text="{Binding Count, StringFormat='Зроблено справ: {0}'}" FontSize="24" />
+        <Button Text="Ще одна" Clicked="OnAdd" />
+    </VerticalStackLayout>
+</ContentPage>

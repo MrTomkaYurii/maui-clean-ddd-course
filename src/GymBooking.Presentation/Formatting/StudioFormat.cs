@@ -4,7 +4,7 @@ namespace GymBooking.Presentation.Formatting;
 
 /// <summary>
 /// Форматування дат і часу для екранів. Час завжди переводиться в пояс студії з TimeProvider:
-/// база зберігає моменти в UTC (лекція 5), а людина хоче бачити «09:00», а не «07:00».
+/// база зберігає моменти в UTC (лекція 5, розділ 5.11), а людина хоче бачити «09:00», а не «07:00».
 /// Культура задана явно: застосунок україномовний незалежно від мови системи.
 /// </summary>
 public static class StudioFormat
@@ -28,7 +28,7 @@ public static class StudioFormat
     public static string ShortDate(DateOnly date) => date.ToString("d MMM yyyy", Culture);
 
     /// <summary>Скорочена назва дня тижня: «пн».</summary>
-    public static string DayOfWeekShort(DateOnly date) => Culture.DateTimeFormat.GetShortestDayName(date.DayOfWeek);
+    public static string DayOfWeekShort(DateOnly date) => Culture.DateTimeFormat.GetAbbreviatedDayName(date.DayOfWeek);
 
     /// <summary>Правильна форма слова після числа: 1 місце, 2 місця, 5 місць.</summary>
     public static string Plural(int count, string one, string few, string many)

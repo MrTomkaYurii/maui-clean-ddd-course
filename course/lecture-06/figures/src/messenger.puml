@@ -1,0 +1,16 @@
+@startuml
+!include ../../../diagrams/theme.puml
+hide footbox
+participant "TokenHandler" as t
+participant "Messenger" as m
+participant "App" as a
+participant "Список" as l
+a -> m : цікавить SignedOut
+l -> m : цікавить SignedOut
+... людина працює ...
+t -> m : Send(SignedOut)
+m -> a : SignedOut
+note right of a : відкрити вхід
+m -> l : SignedOut
+note right of l : забути дані
+@enduml

@@ -1,0 +1,4 @@
+== order
+Ганна: 5 речей на 2109,00 грн
+Refusal { Code = EmptyCart, Message = Кошик порожній. }
+Refusal { Code = PaymentRefused, Message = Банк не прийняв оплату. }

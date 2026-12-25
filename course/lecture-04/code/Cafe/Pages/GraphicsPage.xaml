@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Cafe"
+             x:Class="Cafe.Pages.GraphicsPage"
+             Title="GraphicsView"
+             xmlns:controls="clr-namespace:Cafe.Controls">
+    <HorizontalStackLayout Padding="16" Spacing="24" VerticalOptions="Start">
+        <GraphicsView WidthRequest="80" HeightRequest="110">
+            <GraphicsView.Drawable>
+                <controls:CupDrawable Level="0.25" />
+            </GraphicsView.Drawable>
+        </GraphicsView>
+        <GraphicsView WidthRequest="80" HeightRequest="110">
+            <GraphicsView.Drawable>
+                <controls:CupDrawable Level="0.8" />
+            </GraphicsView.Drawable>
+        </GraphicsView>
+    </HorizontalStackLayout>
+</ContentPage>

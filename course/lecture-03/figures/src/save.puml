@@ -1,0 +1,18 @@
+@startuml
+!include ../../../diagrams/theme.puml
+participant "PlaceOrderHandler" as H
+participant "Order" as O
+participant "IPayments" as P
+participant "IOrders" as R
+participant "IUnitOfWork" as U
+H -> O : Create(customer, lines)
+H -> P : ChargeAsync(id, total, token)
+alt банк відмовив
+  H --> H : повернути PaymentRefused
+else оплачено
+  H -> O : MarkPaid(paymentId)
+  H -> R : Add(order)
+  H -> U : SaveAsync()
+  note right of U : усі зміни дії разом
+end
+@enduml

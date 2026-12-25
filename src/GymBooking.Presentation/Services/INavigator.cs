@@ -20,6 +20,7 @@ public interface INavigationTarget
 /// <summary>Маршрути застосунку. Абсолютний маршрут (з «//») замінює весь стек сторінок.</summary>
 public static class Routes
 {
+    public const string SignIn = "//sign-in";
     public const string Schedule = "//main/schedule";
     public const string Members = "//main/members";
     public const string Studio = "//main/studio";
@@ -29,9 +30,12 @@ public static class Routes
     public const string MemberDetails = "member";
     public const string RegisterMember = "new-member";
     public const string PurchaseMembership = "new-membership";
+    public const string FreezeMembership = "freeze-membership";
     public const string NewTrainer = "new-trainer";
     public const string NewHall = "new-hall";
 
     public const string SessionIdParameter = "sessionId";
     public const string MemberIdParameter = "memberId";
+    public const string MembershipIdParameter = "membershipId";
+    public const string ReasonParameter = "reason";
 }

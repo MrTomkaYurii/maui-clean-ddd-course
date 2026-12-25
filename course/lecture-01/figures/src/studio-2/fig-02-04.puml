@@ -1,0 +1,30 @@
+@startuml
+!include ../../../../diagrams/theme.puml
+left to right direction
+package "Анемічна модель" as A {
+class AnemicSession {
++int Capacity «get; set»
++List<MemberId> Booked «get; set»
++List<MemberId> Waitlist «get; set»
+}
+class BookingService {
++Book(session, member)
+}
+class QuickBookingService {
++BookWalkIn(session, member)
+}
+BookingService --> AnemicSession : перевіряє\nі змінює
+QuickBookingService --> AnemicSession : змінює
+}
+package "Багата модель" as B {
+class GuardedSession #DCE6F2 {
+-_booked
+-_waitlist
++Capacity «get»
+--
++Book(member)
+}
+class "будь-який код" as X
+X --> GuardedSession : просить\nBook(member)
+}
+@enduml

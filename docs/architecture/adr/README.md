@@ -9,12 +9,14 @@
 | --- | --- | --- |
 | [0001](0001-clean-architecture.md) | Clean Architecture з п'ятьма проєктами | прийнято |
 | [0002](0002-dotnet-11.md) | Цільова платформа .NET 11 і .NET MAUI 11 | прийнято |
-| [0003](0003-no-commercial-libraries.md) | Без MediatR, AutoMapper і FluentAssertions | прийнято |
+| [0003](0003-no-commercial-libraries.md) | MediatR 12 за власним інтерфейсом, без AutoMapper і FluentAssertions | прийнято |
 | [0004](0004-xunit-v3-mtp.md) | xUnit v3 на Microsoft.Testing.Platform | прийнято |
 | [0005](0005-contexts-as-namespaces.md) | Обмежені контексти як простори імен усередині шарів | прийнято |
 | [0006](0006-membership-acl.md) | Шар захисту між розкладом і абонементами | прийнято |
 | [0007](0007-persistence-ef-core-sqlite-outbox.md) | Збереження агрегатів: EF Core, одна локальна база SQLite і outbox | прийнято |
 | [0008](0008-release-versioning-diagnostics.md) | Випуск: версії, підпис пакета, демодані і журнал на пристрої | прийнято |
+| [0009](0009-web-api-minimal.md) | Web API на Minimal API поверх наявних сценаріїв | прийнято |
+| [0010](0010-client-server.md) | Застосунок працює із сервером через ті самі порти | прийнято |
 
 ## Шаблон
 

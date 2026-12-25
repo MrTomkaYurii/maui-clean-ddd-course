@@ -1,0 +1,17 @@
+@startuml
+!include ../../../../diagrams/theme.puml
+actor "Планшет 1" as A
+actor "Планшет 2" as B
+participant "лічильник\nFreePlaces" as F
+participant "список\nBooked" as L
+A -> F : є місце?
+F --> A : 1
+B -> F : є місце?
+F --> B : 1
+note over A, B #DCE6F2 : обидва бачать одне й те саме місце
+A -> L : Add(Олена)
+A -> F : −1
+B -> L : Add(Ігор)
+B -> F : −1
+note over F, L #DCE6F2 : FreePlaces = −1, записано двоє
+@enduml

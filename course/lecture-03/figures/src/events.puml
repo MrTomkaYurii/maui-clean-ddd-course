@@ -1,0 +1,12 @@
+@startuml
+!include ../../../diagrams/theme.puml
+class PlaceOrderHandler <<оформлення>> #DCE6F2
+class OrderPlaced <<подія>> #DCE6F2
+class PackBox <<склад>>
+class SendLetter <<пошта>>
+class AddBonus <<бонуси>>
+PlaceOrderHandler .right.> OrderPlaced : повідомляє
+OrderPlaced <.. PackBox
+OrderPlaced <.. SendLetter : слухає
+OrderPlaced <.. AddBonus
+@enduml

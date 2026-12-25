@@ -1,0 +1,19 @@
+@startuml
+!include ../../../diagrams/theme.puml
+actor "Користувач" as U
+participant "Android" as S
+participant "MainApplication" as MA
+participant "MauiProgram" as MP
+participant "App" as AP
+participant "Window" as W
+participant "Перша сторінка" as P
+U -> S : дотик до іконки
+S -> MA : створити процес
+MA -> MP : CreateMauiApp()
+MP --> MA : застосунок зібрано
+S -> AP : MainActivity просить вікно
+AP -> W : CreateWindow()
+W -> P : показати
+P -> P : OnAppearing()
+P --> U : екран замість заставки
+@enduml

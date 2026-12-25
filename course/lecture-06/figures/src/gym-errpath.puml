@@ -1,0 +1,13 @@
+@startuml
+!include ../../../diagrams/theme.puml
+hide footbox
+participant "RegisterMember\nHandler" as h
+participant "ResultHttp" as r
+participant "StudioApiClient" as c
+participant "FormFieldMap" as f
+actor Марина as m
+h --> r : Error BR-13
+r --> c : відмова: detail і code
+c --> f : Error BR-13, той самий текст
+f --> m : текст під полем «Телефон»
+@enduml

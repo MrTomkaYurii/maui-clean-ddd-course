@@ -1,0 +1,5 @@
+без індексу: SCAN Loans
+  середній час 30,561 мс
+
+з індексом: SEARCH Loans USING COVERING INDEX IX_Loans_ReaderId (ReaderId=?)
+  середній час 0,012 мс

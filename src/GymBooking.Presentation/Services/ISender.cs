@@ -5,7 +5,7 @@ namespace GymBooking.Presentation.Services;
 
 /// <summary>
 /// Те саме, що <see cref="IDispatcher"/>, але кожне повідомлення виконується у власній області
-/// залежностей, тобто з власним DbContext (лекція 6, розділ 1.5). ViewModel живе стільки,
+/// залежностей, тобто з власним DbContext (лекція 5, розділ 5.11). ViewModel живе стільки,
 /// скільки відкритий екран, а контекст бази має жити одну операцію.
 /// </summary>
 public interface ISender

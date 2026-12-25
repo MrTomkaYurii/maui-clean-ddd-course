@@ -1,3 +1,4 @@
+using CommunityToolkit.Mvvm.Messaging;
 using GymBooking.Presentation.Services;
 using GymBooking.Presentation.ViewModels.Members;
 using GymBooking.Presentation.ViewModels.Schedule;
@@ -17,10 +18,13 @@ public static class DependencyInjection
     {
         services.AddSingleton<ISender, ScopedSender>();
         services.AddTransient<DemoStudioSeeder>();
+        services.AddSingleton<IMessenger>(WeakReferenceMessenger.Default);
+        services.AddSingleton<IStudioAccount, LocalAccount>();
 
         // ViewModels тимчасові: кожен відкритий екран отримує свою, і стан попереднього відвідування
         // не просочується в наступне. Те саме стосується сторінок у MauiProgram.
         services.AddTransient<StartupViewModel>();
+        services.AddTransient<SignInViewModel>();
         services.AddTransient<ScheduleViewModel>();
         services.AddTransient<SessionDetailsViewModel>();
         services.AddTransient<NewSessionViewModel>();
@@ -29,6 +33,7 @@ public static class DependencyInjection
         services.AddTransient<MemberDetailsViewModel>();
         services.AddTransient<RegisterMemberViewModel>();
         services.AddTransient<PurchaseMembershipViewModel>();
+        services.AddTransient<FreezeMembershipViewModel>();
         services.AddTransient<StudioViewModel>();
         services.AddTransient<NewTrainerViewModel>();
         services.AddTransient<NewHallViewModel>();

@@ -9,7 +9,7 @@ internal static class AggregateConfiguration
 {
     /// <summary>
     /// Члени типу сутності, які EF Core читає рефлексією (ті самі, що вимагає EntityTypeBuilder).
-    /// Анотація прибирає попередження trimming IL2091 у релізному збиранні (лекція 7, розділ 2.4).
+    /// Анотація прибирає попередження trimming IL2091 у релізному збиранні (лекція 7, розділ 7.8).
     /// </summary>
     private const DynamicallyAccessedMemberTypes EntityMembers =
         DynamicallyAccessedMemberTypes.PublicConstructors | DynamicallyAccessedMemberTypes.NonPublicConstructors
@@ -20,7 +20,7 @@ internal static class AggregateConfiguration
     /// <summary>
     /// Ключ сутності. Ідентифікатор створює домен (<c>Guid.CreateVersion7</c>), а не база.
     /// Без <c>ValueGeneratedNever</c> EF Core вважав би сутність з уже заданим ключем
-    /// наявною і замість INSERT виконав би UPDATE (типова проблема 3 лекції 5).
+    /// наявною і замість INSERT виконав би UPDATE (лекція 2, розділ 2.12).
     /// </summary>
     public static void HasEntityKey<[DynamicallyAccessedMembers(EntityMembers)] TEntity, TId>(this EntityTypeBuilder<TEntity> builder)
         where TEntity : Entity<TId>

@@ -1,0 +1,24 @@
+@startuml
+!include ../../../diagrams/theme.puml
+hide footbox
+actor Олена as h
+participant "Застосунок" as a
+participant "SecureStorage" as k
+participant "Сервер" as s
+h -> a : логін і пароль
+a -> s : POST /login
+s --> a : доступ A1, оновлення R1
+a -> k : зберегти A1, R1
+note over a : пароль забули
+a -> s : POST /reports, Bearer A1
+s --> a : 201
+... минуло десять хвилин ...
+a -> s : POST /reports, Bearer A1
+s --> a : 401
+a -> s : POST /login/refresh, R1
+note right of s : R1 більше не діє
+s --> a : A2, R2
+a -> k : зберегти A2, R2
+a -> s : POST /reports, Bearer A2
+s --> a : 201
+@enduml

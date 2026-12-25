@@ -1,0 +1,29 @@
+@startuml
+!include ../../../../diagrams/theme.puml
+left to right direction
+class ClassSession {
+TrainerId
+HallId
+}
+class Booking {
+MemberId
+}
+class WaitlistEntry {
+MemberId
+}
+class Trainer
+class Hall
+class Member
+class Membership {
+MemberId
+ConsumedBookings
+}
+ClassSession *-- Booking
+ClassSession *-- WaitlistEntry
+ClassSession ..> Trainer : TrainerId
+ClassSession ..> Hall : HallId
+Booking ..> Member : MemberId
+WaitlistEntry ..> Member : MemberId
+Membership ..> Member : MemberId
+Membership ..> Booking : Guid
+@enduml

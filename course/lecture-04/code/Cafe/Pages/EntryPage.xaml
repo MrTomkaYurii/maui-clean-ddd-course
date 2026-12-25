@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Cafe"
+             x:Class="Cafe.Pages.EntryPage"
+             Title="Entry">
+    <VerticalStackLayout Padding="16" Spacing="12">
+        <Entry Placeholder="Ім'я на чашці" MaxLength="12" ClearButtonVisibility="WhileEditing" />
+        <Entry Placeholder="Телефон" Keyboard="Telephone" ReturnType="Next" />
+        <Entry Placeholder="Пошта" Keyboard="Email" />
+        <Entry Text="секрет" IsPassword="True" />
+    </VerticalStackLayout>
+</ContentPage>

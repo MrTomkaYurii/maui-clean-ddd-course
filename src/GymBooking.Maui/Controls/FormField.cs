@@ -1,7 +1,7 @@
 namespace GymBooking.Maui.Controls;
 
 /// <summary>
-/// Поле форми: підпис над полем, рамка, підказка або помилка під полем (лекція 6, розділ 2.6).
+/// Поле форми: підпис над полем, рамка, підказка або помилка під полем (лекція 4, розділ 4.19).
 /// Помилка стоїть поруч із полем, якого стосується, а не в діалозі після натискання «Зберегти»:
 /// людина бачить, що саме виправити, і не мусить запам'ятовувати текст повідомлення.
 /// </summary>
@@ -20,10 +20,10 @@ public sealed class FormField : ContentView
     public static readonly BindableProperty InputProperty = BindableProperty.Create(
         nameof(Input), typeof(View), typeof(FormField), null, propertyChanged: OnChanged);
 
-    private readonly Label _label = new() { FontSize = 14, FontAttributes = FontAttributes.Bold };
+    private readonly Label _label = new() { FontSize = 14, FontFamily = "SofiaSansBold" };
     private readonly Border _frame = new()
     {
-        StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 12 },
+        StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 6 },
         Padding = new Thickness(12, 0),
         MinimumHeightRequest = 52,
     };

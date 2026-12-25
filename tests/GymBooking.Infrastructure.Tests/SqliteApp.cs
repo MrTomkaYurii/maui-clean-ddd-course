@@ -47,7 +47,7 @@ public sealed class SqliteApp : IAsyncDisposable
 
     /// <summary>
     /// Застосунок без підготовленої бази: тест оновлення сам доводить її до старої версії
-    /// і лише потім запускає ініціалізацію (лекція 7, розділ 2.7).
+    /// і лише потім запускає ініціалізацію (лекція 7, розділ 7.13).
     /// </summary>
     public static SqliteApp CreateEmpty() => new(configure: null);
 

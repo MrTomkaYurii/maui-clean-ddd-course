@@ -1,0 +1,21 @@
+@startuml
+!include ../../../../diagrams/theme.puml
+left to right direction
+class "Агрегат" as A #DCE6F2
+class "Сутність" as E
+class "Value object" as V
+class "Строгий Id" as I
+class "Доменна подія" as D
+class "Доменний сервіс" as S
+class "Фабричний метод" as F
+class "Result" as R
+A *-- E : корінь і\nдочірні
+A *-- V
+E --> I : має
+E *-- V
+A ..> I : посилається\nна інші
+A ..> D : породжує
+S ..> A : читає кілька
+F ..> A : створює
+F ..> R : повертає
+@enduml

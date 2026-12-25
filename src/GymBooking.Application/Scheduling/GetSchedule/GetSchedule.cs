@@ -8,7 +8,7 @@ namespace GymBooking.Application.Scheduling.GetSchedule;
 
 /// <summary>
 /// Розклад за період включно з обома кінцями. Прапорець <paramref name="OnlyOpenForBooking"/> залишає
-/// лише заняття, на які ще можна записатися (специфікація <see cref="SessionOpenForBooking"/>, лекція 5).
+/// лише заняття, на які ще можна записатися (специфікація <see cref="SessionOpenForBooking"/>, лекція 2, розділ 2.16).
 /// </summary>
 public sealed record GetSchedule(DateOnly From, DateOnly To, bool OnlyOpenForBooking = false)
     : IQuery<IReadOnlyList<SessionSummaryDto>>;
@@ -56,7 +56,7 @@ public sealed class GetScheduleValidator : IValidator<GetSchedule>
 /// <summary>
 /// Обробник запиту читає агрегати через репозиторії і вручну перетворює їх на DTO.
 /// Це найпростіший варіант (CQRS рівня 0). У застосунку його заміняє <c>EfGetScheduleHandler</c>
-/// з проєкцією просто в SQL (лекція 5); цей обробник лишається еталоном для контрактних тестів.
+/// з проєкцією просто в SQL (лекція 2, розділ 2.16); цей обробник лишається еталоном для контрактних тестів.
 /// </summary>
 public sealed class GetScheduleHandler(
     IClassSessionRepository sessions,

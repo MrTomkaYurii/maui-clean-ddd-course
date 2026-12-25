@@ -1,3 +1,4 @@
+using GymBooking.Domain.SharedKernel;
 using GymBooking.Presentation.Services;
 
 namespace GymBooking.Presentation.Tests.Fakes;
@@ -82,6 +83,29 @@ public sealed class StudioClock(DateTimeOffset now) : TimeProvider
     public override DateTimeOffset GetUtcNow() => now.ToUniversalTime();
 }
 
+public sealed class FakeAccount : IStudioAccount
+{
+    public bool NeedsSignIn { get; set; }
+
+    public string? DisplayName { get; set; }
+
+    public Result Answer { get; set; } = Result.Success();
+
+    public List<string> Logins { get; } = [];
+
+    public Task<Result> SignInAsync(string login, string password, CancellationToken cancellationToken = default)
+    {
+        Logins.Add(login);
+        return Task.FromResult(Answer);
+    }
+
+    public Task SignOutAsync()
+    {
+        NeedsSignIn = true;
+        return Task.CompletedTask;
+    }
+}
+
 /// <summary>Усе, що потрібно ViewModel, в одному місці.</summary>
 public sealed class Ui
 {
@@ -92,6 +116,8 @@ public sealed class Ui
     public FakeNavigator Navigator { get; } = new();
 
     public FakeErrorReporter Errors { get; } = new();
+
+    public FakeAccount Account { get; } = new();
 
     public TimeProvider Clock { get; init; } = new StudioClock(StudioClock.Monday9);
 }
@@ -121,4 +147,11 @@ public sealed class FakeDiagnostics : IDiagnostics
         Shared++;
         return Task.FromResult(HasLog);
     }
+}
+
+public sealed class FakeTheme : IThemeService
+{
+    public ThemeChoice Current { get; set; } = ThemeChoice.System;
+
+    public void Apply(ThemeChoice choice) => Current = choice;
 }

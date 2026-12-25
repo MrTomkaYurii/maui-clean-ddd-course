@@ -1,0 +1,426 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  Візуальна система застосунку (лекція 6, крок 6.9): відступи, шрифтова шкала і стилі компонентів.
+  Сторінки не задають кольорів і розмірів напряму, лише посилаються на ці стилі. Тоді зміна теми,
+  контрасту чи шкали шрифтів робиться в одному місці, а не на дев'яти сторінках.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- ===== Відступи: сітка з кроком 4 dp ===== -->
+    <x:Double x:Key="Space1">4</x:Double>
+    <x:Double x:Key="Space2">8</x:Double>
+    <x:Double x:Key="Space3">12</x:Double>
+    <x:Double x:Key="Space4">16</x:Double>
+    <x:Double x:Key="Space5">24</x:Double>
+    <x:Double x:Key="Space6">32</x:Double>
+    <Thickness x:Key="PagePadding">16,12,16,24</Thickness>
+
+    <!-- Мінімальна ціль дотику: 48 dp (Material Design; WCAG 2.2 вимагає щонайменше 24 CSS px). -->
+    <x:Double x:Key="TouchTarget">48</x:Double>
+
+    <!--
+      ===== Шрифти і шкала =====
+      Один рід, дві ширини: вузький важкий, як на табло, — для часу, імен і чисел; звичайний — для читання.
+      Напівжирний текст бере окремий файл шрифту, а не FontAttributes: інакше система домальовувала б жирність сама.
+    -->
+    <x:String x:Key="FontText">SofiaSans</x:String>
+    <x:String x:Key="FontStrong">SofiaSansBold</x:String>
+    <x:String x:Key="FontScore">SofiaSansScore</x:String>
+    <x:Double x:Key="FontDisplay">44</x:Double>
+    <x:Double x:Key="FontTitleLarge">34</x:Double>
+    <x:Double x:Key="FontTitleMedium">24</x:Double>
+    <x:Double x:Key="FontBody">16</x:Double>
+    <x:Double x:Key="FontBodySmall">14</x:Double>
+    <x:Double x:Key="FontCaption">13</x:Double>
+
+    <!-- ===== Сторінки й оболонка ===== -->
+    <Style TargetType="ContentPage" ApplyToDerivedTypes="True">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}" />
+    </Style>
+
+    <Style TargetType="Shell" ApplyToDerivedTypes="True">
+        <Setter Property="Shell.BackgroundColor" Value="{AppThemeBinding Light={StaticResource FieldLight}, Dark={StaticResource FieldDark}}" />
+        <Setter Property="Shell.ForegroundColor" Value="{AppThemeBinding Light={StaticResource OnFieldLight}, Dark={StaticResource OnFieldDark}}" />
+        <Setter Property="Shell.TitleColor" Value="{AppThemeBinding Light={StaticResource OnFieldLight}, Dark={StaticResource OnFieldDark}}" />
+        <Setter Property="Shell.DisabledColor" Value="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}" />
+        <Setter Property="Shell.UnselectedColor" Value="{AppThemeBinding Light={StaticResource OnSurfaceVariantLight}, Dark={StaticResource OnSurfaceVariantDark}}" />
+        <Setter Property="Shell.NavBarHasShadow" Value="False" />
+        <Setter Property="Shell.TabBarBackgroundColor" Value="{AppThemeBinding Light={StaticResource FieldLight}, Dark={StaticResource FieldDark}}" />
+        <Setter Property="Shell.TabBarForegroundColor" Value="{AppThemeBinding Light={StaticResource PlateYellowLight}, Dark={StaticResource PlateYellowDark}}" />
+        <Setter Property="Shell.TabBarTitleColor" Value="{AppThemeBinding Light={StaticResource PlateYellowLight}, Dark={StaticResource PlateYellowDark}}" />
+        <Setter Property="Shell.TabBarUnselectedColor" Value="{AppThemeBinding Light={StaticResource OnFieldVariantLight}, Dark={StaticResource OnFieldVariantDark}}" />
+    </Style>
+
+    <!-- ===== Текст ===== -->
+    <Style TargetType="Label">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnSurfaceLight}, Dark={StaticResource OnSurfaceDark}}" />
+        <Setter Property="FontFamily" Value="{StaticResource FontText}" />
+        <Setter Property="FontSize" Value="{StaticResource FontBody}" />
+        <Setter Property="LineBreakMode" Value="WordWrap" />
+    </Style>
+
+    <Style x:Key="Display" TargetType="Label">
+        <Setter Property="FontSize" Value="{StaticResource FontDisplay}" />
+        <Setter Property="FontFamily" Value="{StaticResource FontScore}" />
+        <Setter Property="LineHeight" Value="0.95" />
+        <Setter Property="SemanticProperties.HeadingLevel" Value="Level1" />
+    </Style>
+
+    <Style x:Key="TitleLarge" TargetType="Label">
+        <Setter Property="FontSize" Value="{StaticResource FontTitleLarge}" />
+        <Setter Property="FontFamily" Value="{StaticResource FontScore}" />
+        <Setter Property="LineHeight" Value="0.95" />
+        <Setter Property="SemanticProperties.HeadingLevel" Value="Level1" />
+    </Style>
+
+    <Style x:Key="TitleMedium" TargetType="Label">
+        <Setter Property="FontSize" Value="{StaticResource FontTitleMedium}" />
+        <Setter Property="FontFamily" Value="{StaticResource FontScore}" />
+        <Setter Property="LineHeight" Value="0.95" />
+    </Style>
+
+    <!-- Заголовок розділу на сторінці: читач екрана дозволяє стрибати між такими заголовками. -->
+    <Style x:Key="SectionHeader" TargetType="Label">
+        <Setter Property="FontSize" Value="{StaticResource FontTitleMedium}" />
+        <Setter Property="FontFamily" Value="{StaticResource FontScore}" />
+        <Setter Property="LineHeight" Value="0.95" />
+        <Setter Property="Margin" Value="0,16,0,4" />
+        <Setter Property="SemanticProperties.HeadingLevel" Value="Level2" />
+    </Style>
+
+    <Style x:Key="Secondary" TargetType="Label">
+        <Setter Property="FontSize" Value="{StaticResource FontBodySmall}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnSurfaceVariantLight}, Dark={StaticResource OnSurfaceVariantDark}}" />
+    </Style>
+
+    <Style x:Key="Caption" TargetType="Label">
+        <Setter Property="FontSize" Value="{StaticResource FontCaption}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnSurfaceVariantLight}, Dark={StaticResource OnSurfaceVariantDark}}" />
+    </Style>
+
+    <Style x:Key="ErrorText" TargetType="Label">
+        <Setter Property="FontSize" Value="{StaticResource FontBodySmall}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}" />
+    </Style>
+
+    <!-- ===== Кнопки ===== -->
+    <!-- Основна дія екрана: одна на екран, заливка фірмовим кольором. -->
+    <Style TargetType="Button">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnPrimaryLight}, Dark={StaticResource OnPrimaryDark}}" />
+        <Setter Property="FontSize" Value="{StaticResource FontBody}" />
+        <Setter Property="FontFamily" Value="{StaticResource FontStrong}" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="24,0" />
+        <Setter Property="MinimumHeightRequest" Value="52" />
+        <Setter Property="MinimumWidthRequest" Value="{StaticResource TouchTarget}" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource NeutralContainerLight}, Dark={StaticResource NeutralContainerDark}}" />
+                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnNeutralContainerLight}, Dark={StaticResource OnNeutralContainerDark}}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="PointerOver" />
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
+    <!-- Другорядна дія: тональна заливка, помітна, але не конкурує з основною. -->
+    <Style x:Key="TonalButton" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PrimaryContainerLight}, Dark={StaticResource PrimaryContainerDark}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnPrimaryContainerLight}, Dark={StaticResource OnPrimaryContainerDark}}" />
+        <Setter Property="FontFamily" Value="{StaticResource FontStrong}" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchTarget}" />
+    </Style>
+
+    <!-- Тиха дія в рядку списку: без заливки, з рамкою. -->
+    <Style x:Key="OutlineButton" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+        <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource OutlineStrongLight}, Dark={StaticResource OutlineStrongDark}}" />
+        <Setter Property="BorderWidth" Value="1" />
+        <Setter Property="FontSize" Value="{StaticResource FontBodySmall}" />
+        <Setter Property="FontFamily" Value="{StaticResource FontStrong}" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="14,0" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchTarget}" />
+    </Style>
+
+    <!-- Дія в рядку списку: лише текст. Рядків багато, і рамка в кожному забирала б увагу від імен. -->
+    <Style x:Key="RowButton" TargetType="Button" BasedOn="{StaticResource OutlineButton}">
+        <Setter Property="BorderWidth" Value="0" />
+        <Setter Property="Padding" Value="8,0" />
+    </Style>
+
+    <!-- Руйнівна дія (скасувати заняття): червоний текст і обов'язкове підтвердження у ViewModel. -->
+    <Style x:Key="DangerButton" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}" />
+        <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}" />
+        <Setter Property="BorderWidth" Value="1" />
+        <Setter Property="FontFamily" Value="{StaticResource FontStrong}" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchTarget}" />
+    </Style>
+
+    <!-- Плаваюча кнопка «створити»: жовтий диск, в правому нижньому куті, у зоні досяжності великого пальця. -->
+    <Style x:Key="Fab" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PlateYellowLight}, Dark={StaticResource PlateYellowDark}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnPlateYellowLight}, Dark={StaticResource OnPlateYellowDark}}" />
+        <Setter Property="FontSize" Value="32" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="WidthRequest" Value="64" />
+        <Setter Property="HeightRequest" Value="64" />
+        <Setter Property="CornerRadius" Value="32" />
+        <Setter Property="HorizontalOptions" Value="End" />
+        <Setter Property="VerticalOptions" Value="End" />
+        <Setter Property="Margin" Value="16" />
+    </Style>
+
+    <!-- ===== Поля введення (рамку й підпис малює FormField) ===== -->
+    <Style TargetType="Entry">
+        <Setter Property="FontFamily" Value="{StaticResource FontText}" />
+        <Setter Property="FontSize" Value="{StaticResource FontBody}" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchTarget}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnSurfaceLight}, Dark={StaticResource OnSurfaceDark}}" />
+        <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={StaticResource OnSurfaceVariantLight}, Dark={StaticResource OnSurfaceVariantDark}}" />
+    </Style>
+
+    <Style TargetType="Picker">
+        <Setter Property="FontFamily" Value="{StaticResource FontText}" />
+        <Setter Property="FontSize" Value="{StaticResource FontBody}" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchTarget}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnSurfaceLight}, Dark={StaticResource OnSurfaceDark}}" />
+        <Setter Property="TitleColor" Value="{AppThemeBinding Light={StaticResource OnSurfaceVariantLight}, Dark={StaticResource OnSurfaceVariantDark}}" />
+    </Style>
+
+    <Style TargetType="DatePicker">
+        <Setter Property="FontFamily" Value="{StaticResource FontText}" />
+        <Setter Property="FontSize" Value="{StaticResource FontBody}" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchTarget}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnSurfaceLight}, Dark={StaticResource OnSurfaceDark}}" />
+    </Style>
+
+    <Style TargetType="TimePicker">
+        <Setter Property="FontFamily" Value="{StaticResource FontText}" />
+        <Setter Property="FontSize" Value="{StaticResource FontBody}" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchTarget}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnSurfaceLight}, Dark={StaticResource OnSurfaceDark}}" />
+    </Style>
+
+    <Style TargetType="SearchBar">
+        <Setter Property="FontFamily" Value="{StaticResource FontText}" />
+        <Setter Property="FontSize" Value="{StaticResource FontBody}" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchTarget}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnSurfaceLight}, Dark={StaticResource OnSurfaceDark}}" />
+        <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={StaticResource OnSurfaceVariantLight}, Dark={StaticResource OnSurfaceVariantDark}}" />
+        <Setter Property="CancelButtonColor" Value="{AppThemeBinding Light={StaticResource OnSurfaceVariantLight}, Dark={StaticResource OnSurfaceVariantDark}}" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceVariantLight}, Dark={StaticResource SurfaceVariantDark}}" />
+    </Style>
+
+    <Style TargetType="Stepper">
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchTarget}" />
+    </Style>
+
+    <Style TargetType="Switch">
+        <Setter Property="OnColor" Value="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchTarget}" />
+    </Style>
+
+    <Style TargetType="ActivityIndicator">
+        <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+    </Style>
+
+    <Style TargetType="ProgressBar">
+        <Setter Property="ProgressColor" Value="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceVariantLight}, Dark={StaticResource SurfaceVariantDark}}" />
+    </Style>
+
+    <Style TargetType="RefreshView">
+        <Setter Property="RefreshColor" Value="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+    </Style>
+
+    <!-- ===== Рядки, поле, статуси ===== -->
+    <Style x:Key="Row" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="Padding" Value="0,14" />
+    </Style>
+
+    <!-- Тонка лінія між рядками одного списку. -->
+    <Style x:Key="Divider" TargetType="BoxView">
+        <Setter Property="HeightRequest" Value="1" />
+        <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}" />
+    </Style>
+
+    <!-- Зелене поле вгорі екрана: на всю ширину, без рамок і заокруглень. -->
+    <Style x:Key="Field" TargetType="Layout" ApplyToDerivedTypes="True">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource FieldLight}, Dark={StaticResource FieldDark}}" />
+        <Setter Property="Padding" Value="16,12,16,20" />
+    </Style>
+    <Style x:Key="FieldTitle" TargetType="Label" BasedOn="{StaticResource Display}">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnFieldLight}, Dark={StaticResource OnFieldDark}}" />
+    </Style>
+    <Style x:Key="FieldText" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontText}" />
+        <Setter Property="FontSize" Value="{StaticResource FontBody}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnFieldVariantLight}, Dark={StaticResource OnFieldVariantDark}}" />
+    </Style>
+
+    <!-- Банер над формою або списком: пояснення, попередження, помилка. -->
+    <Style x:Key="Banner" TargetType="Border">
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 6" />
+        <Setter Property="Padding" Value="14,10" />
+    </Style>
+
+    <!--
+      Підписи статусу. Кожен тон має пару стилів: тло (Pill.X) і текст (PillText.X).
+      Конвертер ToneConverter перетворює статус з ViewModel (SessionBadge, AttendeeStatus,
+      MembershipStatus) на назву тону, а сторінка бере за нею відповідний стиль.
+    -->
+    <Style x:Key="Pill" TargetType="Border">
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 3" />
+        <Setter Property="Padding" Value="8,3" />
+        <Setter Property="HorizontalOptions" Value="Start" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+    <Style x:Key="PillText" TargetType="Label">
+        <Setter Property="FontSize" Value="{StaticResource FontCaption}" />
+        <Setter Property="FontFamily" Value="{StaticResource FontStrong}" />
+    </Style>
+
+    <Style x:Key="Pill.Success" TargetType="Border" BasedOn="{StaticResource Pill}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SuccessContainerLight}, Dark={StaticResource SuccessContainerDark}}" />
+    </Style>
+    <Style x:Key="PillText.Success" TargetType="Label" BasedOn="{StaticResource PillText}">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnSuccessContainerLight}, Dark={StaticResource OnSuccessContainerDark}}" />
+    </Style>
+
+    <Style x:Key="Pill.Warning" TargetType="Border" BasedOn="{StaticResource Pill}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource WarningContainerLight}, Dark={StaticResource WarningContainerDark}}" />
+    </Style>
+    <Style x:Key="PillText.Warning" TargetType="Label" BasedOn="{StaticResource PillText}">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnWarningContainerLight}, Dark={StaticResource OnWarningContainerDark}}" />
+    </Style>
+
+    <Style x:Key="Pill.Danger" TargetType="Border" BasedOn="{StaticResource Pill}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource DangerContainerLight}, Dark={StaticResource DangerContainerDark}}" />
+    </Style>
+    <Style x:Key="PillText.Danger" TargetType="Label" BasedOn="{StaticResource PillText}">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnDangerContainerLight}, Dark={StaticResource OnDangerContainerDark}}" />
+    </Style>
+
+    <Style x:Key="Pill.Info" TargetType="Border" BasedOn="{StaticResource Pill}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource InfoContainerLight}, Dark={StaticResource InfoContainerDark}}" />
+    </Style>
+    <Style x:Key="PillText.Info" TargetType="Label" BasedOn="{StaticResource PillText}">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnInfoContainerLight}, Dark={StaticResource OnInfoContainerDark}}" />
+    </Style>
+
+    <Style x:Key="Pill.Neutral" TargetType="Border" BasedOn="{StaticResource Pill}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource NeutralContainerLight}, Dark={StaticResource NeutralContainerDark}}" />
+    </Style>
+    <Style x:Key="PillText.Neutral" TargetType="Label" BasedOn="{StaticResource PillText}">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnNeutralContainerLight}, Dark={StaticResource OnNeutralContainerDark}}" />
+    </Style>
+
+    <!-- Банери тих самих тонів. -->
+    <Style x:Key="Banner.Warning" TargetType="Border" BasedOn="{StaticResource Banner}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource WarningContainerLight}, Dark={StaticResource WarningContainerDark}}" />
+    </Style>
+    <Style x:Key="BannerText.Warning" TargetType="Label">
+        <Setter Property="FontSize" Value="{StaticResource FontBodySmall}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnWarningContainerLight}, Dark={StaticResource OnWarningContainerDark}}" />
+    </Style>
+    <Style x:Key="Banner.Danger" TargetType="Border" BasedOn="{StaticResource Banner}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource DangerContainerLight}, Dark={StaticResource DangerContainerDark}}" />
+    </Style>
+    <Style x:Key="BannerText.Danger" TargetType="Label">
+        <Setter Property="FontSize" Value="{StaticResource FontBodySmall}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnDangerContainerLight}, Dark={StaticResource OnDangerContainerDark}}" />
+    </Style>
+    <Style x:Key="Banner.Info" TargetType="Border" BasedOn="{StaticResource Banner}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource InfoContainerLight}, Dark={StaticResource InfoContainerDark}}" />
+    </Style>
+    <Style x:Key="BannerText.Info" TargetType="Label">
+        <Setter Property="FontSize" Value="{StaticResource FontBodySmall}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnInfoContainerLight}, Dark={StaticResource OnInfoContainerDark}}" />
+    </Style>
+
+    <!-- ===== Стрічка днів над розкладом ===== -->
+    <Style x:Key="DayDisc" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="Ellipse" />
+        <!-- Мінімальні, а не фіксовані розміри: при збільшеному шрифті диск росте, а не обрізає число. -->
+        <Setter Property="MinimumWidthRequest" Value="48" />
+        <Setter Property="MinimumHeightRequest" Value="48" />
+    </Style>
+
+    <!-- Перемикач-фільтр у вигляді чипа. -->
+    <Style x:Key="FilterChip" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnSurfaceVariantLight}, Dark={StaticResource OnSurfaceVariantDark}}" />
+        <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource OutlineStrongLight}, Dark={StaticResource OutlineStrongDark}}" />
+        <Setter Property="BorderWidth" Value="1" />
+        <Setter Property="FontSize" Value="{StaticResource FontBodySmall}" />
+        <Setter Property="FontFamily" Value="{StaticResource FontStrong}" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="14,0" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchTarget}" />
+        <Setter Property="HorizontalOptions" Value="Start" />
+    </Style>
+    <Style x:Key="FilterChipSelected" TargetType="Button" BasedOn="{StaticResource FilterChip}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PrimaryContainerLight}, Dark={StaticResource PrimaryContainerDark}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource OnPrimaryContainerLight}, Dark={StaticResource OnPrimaryContainerDark}}" />
+        <Setter Property="BorderWidth" Value="0" />
+    </Style>
+
+    <!--
+      Картка-варіант абонемента: RadioButton зі своїм шаблоном (лекція 6, крок 6.7).
+      Шаблон замінює системний кружечок на картку; стани Checked/Unchecked змінюють рамку і тло.
+      Читач екрана й далі бачить звичайну радіокнопку з групи, тож доступність не втрачається.
+    -->
+    <ControlTemplate x:Key="PlanCardTemplate">
+        <Border BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}"
+                Stroke="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}"
+                StrokeThickness="1"
+                StrokeShape="RoundRectangle 6"
+                Padding="16,12">
+            <VisualStateManager.VisualStateGroups>
+                <VisualStateGroupList>
+                    <VisualStateGroup x:Name="CheckedStates">
+                        <VisualState x:Name="Checked">
+                            <VisualState.Setters>
+                                <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+                                <Setter Property="StrokeThickness" Value="2" />
+                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PrimaryContainerLight}, Dark={StaticResource PrimaryContainerDark}}" />
+                            </VisualState.Setters>
+                        </VisualState>
+                        <VisualState x:Name="Unchecked" />
+                    </VisualStateGroup>
+                </VisualStateGroupList>
+            </VisualStateManager.VisualStateGroups>
+            <ContentPresenter />
+        </Border>
+    </ControlTemplate>
+
+    <Style x:Key="PlanCard" TargetType="RadioButton">
+        <Setter Property="ControlTemplate" Value="{StaticResource PlanCardTemplate}" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchTarget}" />
+    </Style>
+</ResourceDictionary>

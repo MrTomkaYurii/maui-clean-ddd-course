@@ -13,24 +13,24 @@ skinparam legendBorderColor #6B7280
 skinparam legendFontSize 11
 left to right direction
 package "Прототип: prototype/<Product>.Prototype" as PR {
-  rectangle "Database.cs\n<size:10>схема і початкові дані</size>\n<b>А: ●●</b>" as p1
-  rectangle "CorePage.xaml.cs\n<size:10>запит, правило, повідомлення</size>\n<b>А: ●●●●  Б: ●●</b>" as p2 $focus
-  rectangle "SecondPage.xaml.cs\n<size:10>копія першої</size>\n<b>А: ●●●●  Б: ●●</b>" as p3 $focus
-  rectangle "CorePage.xaml\n<size:10>напис</size>\n<b>А: ●</b>" as p4
+  rectangle "схема й початкові дані\n<size:10>CREATE TABLE у Program.cs</size>\n<b>●●</b>" as p1
+  rectangle "метод першої команди\n<size:10>запит, правило, повідомлення</size>\n<b>●●●●</b>" as p2 $focus
+  rectangle "метод другої команди\n<size:10>копія першого</size>\n<b>●●●●</b>" as p3 $focus
+  rectangle "підказки в меню\n<size:10>текст із числом</size>\n<b>●</b>" as p4
 }
 package "Каркас: src/" as SK {
   rectangle "<Product>.Domain\n<size:10>правила вже є</size>\n<b>0 рядків</b>" as s1
-  rectangle "<Product>.Application\n<size:10>сценарій передає час і дані</size>\n<b>А: ● або 0</b>" as s2
-  rectangle "<Product>.Infrastructure\n<size:10>демонстраційні дані</size>\n<b>А: ●</b>" as s3
-  rectangle "<Product>.Presentation\n<size:10>текст відповіді</size>\n<b>Б: ● або 0</b>" as s4
-  rectangle "тести\n<size:10>нові або наявні</size>\n<b>А: ●  Б: ●</b>" as s5
+  rectangle "<Product>.Application\n<size:10>сценарій передає час і дані</size>\n<b>● або 0</b>" as s2
+  rectangle "<Product>.Infrastructure\n<size:10>стовпець, міграція</size>\n<b>● або 0</b>" as s3
+  rectangle "<Product>.Demo\n<size:10>текст відповіді</size>\n<b>● або 0</b>" as s4
+  rectangle "тести\n<size:10>нові або наявні</size>\n<b>●</b>" as s5
 }
 p1 -[hidden]- s1
 p2 -[hidden]- s2
 p3 -[hidden]- s3
 p4 -[hidden]- s4
 legend bottom
-● — одне місце правки; А і Б — дві зміни вимог.
+● — одне місце правки для однієї зміни вимог.
 Кількість точок умовна: у вашій таблиці будуть ваші числа.
 endlegend
 @enduml

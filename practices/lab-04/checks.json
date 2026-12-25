@@ -1,0 +1,483 @@
+{
+  "slug": "lab-04-architecture-backend",
+  "number": 4,
+  "title": "Архітектура і бекенд: каркас, сценарії, події, Web API",
+  "max_points": 12.5,
+  "criteria": [
+    {
+      "id": "quality-prototype",
+      "group": "Швидка версія",
+      "title": "Сценарії якості і прототип з двома точками входу",
+      "description": "docs/quality.md: щонайменше три сценарії з мірою і способом перевірки, один про змінюваність, записано точку компромісу. Прототип — один Program.cs без посилань на src. Основна дія доступна з двох точок входу.",
+      "weight": 0.9,
+      "type": "SemanticAI",
+      "prompt": "Прототип навмисно «брудний»: якість його коду не оцінюй. Повторення логіки у двох точках входу тут очікуване. Де лежить: docs/quality.md, prototype/.",
+      "file_patterns": [
+        "**/docs/quality.md",
+        "prototype/**/*.cs",
+        "prototype/**/*.csproj"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Щонайменше три сценарії якості з числовою або перевірюваною мірою"
+        },
+        {
+          "id": "p2",
+          "text": "Сценарій змінюваності"
+        },
+        {
+          "id": "p3",
+          "text": "Прототип виконує основну дію з правилом у коді"
+        },
+        {
+          "id": "p4",
+          "text": "У прототипі дві точки входу в ту саму дію"
+        }
+      ]
+    },
+    {
+      "id": "use-cases-adr",
+      "group": "Швидка версія",
+      "title": "Каталог сценаріїв, ціна змін і рішення",
+      "description": "Каталог: щонайменше 6 команд і 3 запити з правилами й іменем класу; три сценарії описано повністю. Таблиця «Ціна змін» має два рядки: прототип і каркас. Щонайменше три нові ADR, у кожному є мінус.",
+      "weight": 1.0,
+      "type": "SemanticAI",
+      "prompt": "Порахуй рядки UC. Таблиця цін зі словами замість чисел — неповна. Де лежить: docs/design/08-use-cases.md, docs/adr/, docs/labs/lab-04.md.",
+      "file_patterns": [
+        "**/docs/design/08-use-cases.md",
+        "**/docs/labs/lab-04.md",
+        "**/docs/adr/*.md"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Каталог має щонайменше 6 команд і 3 запити з іменами класів"
+        },
+        {
+          "id": "p2",
+          "text": "Щонайменше три сценарії описано кроками з альтернативами чи винятками"
+        },
+        {
+          "id": "p3",
+          "text": "Таблиця «Ціна змін» містить числа для прототипу і для каркаса"
+        },
+        {
+          "id": "p4",
+          "text": "ADR про поділ на проєкти містить поганий наслідок"
+        }
+      ]
+    },
+    {
+      "id": "project-references",
+      "group": "Каркас",
+      "title": "Напрямок залежностей між проєктами",
+      "description": "Application посилається лише на Domain, Infrastructure — лише на Application. Domain не має жодного посилання і пакета.",
+      "weight": 1.0,
+      "type": "StructuralAST",
+      "prompt": "Будь-яке зайве посилання — відповідний пункт не зараховуй. MediatR в Application дозволено. Де лежить: src/**/*.csproj.",
+      "file_patterns": [
+        "src/**/*.csproj",
+        "**/*.Application/*.csproj",
+        "**/*.Infrastructure/*.csproj",
+        "**/*.Domain/*.csproj"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Application.csproj посилається лише на Domain"
+        },
+        {
+          "id": "p2",
+          "text": "Infrastructure.csproj посилається лише на Application"
+        },
+        {
+          "id": "p3",
+          "text": "Domain.csproj без ProjectReference і PackageReference (цитата рядка <Project Sdk=...>)"
+        }
+      ]
+    },
+    {
+      "id": "ports-adapters",
+      "group": "Каркас",
+      "title": "Порти і два набори адаптерів",
+      "description": "I<Aggregate>Repository лише для коренів агрегатів і IUnitOfWork в Application. Кожен порт має реалізацію на EF Core і реалізацію в пам'яті. Жоден метод не зветься Update і не повертає IQueryable.",
+      "weight": 1.3,
+      "type": "SemanticAI",
+      "prompt": "Якщо репозиторій повертає IQueryable або має Update, перший пункт не зараховуй. Де лежить: src/<Product>.Application/Abstractions/, src/<Product>.Infrastructure/.",
+      "file_patterns": [
+        "**/*.Application/**/I*Repositor*.cs",
+        "**/*.Application/**/IUnitOfWork.cs",
+        "**/*.Infrastructure/**/*Repositor*.cs",
+        "**/*InMemory*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Інтерфейс репозиторію кореня агрегата в Application, без Update та IQueryable"
+        },
+        {
+          "id": "p2",
+          "text": "IUnitOfWork з SaveChangesAsync в Application"
+        },
+        {
+          "id": "p3",
+          "text": "Реалізація репозиторію на EF Core"
+        },
+        {
+          "id": "p4",
+          "text": "Реалізація того самого порту в пам'яті"
+        }
+      ]
+    },
+    {
+      "id": "contract-tests",
+      "group": "Каркас",
+      "title": "Контрактний набір тестів репозиторію",
+      "description": "Абстрактний клас щонайменше з трьома тестами порту. Два спадкоємці: для EF Core і для пам'яті.",
+      "weight": 0.8,
+      "type": "SemanticAI",
+      "prompt": "Файли в checks/ не враховуй. Де лежить: tests/<Product>.Infrastructure.Tests/.",
+      "file_patterns": [
+        "**/*Contract*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Абстрактний клас тестів репозиторію щонайменше з трьома тестами"
+        },
+        {
+          "id": "p2",
+          "text": "Спадкоємець для реалізації на EF Core або SQLite"
+        },
+        {
+          "id": "p3",
+          "text": "Спадкоємець для реалізації в пам'яті"
+        }
+      ]
+    },
+    {
+      "id": "commands",
+      "group": "Сценарії",
+      "title": "Команди та їхні обробники",
+      "description": "Щонайменше шість ICommandHandler. Кроки: значення, завантаження, «не знайдено», метод агрегата, збереження лише після успіху. Правила живуть у моделі, а не в обробнику; один обробник не викликає інший. Помилки шару зібрано в ApplicationErrors.",
+      "weight": 1.6,
+      "type": "SemanticAI",
+      "prompt": "Порахуй реалізації ICommandHandler за картою проєкту; якщо менше ніж шість, перший пункт не зараховуй. Де лежить: src/<Product>.Application/<Контекст>/<Сценарій>/.",
+      "file_patterns": [
+        "**/*.Application/**/*Handler.cs",
+        "**/*.Application/**/*Command*.cs",
+        "**/*.Application/**/*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Щонайменше шість реалізацій ICommandHandler (цитата одного оголошення)"
+        },
+        {
+          "id": "p2",
+          "text": "Обробник доручає рішення методу агрегата"
+        },
+        {
+          "id": "p3",
+          "text": "Збереження викликається лише на успішній гілці"
+        },
+        {
+          "id": "p4",
+          "text": "Випадок «не знайдено» повертає помилку з каталогу шару застосунку"
+        }
+      ]
+    },
+    {
+      "id": "queries",
+      "group": "Сценарії",
+      "title": "Запити й DTO",
+      "description": "Щонайменше три IQueryHandler: список, деталі й ще один. Відповідь — DTO sealed record лише з примітивів, дат та інших DTO. Обробник запиту не залежить від IUnitOfWork.",
+      "weight": 1.0,
+      "type": "SemanticAI",
+      "prompt": "Якщо TResult містить агрегат, сутність, value object або доменний enum, другий пункт не зараховуй. Де лежить: src/<Product>.Application/, src/<Product>.Infrastructure/Queries/.",
+      "file_patterns": [
+        "**/*.Application/**/*Dto*.cs",
+        "**/*.Application/**/Get*.cs",
+        "**/*.Infrastructure/**/*Quer*/**/*.cs",
+        "**/*.Application/**/*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Щонайменше три реалізації IQueryHandler (цитата одного оголошення)"
+        },
+        {
+          "id": "p2",
+          "text": "DTO — record лише з примітивів, дат та інших DTO"
+        },
+        {
+          "id": "p3",
+          "text": "Перетворення на DTO написано вручну або проєкцією запиту"
+        }
+      ]
+    },
+    {
+      "id": "dispatcher-validation",
+      "group": "Сценарії",
+      "title": "MediatR, диспетчер і валідація в конвеєрі",
+      "description": "IDispatcher приховує MediatR від тих, хто просить. ValidationBehavior реалізує IPipelineBehavior і зупиняє хибну команду до обробника. Щонайменше один IValidator<T> без залежності від репозиторіїв. AddApplication() реєструє все потрібне.",
+      "weight": 1.0,
+      "type": "SemanticAI",
+      "prompt": "IValidator може бути власним інтерфейсом курсу: FluentValidation не вимагається. Де лежить: src/<Product>.Application/Abstractions/.",
+      "file_patterns": [
+        "**/*.Application/**/*Dispatcher*.cs",
+        "**/*.Application/**/*Behavior*.cs",
+        "**/*.Application/**/*Valid*.cs",
+        "**/*.Application/**/DependencyInjection.cs",
+        "**/*.Demo/**/*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Інтерфейс IDispatcher і його реалізація через MediatR"
+        },
+        {
+          "id": "p2",
+          "text": "Клас реалізує IPipelineBehavior і повертає помилку валідації, не викликаючи обробник"
+        },
+        {
+          "id": "p3",
+          "text": "Щонайменше один IValidator<T> з перевіркою форми"
+        },
+        {
+          "id": "p4",
+          "text": "Метод AddApplication реєструє MediatR і валідатори"
+        }
+      ]
+    },
+    {
+      "id": "acl",
+      "group": "Контексти і події",
+      "title": "Запит до сусіднього контексту через антикорупційний шар",
+      "description": "Порт мовою контексту А в Application: одне запитання, відповідь із причиною відмови. Перекладач в Infrastructure надсилає опублікований запит контексту Б і перекладає відповідь. Невідома відповідь означає «ні» або виняток, але не «так».",
+      "weight": 1.0,
+      "type": "SemanticAI",
+      "prompt": "Перевір гілку за замовчуванням у switch перекладача. Де лежить: src/<Product>.Application/<Контекст>/Ports/, src/<Product>.Infrastructure/<Контекст>/.",
+      "file_patterns": [
+        "**/*.Application/**/Ports/**/*.cs",
+        "**/*.Application/**/I*Gateway.cs",
+        "**/*.Infrastructure/**/*Gateway*.cs",
+        "**/*.Infrastructure/**/*Translator*.cs",
+        "**/*.Infrastructure/**/*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Порт до сусіднього контексту в Application"
+        },
+        {
+          "id": "p2",
+          "text": "Відповідь порту розрізняє дозвіл і причину відмови"
+        },
+        {
+          "id": "p3",
+          "text": "Перекладач в Infrastructure реалізує порт через диспетчер або запит контексту Б"
+        },
+        {
+          "id": "p4",
+          "text": "Невідома відповідь не перетворюється на дозвіл"
+        }
+      ]
+    },
+    {
+      "id": "event-handlers",
+      "group": "Контексти і події",
+      "title": "Слухачі доменних подій",
+      "description": "Щонайменше два IDomainEventHandler<T>. Один змінює інший агрегат окремою транзакцією. Слухачі ідемпотентні: є тест повторної доставки.",
+      "weight": 1.1,
+      "type": "SemanticAI",
+      "prompt": "Порахуй реалізації IDomainEventHandler. Де лежить: src/<Product>.Application/<Контекст>/EventHandlers/.",
+      "file_patterns": [
+        "**/*.Application/**/EventHandlers/**/*.cs",
+        "**/*.Application/**/*DomainEvent*.cs",
+        "**/*.Application.Tests/**/*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Щонайменше дві реалізації IDomainEventHandler (цитата одного оголошення)"
+        },
+        {
+          "id": "p2",
+          "text": "Слухач завантажує, змінює і зберігає інший агрегат"
+        },
+        {
+          "id": "p3",
+          "text": "Тест повторної доставки події"
+        }
+      ]
+    },
+    {
+      "id": "outbox",
+      "group": "Контексти і події",
+      "title": "Вихідна скринька (outbox)",
+      "description": "Подія записується в ту саму транзакцію, що й зміна агрегата. Процесор доставляє все недоставлене під час запуску. Лічильник спроб і отруйне повідомлення після N невдач. Щонайменше чотири тести: збій до доставки, повтор, бізнес-помилка, отруйне повідомлення.",
+      "weight": 1.4,
+      "type": "SemanticAI",
+      "prompt": "Доставка до фіксації транзакції — порушення: тоді перший пункт не зараховуй. Де лежить: src/<Product>.Infrastructure/Persistence/Outbox/, tests/<Product>.Infrastructure.Tests/.",
+      "file_patterns": [
+        "**/*.Infrastructure/**/*Outbox*.cs",
+        "**/*.Infrastructure/**/*UnitOfWork*.cs",
+        "**/*.Infrastructure.Tests/**/*Outbox*.cs",
+        "**/*.Infrastructure.Tests/**/*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Рядок outbox додається в контекст перед тим самим SaveChanges, що й зміна агрегата"
+        },
+        {
+          "id": "p2",
+          "text": "Процесор читає необроблені рядки і доставляє їх"
+        },
+        {
+          "id": "p3",
+          "text": "Лічильник спроб і межа невдач"
+        },
+        {
+          "id": "p4",
+          "text": "Тест доставки після збою"
+        },
+        {
+          "id": "p5",
+          "text": "Тест повторної доставки або отруйного повідомлення"
+        }
+      ]
+    },
+    {
+      "id": "application-tests",
+      "group": "Тести і сторожі",
+      "title": "Тести сценаріїв через диспетчер",
+      "description": "Щонайменше 30 тестів; повідомлення надсилаються через диспетчер. Кожна команда: успіх (SaveCount == 1) і відмова (SaveCount == 0). Є тест повноти реєстрації обробників і тест валідації.",
+      "weight": 1.2,
+      "type": "SemanticAI",
+      "prompt": "Кількість тестів рахує CourseChecks; тут оціни, що саме вони доводять. Де лежить: tests/<Product>.Application.Tests/.",
+      "file_patterns": [
+        "**/*.Application.Tests/**/*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Тестове оточення збирає застосунок зі справжнім диспетчером і сховищем у пам'яті"
+        },
+        {
+          "id": "p2",
+          "text": "Тест успішної команди перевіряє рівно одне збереження"
+        },
+        {
+          "id": "p3",
+          "text": "Тест відмови перевіряє код помилки і відсутність збереження"
+        },
+        {
+          "id": "p4",
+          "text": "Тест повноти реєстрації обробників"
+        }
+      ]
+    },
+    {
+      "id": "architecture-tests-ci",
+      "group": "Тести і сторожі",
+      "title": "Архітектурні тести і CI",
+      "description": "Щонайменше шість тестів: Domain, Application, посилання .csproj, Domain без пакетів та інші. Тести перевіряють непорожню множину типів. CI на push у main і pull request запускає всі тести й CourseChecks.",
+      "weight": 1.0,
+      "type": "StructuralAST",
+      "prompt": "Порахуй тестові методи в ArchitectureTests; якщо менше ніж шість, перший пункт не зараховуй. Де лежить: tests/<Product>.ArchitectureTests/, .github/workflows/ci.yml.",
+      "file_patterns": [
+        "**/*.ArchitectureTests/**/*.cs",
+        ".github/workflows/*.yml",
+        ".github/workflows/*.yaml"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Щонайменше шість архітектурних тестів (цитата одного)"
+        },
+        {
+          "id": "p2",
+          "text": "Тест читає ProjectReference з файлів .csproj"
+        },
+        {
+          "id": "p3",
+          "text": "Тест перевіряє, що множина типів не порожня"
+        },
+        {
+          "id": "p4",
+          "text": "Конвеєр запускає тести і CourseChecks"
+        }
+      ]
+    },
+    {
+      "id": "api-endpoints",
+      "group": "Сервер",
+      "title": "Маршрути Web API і мова відмов",
+      "description": "Щонайменше шість маршрутів, кожен через IDispatcher. Переклад Result на HTTP в одному місці: 400, 404, 422 із кодом BR-xx. Конфлікт паралельних змін дає 409. Файл .http має приклади успіху й відмов.",
+      "weight": 1.3,
+      "type": "SemanticAI",
+      "prompt": "Порахуй MapGet/MapPost/MapPut/MapPatch/MapDelete. Звернення маршруту до DbContext чи репозиторію — порушення: перший пункт не зараховуй. Де лежить: src/<Product>.Api/.",
+      "file_patterns": [
+        "**/*.Api/**/*Endpoint*.cs",
+        "**/*.Api/Program.cs",
+        "**/*.Api/**/Http/**/*.cs",
+        "**/*.Api/**/*.http",
+        "**/*.Api/**/*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Щонайменше шість маршрутів, які викликають IDispatcher (цитата одного)"
+        },
+        {
+          "id": "p2",
+          "text": "Один клас перекладає помилки на коди 400, 404 і 422"
+        },
+        {
+          "id": "p3",
+          "text": "Конфлікт паралельних змін перекладено на 409"
+        },
+        {
+          "id": "p4",
+          "text": "Файл .http містить запит, що отримує відмову"
+        }
+      ]
+    },
+    {
+      "id": "auth-api-tests",
+      "group": "Сервер",
+      "title": "Вхід, ролі і тести крізь HTTP",
+      "description": "JWT-вхід, усі маршрути закрито за замовчуванням, щонайменше дві ролі. Секретів у репозиторії немає. Щонайменше вісім тестів на WebApplicationFactory: 401, 403, успіх, 400, 404, 422, гонка.",
+      "weight": 1.2,
+      "type": "SemanticAI",
+      "prompt": "Якщо в appsettings або коді лежить справжній ключ підпису для робочого середовища, перший пункт не зараховуй. Навчальний ключ у Development або в тестах допустимий. Де лежить: src/<Product>.Api/Auth/, tests/<Product>.Api.Tests/.",
+      "file_patterns": [
+        "**/*.Api/**/Auth/**/*.cs",
+        "**/*.Api/Program.cs",
+        "**/*.Api/appsettings*.json",
+        "**/*.Api.Tests/**/*.cs"
+      ],
+      "checklist": [
+        {
+          "id": "p1",
+          "text": "Перевірка JWT і вимога входу за замовчуванням"
+        },
+        {
+          "id": "p2",
+          "text": "Обмеження маршруту за роллю"
+        },
+        {
+          "id": "p3",
+          "text": "Тест 401 або 403 через WebApplicationFactory"
+        },
+        {
+          "id": "p4",
+          "text": "Тест відмови правила з кодом у тілі відповіді"
+        }
+      ]
+    }
+  ]
+}

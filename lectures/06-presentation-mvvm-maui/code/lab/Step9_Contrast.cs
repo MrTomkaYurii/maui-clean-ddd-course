@@ -24,8 +24,8 @@ public class ContrastTests
     [Theory]
     [InlineData("#000000", "#FFFFFF", 21.0)]
     [InlineData("#9AA5A1", "#FFFFFF", 2.54)]       // «красивий сірий» з макета
-    [InlineData("#4A5A55", "#FFFFFF", 7.28)]       // OnSurfaceVariant
-    [InlineData("#1F6F5C", "#FFFFFF", 6.02)]       // Primary
+    [InlineData("#4C5C56", "#FFFFFF", 7.06)]       // OnSurfaceVariant
+    [InlineData("#17614F", "#FFFFFF", 7.34)]       // Primary
     public void Known_pairs(string text, string background, double expected) =>
         Contrast.Ratio(text, background).ShouldBe(expected, tolerance: 0.01);
 

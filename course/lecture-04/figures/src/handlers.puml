@@ -1,0 +1,21 @@
+@startuml
+!include ../../../diagrams/theme.puml
+left to right direction
+interface "IButton" as IB {
+  Text
+  Clicked()
+}
+class "Button" as BT <<елемент MAUI>>
+class "ButtonHandler" as H <<обробник>> {
+  Mapper: властивість → дія
+  CreatePlatformView()
+}
+class "MaterialButton" as A <<Android>>
+class "UIButton" as I <<iOS, macOS>>
+class "Button" as W <<Windows>>
+BT .up.|> IB
+H --> IB : VirtualView
+H --> A : PlatformView
+H --> I : PlatformView
+H --> W : PlatformView
+@enduml

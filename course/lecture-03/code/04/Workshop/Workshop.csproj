@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Приклади кроків лекції 4. Домен, шар застосунку й адаптери беремо з основного рішення. -->
+  <PropertyGroup>
+    <TargetFramework>$(NetVersion)</TargetFramework>
+    <RootNamespace>GymBooking.Workshop</RootNamespace>
+    <AssemblyName>GymBooking.Workshop</AssemblyName>
+    <NoWarn>$(NoWarn);CA1062;CA1515;CA1848</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\..\src\GymBooking.Application\GymBooking.Application.csproj" />
+    <ProjectReference Include="..\..\..\..\..\src\GymBooking.Infrastructure\GymBooking.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="GymBooking.Domain.SharedKernel" />
+    <Using Include="GymBooking.Domain.Scheduling" />
+  </ItemGroup>
+</Project>

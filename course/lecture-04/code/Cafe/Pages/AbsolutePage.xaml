@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Cafe"
+             x:Class="Cafe.Pages.AbsolutePage"
+             Title="AbsoluteLayout">
+    <AbsoluteLayout HeightRequest="200" VerticalOptions="Start">
+        <Image Source="terrace.png" Aspect="AspectFill"
+               AbsoluteLayout.LayoutBounds="0,0,1,1" AbsoluteLayout.LayoutFlags="All" />
+        <Label Text="Відчинено до 22:00" TextColor="White" BackgroundColor="#CC2B211B" Padding="10,6"
+               AbsoluteLayout.LayoutBounds="1,1,AutoSize,AutoSize"
+               AbsoluteLayout.LayoutFlags="PositionProportional" />
+    </AbsoluteLayout>
+</ContentPage>

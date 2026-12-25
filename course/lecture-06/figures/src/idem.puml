@@ -1,0 +1,17 @@
+@startuml
+!include ../../../diagrams/theme.puml
+hide footbox
+actor Олена as h
+participant "Застосунок" as a
+participant "Сервер" as s
+h -> a : «Надіслати»
+note right of a : ключ народився: 7f3a
+a -> s : POST /reports, ключ 7f3a
+note right of s : записав, №12
+s --x a : 201 загубилося
+note right of a : пауза
+a -> s : POST /reports, ключ 7f3a
+note right of s : ключ знайомий
+s --> a : 201, №12
+a --> h : «Дякуємо»
+@enduml

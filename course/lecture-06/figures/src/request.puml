@@ -1,0 +1,17 @@
+@startuml
+!include ../../../diagrams/theme.puml
+hide footbox
+actor Олена as h
+participant "ForecastViewModel" as v
+participant "ForecastClient" as c
+participant "Сервер" as s
+database "База" as d
+h -> v : «Оновити»
+v -> c : GetForecastAsync("Одеса")
+c -> s : GET /api/v1/forecast/Одеса
+s -> d : SELECT …
+d --> s : рядок
+s --> c : 200, {"city":"Одеса","celsius":6,…}
+c --> v : Answer з CityForecast
+v --> h : «6°»
+@enduml

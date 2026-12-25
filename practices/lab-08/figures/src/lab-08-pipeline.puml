@@ -7,32 +7,42 @@ skinparam ActivityDiamondBorderColor #1F2937
 skinparam ActivityFontSize 12
 |Студент|
 start
-:коміт або запит на злиття;
+:коміт або
+запит на злиття;
 |#F9FAFB|Робота 1: ядро без MAUI|
-:відновити пакети;
-:тести Domain і Application\nзі звітами Cobertura;
-if (рядки Domain або\nApplication < 80 %?) then (так)
- :відсоток і збірка\nнижче порогу;
+:тести Domain і Application
+зі звітами покриття;
+if (покриття < 80 %?) then (так)
+ :відсоток і збірка;
  end
 else (ні)
 endif
-:тести Infrastructure,\nPresentation, архітектури;
-if (є червоні тести?) then (так)
- :назва тесту, що впав;
+:тести Infrastructure, Api,
+Presentation, архітектури;
+if (є червоні?) then (так)
  end
 else (ні)
 endif
 |Робота 2: пакет Android|
-if (секрети підпису задано?) then (так)
- :ключ із секрету\nу тимчасову теку,\nпаролі через file:;
+if (секрети задано?) then (так)
+ :власний ключ;
 else (ні)
- :ключ налагодження\n(пакет лише для перевірки);
+ :ключ налагодження;
 endif
-#DCE6F2:dotnet publish -c Release,\nversionCode = run_number,\nпопередження trimming видимі;
-:видалити ключ (if: always);
+#DCE6F2:dotnet publish -c Release,
+versionCode = run_number;
+:видалити ключ (always);
 :артефакт: AAB і APK;
+|#F9FAFB|Робота 3: образ сервера|
+:зібрати образ, запустити,
+спитати /health;
+if (відповів?) then (ні)
+ end
+else (так)
+endif
 |Студент|
-:ручний перелік на пристрої;
+:ручний перелік
+на пристрої;
 :тег lab-08-v1.0;
 stop
 @enduml

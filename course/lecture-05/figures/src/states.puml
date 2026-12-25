@@ -1,0 +1,15 @@
+@startuml
+!include ../../../diagrams/theme.puml
+hide empty description
+state "Завантаження" as L
+state "Вміст" as C
+state "Порожньо" as E
+state "Помилка" as X
+[*] --> L : сторінка з'явилася
+L --> C : є справи
+L --> E : список порожній
+L --> X : не вдалося прочитати
+X --> L : «Спробувати ще раз»
+E --> C : додали першу
+C --> E : прибрали останню
+@enduml

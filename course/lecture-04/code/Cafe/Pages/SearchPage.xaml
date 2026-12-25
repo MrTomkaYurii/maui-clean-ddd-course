@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Cafe"
+             x:Class="Cafe.Pages.SearchPage"
+             Title="SearchBar">
+    <VerticalStackLayout Padding="16" Spacing="12">
+        <SearchBar Placeholder="Пошук у меню" Text="Ча" TextChanged="OnTextChanged" />
+        <Label x:Name="Found" Text="Знайдено: Зелений чай, Чай з м'ятою" />
+    </VerticalStackLayout>
+</ContentPage>

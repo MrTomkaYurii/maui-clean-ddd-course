@@ -64,10 +64,11 @@ public static class Step9
     });
 
     public static async Task<int> AggregatesAsync(IServiceProvider services) =>
-        (await services.GetRequiredService<GetScheduleHandler>().HandleAsync(Week)).Value.Count;
+        (await ActivatorUtilities.CreateInstance<GetScheduleHandler>(services).HandleAsync(Week)).Value.Count;
 
     public static async Task<int> ReadModelAsync(IServiceProvider services) =>
-        (await services.GetRequiredService<IQueryHandler<GetSchedule, IReadOnlyList<SessionSummaryDto>>>().HandleAsync(Week)).Value.Count;
+        (await services.GetRequiredService<IDispatcher>()
+            .QueryAsync<GetSchedule, IReadOnlyList<SessionSummaryDto>>(Week)).Value.Count;
 
     private static GetSchedule Week => new(new DateOnly(2027, 1, 18), new DateOnly(2027, 1, 24));
 

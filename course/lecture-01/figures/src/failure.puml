@@ -1,0 +1,21 @@
+@startuml
+!include ../../../diagrams/theme.puml
+skinparam ActivityBackgroundColor white
+skinparam ActivityBorderColor #1F2937
+skinparam ActivityDiamondBackgroundColor white
+start
+if (Дія завершилася
+передбаченим способом?) then (так)
+:Success;
+else (ні)
+if (Чи може це статися
+за звичайної роботи людини?) then (так)
+#DCE6F2:Failure з кодом помилки:
+людина виправить і повторить;
+else (ні)
+#F3F4F6:Виняток:
+помилка коду або збій довкілля;
+endif
+endif
+stop
+@enduml

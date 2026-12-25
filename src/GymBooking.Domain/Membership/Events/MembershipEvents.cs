@@ -2,7 +2,7 @@ using GymBooking.Domain.SharedKernel;
 
 namespace GymBooking.Domain.Membership.Events;
 
-// Події контексту Абонементи. MembershipFrozen читає Розклад (таблиця 2.31, зв'язок 3).
+// Події контексту Абонементи. MembershipFrozen читає Розклад (docs/design/04-context-map.md, зв'язок 3).
 
 public sealed record MemberRegistered(MemberId MemberId, string Name, DateTimeOffset RegisteredAt) : IDomainEvent;
 

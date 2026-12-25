@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Cafe"
+             x:Class="Cafe.Pages.LabelPage"
+             Title="Label">
+    <VerticalStackLayout Padding="16" Spacing="12">
+        <Label Text="Капучино" FontSize="28" FontAttributes="Bold" />
+        <Label Text="65 грн" TextColor="{StaticResource Brand}" FontSize="20" />
+        <Label Text="75 грн" TextDecorations="Strikethrough" TextColor="{StaticResource Muted}" />
+        <Label Text="НОВИНКА" CharacterSpacing="4" FontSize="12" />
+        <Label Text="Подвійний еспресо, збите молоко, дрібка кориці й шоколадна стружка зверху"
+               MaxLines="1" LineBreakMode="TailTruncation" />
+        <Label Text="Подвійний еспресо, збите молоко, дрібка кориці й шоколадна стружка зверху"
+               LineHeight="1.4" />
+    </VerticalStackLayout>
+</ContentPage>

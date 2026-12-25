@@ -12,7 +12,7 @@ namespace GymBooking.Infrastructure.Persistence.Conversions;
 /// Вбудований <c>DateTimeOffsetToBinaryConverter</c> дає число, але кодує місцевий час разом зі зміщенням,
 /// тож заняття о 09:00+03:00 (літо) і о 08:30+02:00 (зима) у SQL упорядкувалися б неправильно.
 /// Тики UTC монотонні й однозначні; зміщення не зберігається, бо час студії відновлює
-/// <c>TimeProvider</c> під час показу (лекція 5, розділ 1.5).
+/// <c>TimeProvider</c> під час показу (лекція 2, розділ 2.12).
 /// </remarks>
 internal sealed class UtcTicksConverter()
     : ValueConverter<DateTimeOffset, long>(

@@ -1,0 +1,19 @@
+@startuml
+!include ../../../diagrams/theme.puml
+object ":TodoListPage" as p
+object ":Label «Лишилося»" as l
+object ":CollectionView" as c
+object ":Grid рядка" as g
+object ":Label назви" as n
+object ":TodoListViewModel" as v
+object ":TodoItemViewModel" as i
+p *-- l
+p *-- c
+c *-- g
+g *-- n
+p ..> v : BindingContext
+l ..> v : успадкований
+c ..> v : успадкований
+g ..> i : свій у кожного рядка
+n ..> i : успадкований
+@enduml

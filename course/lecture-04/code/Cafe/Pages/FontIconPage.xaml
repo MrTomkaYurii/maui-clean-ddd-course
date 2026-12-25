@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Cafe"
+             x:Class="Cafe.Pages.FontIconPage"
+             Title="FontImageSource">
+    <HorizontalStackLayout Padding="16" Spacing="24" VerticalOptions="Start">
+        <Image>
+            <Image.Source>
+                <FontImageSource Glyph="★" Size="40" Color="#E9B44C" />
+            </Image.Source>
+        </Image>
+        <Image>
+            <Image.Source>
+                <FontImageSource Glyph="✓" Size="40" Color="#3F7D58" />
+            </Image.Source>
+        </Image>
+    </HorizontalStackLayout>
+</ContentPage>

@@ -9,14 +9,16 @@ using GymBooking.Presentation.Services;
 namespace GymBooking.Presentation.ViewModels.Studio;
 
 /// <summary>
-/// Вкладка «Студія» (лекція 7): тренери, зали і відомості про застосунок. Поки розклад наповнювали
+/// Вкладка «Студія» (лекція 7, розділ 7.8): тренери, зали і відомості про застосунок. Поки розклад наповнювали
 /// демодані, цієї вкладки не бракувало. Релізна збірка починає з порожньої бази, і без неї
 /// власник не мав би де додати першого тренера.
 /// </summary>
 public sealed partial class StudioViewModel(
     ISender sender,
     INavigator navigator,
+    IStudioAccount account,
     IAppVersion app,
+    IThemeService theme,
     IDiagnostics diagnostics,
     IDialogService dialogs,
     IErrorReporter errors) : ViewModelBase(dialogs, errors), IPageLifecycle
@@ -47,7 +49,36 @@ public sealed partial class StudioViewModel(
 
     public bool HasSetupHint => SetupHint is not null;
 
+    public IReadOnlyList<ThemeOption> Themes { get; } = ThemeOption.All;
+
+    /// <summary>Тема змінюється одразу після вибору: кнопка «Зберегти» тут була б зайвим кроком.</summary>
+    [ObservableProperty]
+    public partial ThemeOption SelectedTheme { get; set; } = ThemeOption.All.First(o => o.Choice == theme.Current);
+
+    partial void OnSelectedThemeChanged(ThemeOption value)
+    {
+        // Picker на мить передає null, коли сторінку прибирають з екрана.
+        if (value is not null)
+        {
+            theme.Apply(value.Choice);
+        }
+    }
+
     public string VersionText { get; } = $"Версія {app.DisplayVersion}, збірка {app.Build}";
+
+    /// <summary>Лише для застосунку із сервером: хто зараз працює.</summary>
+    public string? AccountText => account.DisplayName is { } name ? $"Увійшли як {name}" : null;
+
+    [RelayCommand]
+    private async Task SignOutAsync()
+    {
+        if (await Dialogs.ConfirmAsync(
+            "Вийти?", "Щоб працювати далі, треба буде ввести пароль.", "Вийти"))
+        {
+            await account.SignOutAsync();
+            await navigator.GoToAsync(Routes.SignIn);
+        }
+    }
 
     [RelayCommand]
     private Task AppearingAsync() => LoadAsync(showSpinner: State == PageState.Loading);
@@ -114,11 +145,12 @@ public sealed partial class StudioViewModel(
             State = PageState.Content;
         }
 
+        OnPropertyChanged(nameof(AccountText));
         return result;
     }, showSpinner);
 }
 
-/// <summary>Рядок тренера. Стан передано словами, а не лише кольором позначки (лекція 6, розділ 2.8).</summary>
+/// <summary>Рядок тренера. Стан передано словами, а не лише кольором позначки (лекція 4, розділ 4.20).</summary>
 public sealed class TrainerRowViewModel(StudioTrainerDto dto)
 {
     public Guid Id { get; } = dto.Id;

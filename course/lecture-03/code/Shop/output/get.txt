@@ -1,0 +1,5 @@
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"id":"4c1f693f-76d9-4b14-b227-20cb655d477e","customer":"Ганна","total":2109.00,"pieces":5}
+

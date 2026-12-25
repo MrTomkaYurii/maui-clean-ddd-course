@@ -1,0 +1,29 @@
+@startuml
+!include ../../../diagrams/theme.puml
+left to right direction
+package "Каталог" {
+object "чайник : ProductCard" as a {
+sku = "KT-15"
+назва = "Чайник 1,5 л"
+опис = "сталевий, зі свистком"
+фото = 4
+}
+}
+package "Продажі" {
+object "чайник : OrderLine" as b {
+sku = "KT-15"
+ціна = 900 грн
+кількість = 1
+}
+}
+package "Склад" {
+object "чайник : StockItem" as c {
+sku = "KT-15"
+полиця = "B-07"
+залишок = 12
+вага = 1,4 кг
+}
+}
+a .. b : той самий sku
+b .. c : той самий sku
+@enduml

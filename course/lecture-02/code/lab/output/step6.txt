@@ -1,0 +1,62 @@
+1. Після завантаження
+  ClassSession   йога   Unchanged
+  Booking        Олена  Unchanged
+  WaitlistEntry  Ігор   Unchanged
+  WaitlistEntry  Марта  Unchanged
+
+2. Після session.CancelBooking(олена) і DetectChanges
+  Booking        Ігор   Added
+  Booking        Олена  Modified  змінено: ClosedAt, Status
+  WaitlistEntry  Ігор   Deleted
+  ClassSession   йога   Unchanged
+  WaitlistEntry  Марта  Unchanged
+
+3. Після IUnitOfWork.SaveChangesAsync
+  Booking        Ігор   Unchanged
+  Booking        Олена  Unchanged
+  WaitlistEntry  Марта  Unchanged
+  ClassSession   йога   Unchanged
+
+Команди збереження:
+
+UPDATE "Bookings" SET "ClosedAt" = @p0, "Status" = @p1
+WHERE "Id" = @p2
+RETURNING 1;
+
+INSERT INTO "Bookings" ("Id", "BookedAt", "ClassSessionId", "ClosedAt", "MemberId", "Status")
+VALUES (@p0, @p1, @p2, @p3, @p4, @p5);
+
+UPDATE "ClassSessions" SET "Version" = @p0
+WHERE "Id" = @p1 AND "Version" = @p2
+RETURNING 1;
+
+INSERT INTO "OutboxMessages" ("Id", "Attempts", "Error", "OccurredAt", "Payload", "ProcessedAt", "Type")
+VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6);
+
+INSERT INTO "OutboxMessages" ("Id", "Attempts", "Error", "OccurredAt", "Payload", "ProcessedAt", "Type")
+VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6);
+
+DELETE FROM "WaitlistEntries"
+WHERE "Id" = @p0
+RETURNING 1;
+
+UPDATE "WaitlistEntries" SET "Position" = @p0
+WHERE "Id" = @p1
+RETURNING 1;
+
+UPDATE "OutboxMessages" AS "o"
+SET "ProcessedAt" = @p,
+    "Attempts" = "o"."Attempts" + 1,
+    "Error" = NULL
+WHERE "o"."Id" = @messageId;
+
+UPDATE "OutboxMessages" AS "o"
+SET "ProcessedAt" = @p,
+    "Attempts" = "o"."Attempts" + 1,
+    "Error" = NULL
+WHERE "o"."Id" = @messageId;
+
+Контекст, який живе довго:
+  до зміни в базі:                     Йога
+  повторний запит, той самий контекст: Йога (той самий об'єкт: True)
+  новий контекст:                      Йога для початківців

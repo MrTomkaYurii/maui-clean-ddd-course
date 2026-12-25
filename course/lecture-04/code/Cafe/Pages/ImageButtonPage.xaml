@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Cafe"
+             x:Class="Cafe.Pages.ImageButtonPage"
+             Title="ImageButton">
+    <HorizontalStackLayout Padding="16" Spacing="16" VerticalOptions="Start">
+        <ImageButton Source="cup_white.png" BackgroundColor="{StaticResource Brand}" CornerRadius="28"
+                     WidthRequest="56" HeightRequest="56" Padding="12"
+                     SemanticProperties.Description="Додати каву" />
+        <ImageButton Source="cake.png" WidthRequest="56" HeightRequest="56" Padding="8"
+                     SemanticProperties.Description="Додати десерт" />
+    </HorizontalStackLayout>
+</ContentPage>

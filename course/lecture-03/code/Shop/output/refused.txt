@@ -1,0 +1,6 @@
+HTTP/1.1 422 Unprocessable Entity
+Content-Type: application/problem+json
+
+{"type":"https://tools.ietf.org/html/rfc4918#section-11.2",
+ "title":"EmptyCart","status":422,"detail":"Кошик порожній.",
+ "traceId":"00-717db725425cbc7905fc0f8d96eac055-bad1723abd73f7b4-02"}

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Cafe"
+             x:Class="Cafe.Pages.RangePage"
+             Title="Slider і Stepper">
+    <VerticalStackLayout Padding="16" Spacing="12">
+        <Label x:DataType="Slider"
+               Text="{Binding Value, Source={Reference Sugar}, StringFormat='Цукор: {0:F0} %'}" />
+        <Slider x:Name="Sugar" Maximum="100" Value="40" MinimumTrackColor="{StaticResource Brand}"
+                ThumbColor="{StaticResource Brand}" />
+        <Label x:DataType="Stepper"
+               Text="{Binding Value, Source={Reference Cups}, StringFormat='Чашок: {0}'}" />
+        <Stepper x:Name="Cups" Minimum="1" Maximum="10" Value="2" />
+    </VerticalStackLayout>
+</ContentPage>

@@ -29,7 +29,7 @@ public sealed class Membership : AggregateRoot<MembershipId>
         RemainingVisits = plan.Visits;
     }
 
-    /// <summary>Конструктор для EF Core: відновлення абонемента з бази, без перевірок (лекція 5, розділ 1.4).</summary>
+    /// <summary>Конструктор для EF Core: відновлення абонемента з бази, без перевірок (лекція 5, крок 5.2).</summary>
 #pragma warning disable CS8618 // Властивості заповнить EF Core одразу після створення об'єкта.
     private Membership() : base(default)
     {
@@ -55,7 +55,7 @@ public sealed class Membership : AggregateRoot<MembershipId>
 
     /// <summary>
     /// Записи, за які списано візит. Обгортка ReadOnlySet не дає привести колекцію назад до HashSet
-    /// і змінити її в обхід ConsumeVisit (лекція 3, розділ 2.4).
+    /// і змінити її в обхід ConsumeVisit (лекція 2, крок 2.6).
     /// </summary>
     public IReadOnlySet<Guid> ConsumedBookings => new ReadOnlySet<Guid>(_consumedBookings);
 

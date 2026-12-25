@@ -1,0 +1,16 @@
+@startuml
+!include ../../../diagrams/theme.puml
+hide footbox
+participant "Планшет Олени" as a
+participant "Сервер" as s
+participant "Планшет Ігоря" as b
+a -> s : скільки місць?
+s --> a : 1
+b -> s : скільки місць?
+s --> b : 1
+a -> s : займаю
+s --> a : так
+note right of b : на екрані досі «1»
+b -> s : займаю
+s --> b : місць немає
+@enduml

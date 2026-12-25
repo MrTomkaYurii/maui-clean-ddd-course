@@ -1,0 +1,23 @@
+@startuml
+!include ../../../../diagrams/theme.puml
+abstract class "Entity<TId>" as E {
++Id : TId «get»
++Equals(other)
++GetHashCode()
+}
+abstract class "AggregateRoot<TId>" as R {
+-_domainEvents
+#Raise(event)
+}
+E <|-- R
+class Booking
+class WaitlistEntry
+E <|-- Booking
+E <|-- WaitlistEntry
+R <|-- ClassSession
+R <|-- Trainer
+R <|-- Hall
+R <|-- Member
+R <|-- Membership
+note right of R #F3F4F6 : з'явиться в розділі 1.19
+@enduml

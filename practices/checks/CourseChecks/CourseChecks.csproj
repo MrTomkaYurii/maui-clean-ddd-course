@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    Курсова автоперевірка CourseChecks (FRAME §4). Студент копіює теку checks/CourseChecks
+    Курсова автоперевірка CourseChecks. Студент копіює теку checks/CourseChecks
     у свій репозиторій і НЕ змінює її. Команду запуску для лаби N див. у README.md поруч
     (у коментарі XML не можна писати два дефіси поспіль).
     Проєкти студента знаходимо за конвенцією імен (src/<Product>.Domain тощо), тож назви
@@ -12,7 +12,7 @@
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
-    <!-- Запуск через dotnet run іде на Microsoft Testing Platform, тож працює параметр filter-trait (FRAME §2, §4). -->
+    <!-- Запуск через dotnet run іде на Microsoft Testing Platform, тож працює параметр filter-trait. -->
     <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
     <RootNamespace>CourseChecks</RootNamespace>
     <Nullable>enable</Nullable>

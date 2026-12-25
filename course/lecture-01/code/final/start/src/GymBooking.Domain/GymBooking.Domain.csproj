@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Перша модель без змін: з неї починаємо і з нею порівнюємо. -->
+  <PropertyGroup>
+    <TargetFramework>$(NetVersion)</TargetFramework>
+    <AnalysisLevel>latest-minimum</AnalysisLevel>
+  </PropertyGroup>
+</Project>

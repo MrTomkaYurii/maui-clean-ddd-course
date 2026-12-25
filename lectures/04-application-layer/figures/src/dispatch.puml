@@ -1,6 +1,16 @@
 @startuml
 !include ../../../diagrams/theme.puml
 skinparam nodesep 25
+skinparam ranksep 40
+package "MediatR" #F3F4F6 {
+ interface "IRequest<TResponse>" as IR
+ interface "IRequestHandler<TRequest, TResponse>" as IRH {
+  Handle(request)
+ }
+ interface ISender {
+  Send(request)
+ }
+}
 interface "ICommand<TResult>" as IC
 interface "ICommandHandler<TCommand, TResult>" as IH {
  HandleAsync(command): Task<Result<TResult>>
@@ -14,15 +24,14 @@ class BookSession <<record>> {
  MemberId
 }
 class BookSessionHandler
-class Dispatcher #DCE6F2 {
- services: IServiceProvider
-}
-class SessionCardViewModel
+class Dispatcher #DCE6F2
+class SessionDetailsViewModel
+IR <|-- IC
+IRH <|-- IH
 IC <|.. BookSession
 IH <|.. BookSessionHandler
 IDispatcher <|.. Dispatcher
-IH ..> IC : TCommand : ICommand<TResult>
-SessionCardViewModel --> IDispatcher
-SessionCardViewModel ..> BookSession : створює
-Dispatcher ..> IH : знаходить\nза типом
+ISender <.. Dispatcher
+SessionDetailsViewModel ..> IDispatcher
+SessionDetailsViewModel ..> BookSession : створює
 @enduml

@@ -20,7 +20,7 @@ partition "build-and-test" {
 :dotnet test для кожного\nтестового проєкту;
 if (компілюється і зелене?) then (так)
   #DCE6F2:архітектурні тести;
-  :CourseChecks: Lab=1, Lab=2,\nLab=3, Lab=4 по черзі;
+  :CourseChecks: UpTo=4;
   if (усе зелене?) then (так)
   else (ні)
     :червоний запуск: звіт\nіз назвами порушників;
@@ -30,10 +30,6 @@ else (ні)
   :червоний запуск: помилка\nкомпілятора або тесту;
   stop
 endif
-}
-partition "android" {
-:встановити JDK і workload maui-android;
-:dotnet build src/<Product>.Maui\n-f net11.0-android;
 }
 :зелена позначка біля коміту;
 stop

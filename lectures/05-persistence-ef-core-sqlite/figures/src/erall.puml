@@ -1,8 +1,8 @@
 @startuml
 !include ../../../diagrams/theme.puml
-left to right direction
-skinparam nodesep 40
-skinparam ranksep 60
+top to bottom direction
+skinparam nodesep 25
+skinparam ranksep 35
 package "Розклад і запис" as P1 {
 entity "Trainers" as T {
   * Id : TEXT <<PK>>
@@ -55,7 +55,8 @@ T ||--o{ S
 H ||--o{ S
 S ||--o{ B
 S ||--o{ W
-M ||--o{ A
-B .. M : ключа немає
+A }o-right-|| M
+M .up. B : ключа немає
 
+M -[hidden]right- O
 @enduml

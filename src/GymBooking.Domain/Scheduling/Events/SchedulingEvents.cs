@@ -5,7 +5,7 @@ namespace GymBooking.Domain.Scheduling.Events;
 // Події контексту Розклад. Назви — з глосарію (docs/design/06-glossary.md).
 // Події, які читають інші контексти (AttendanceMarked, NoShowRecorded, LateCancellationRecorded,
 // MemberBooked, WaitlistPromoted, SessionCancelled), — опублікована мова: їхні поля змінюють
-// лише за згодою контекстів-слухачів (таблиця 2.31).
+// лише за згодою контекстів-слухачів (docs/design/04-context-map.md).
 
 public sealed record HallAdded(HallId HallId, string Name, int MaxCapacity) : IDomainEvent;
 

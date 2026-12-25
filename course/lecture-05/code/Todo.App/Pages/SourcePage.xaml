@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:core="clr-namespace:Todo.Core;assembly=Todo.Core"
+             x:Class="Todo.App.Pages.SourcePage"
+             Title="Прив'язка до елемента">
+    <VerticalStackLayout Padding="16" Spacing="12">
+        <Slider x:Name="Size" Minimum="12" Maximum="48" Value="24" />
+        <Label Text="Розмір шрифту"
+               FontSize="{Binding Value, Source={x:Reference Size}, x:DataType=Slider}" />
+        <Label Text="{Binding Value, Source={x:Reference Size}, x:DataType=Slider,
+                              StringFormat='{0:F0} одиниць'}" />
+    </VerticalStackLayout>
+</ContentPage>
