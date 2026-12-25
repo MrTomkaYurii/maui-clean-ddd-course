@@ -1767,33 +1767,34 @@ server:
   name: Server image
   runs-on: ubuntu-latest
   needs: build-and-test
-  # Право записати образ має лише ця робота, решта конвеєра тільки читає.
-  permissions:
-    contents: read
-    packages: write
   env:
-    IMAGE: ghcr.io/${{ github.repository_owner }}/gymbooking-api:${{ github.run_number }}
+    IMAGE: ${{ vars.DOCKERHUB_USERNAME || 'local' }}/gymbooking-api:${{ github.run_number }}
   steps:
     - uses: actions/checkout@v5
     - name: Build image
       run: docker build -f src/GymBooking.Api/Dockerfile -t "${IMAGE,,}" .
     - name: Smoke test (the image starts and reaches its database)
       run: bash tools/server-smoke.sh "${IMAGE,,}"
-    - name: Push image
-      if: github.ref == 'refs/heads/main'
+    - name: Push image to Docker Hub
+      # Без імені акаунта (форк, навчальна копія) образ збирається й перевіряється, але нікуди не їде.
+      if: github.ref == 'refs/heads/main' && vars.DOCKERHUB_USERNAME != ''
+      env:
+        DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
+        DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
       run: |
-        echo "${{ secrets.GITHUB_TOKEN }}" |
-          docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+        echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
         docker push "${IMAGE,,}"
 ```
 
-Порівняйте права. Увесь конвеєр має лише `contents: read`, і тільки ця робота отримала `packages: write`: вона єдина щось публікує. Образ публікується лише з гілки `main`, а із запиту на злиття збирається й перевіряється, але нікуди не їде. Тегом служить номер запуску, той самий, що `versionCode` пакета. Отже, за одним числом можна знайти і застосунок, і сервер, і коміт, з якого їх зібрано.
+Образ їде в Docker Hub, загальнодоступний реєстр образів. Щоб конвеєр міг туди писати, власник репозиторію один раз створює в Docker Hub токен доступу з дозволом Read & Write і додає в налаштуваннях GitHub (Settings → Secrets and variables → Actions) два значення: змінну `DOCKERHUB_USERNAME` з іменем акаунта і секрет `DOCKERHUB_TOKEN` з токеном. Ім'я не таємне, тому це звичайна змінна. Токен дає право публікувати від вашого імені, тому це секрет: у журналі конвеєра замість нього видно зірочки.
+
+Порівняйте права. Увесь конвеєр має лише `contents: read`, а токен Docker Hub бачить один-єдиний крок, той, що публікує. Токен, а не пароль, бо його можна відкликати, не міняючи пароля акаунта. Образ публікується лише з гілки `main`, а із запиту на злиття збирається й перевіряється, але нікуди не їде. Тегом служить номер запуску, той самий, що `versionCode` пакета. Отже, за одним числом можна знайти і застосунок, і сервер, і коміт, з якого їх зібрано.
 
 На сервері лишається одна команда:
 
 ```bash
 docker run -d --name studio --restart unless-stopped -p 8080:8080 \
-  -v studio-data:/data --env-file studio.env ghcr.io/ВЛАСНИК/gymbooking-api:33
+  -v studio-data:/data --env-file studio.env ІМ_Я_В_DOCKER_HUB/gymbooking-api:33
 ```
 
 Файл `studio.env` лежить лише на сервері. У ньому ключ підпису й облікові записи. Перед сервером стоїть вхідний проксі платформи з сертифікатом HTTPS, а сам контейнер назовні не дивиться.
@@ -3168,7 +3169,7 @@ Android відмовив саме так, як ми домовилися вва�
 1. Як навчальні дані сховали відсутність екранів для тренерів і залів? Яка перевірка знайшла цю ваду?
 2. Чому деактивація тренера краща за видалення? Яке правило домену її підтримує?
 3. Чому бізнес-відмови не пишуть у журнал, а невдалу подію показують людині?
-4. Чому конвеєр має лише право `contents: read`, а робота `server` ще й `packages: write`?
+4. Чому конвеєр має лише право `contents: read`, а токен Docker Hub передають тільки кроку, що публікує образ?
 5. Чому пароль ключа з префіксом `env:` не підходить для AAB?
 6. Сервер без `Auth:SigningKey` не стартує. Кому це незручно і чому це добре?
 7. Що саме копіює `allowBackup="true"` і куди?
